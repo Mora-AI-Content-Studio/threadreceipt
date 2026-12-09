@@ -1,0 +1,14 @@
+# Upstream clones for read-only audit. Never commit vendor source.
+audit/vendor/
+# Secrets
+.env
+.env.*
+!.env.example
+# Build and deps
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store

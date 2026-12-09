@@ -1,0 +1,26 @@
+# Delivery gates and goal-led development
+
+## Gate 0 — permissions and environment
+Start in dedicated empty or intended workspace, confirm path/git status, read research only, no Mora repo changes. Verify installed Claude Code/Opus 5.5, permission mode, available MCP, package manager and network access. Avoid destructive commands. Create local docs in workspace only; source clones outside tracked project. If no Arc entitlement in session, use free components; no blocker for core. No public actions. Do not collect provider keys or spend money at this stage.
+
+## Gate 1 — audit and decision
+Deliver audit artifacts from 02, `docs/discovery-decision.md` comparing contribute/thin wrapper/new core, source rights/uncertainties, baseline evidence, selected starter, dependency plan and scope. Mark no-build as success if overlap too strong. If permitted live baseline unavailable, label launch blocked and choose local synthetic feasibility only. For local reversible work, proceed after evidence justifies a slice; do not interpret this as permission to deploy. If no meaningful gap, stop after decision. Report all blockers and assumptions. Max 3 attempts per blocked research lane; don't fabricate evidence. No PRD needed until product thesis validated.
+
+## Gate 2 — foundation and offline contracts
+Deliver ADRs (provider access and policy, canonical document model, runtime vs transport, credential model, licensing/UI, test strategy), thin skeleton, permissioned fixtures, failing-then-passing tests. Start from minimal Next starter or verified compatible alternative. One command for offline checks; no cloud dependency or paid calls. First end-to-end vertical slice local import/synthetic provider → normalize → validate → Markdown/JSON CLI and simple web fixture demo. Define status semantics and security tests before adding providers. Keep original source distinct from inferred summaries.
+
+## Gate 3 — UX and integrations
+Use Arc free/approved Pro components per 05; add copy/download, mobile, explicit status and recovery, verified docs. Build agent skill wrapping same CLI; if justified, local stdio MCP with contract test; do not add remote server unless separate approval. Optional AI SDK downstream eval harness (not core) only if agent-specific measurement is justified and model budget/terms approved. Verify no duplicated renderer. Run deterministic full suite, security tests, screenshots and independent review; save before/after metrics. No public deployment yet.
+
+## Gate 4 — live provider/launch feasibility (separate permission)
+Present provider contracts/rights and budget, expected costs and data flows. User authorizes specific keys/calls. Compare actual live providers on same allowed inputs, with hard caps and no fallback surprise. Update supported scope based on measured data. If viable, propose deployment design and operating limits, repo ownership, name availability and license. Founder approves before public repo/deploy/domain/key creation or public launch. Document go/no-go and no 10x claim unless measured.
+
+## Example Claude goals (sequential, not all active together)
+- Discovery: `/goal Produce the cited repo audit and discovery-decision.md with pinned SHAs or explicit access blockers, compare contribute/thin-wrapper/new-core, and record go/no-go plus rights and cost risks. Stop after 3 repair attempts per blocked item or when founder approval is needed. No application code until the discovery decision.`
+- Offline foundation: `/goal Deliver one local authorized-import/synthetic fixture vertical slice, documented ADRs, and actual passing lint/typecheck/test/eval:offline/build results; zero false-complete or secret-leak failures on required fixtures. Stop after three failed repair cycles or if no meaningful gap was found. No network provider calls or deployment.`
+- UX: `/goal Deliver the approved Arc-based fixture UI with verified copy/download, partial/failure states, mobile/desktop screenshots and passing E2E/accessibility tests; preserve offline evaluation gates and stop after three repair cycles.`
+
+These goal strings are templates; check current Claude docs and adjust to real commands. Do not run an infinite loop or use `--dangerously-skip-permissions`. `/goal` completion judge is supplementary; independent deterministic results are primary. For Codex use identical explicit completion checks via its current harness. Time/turn cap is a proposed project control (e.g. 3 repair attempts, 45 minutes per lane with user-set budget), not a promise. Keep scope small; stop rather than rewrite whole architecture to satisfy a benchmark.
+
+## Minimal engineering files Claude should create when gate passes
+`README.md`, `CLAUDE.md`, `AGENTS.md`, `LICENSE` (pending ownership), `THIRD_PARTY_NOTICES`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/adr/`, fixture manifest, CI and test/eval scripts. Agent instruction files contain short purpose, invariants, commands, review boundaries; don't repeat all research. Use a project verification skill if stable. `docs/STATUS.md` tracks gate, evidence, decisions, failed checks and next action; update after each slice. Save review findings independently; report unresolved high-severity findings rather than mark done. Local git checkpoint only if repo is intended and user permits; no remote push.
