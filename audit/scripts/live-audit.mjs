@@ -5,6 +5,7 @@
 // Usage: X_BEARER_TOKEN=... node audit/scripts/live-audit.mjs > audit/live-audit.md   (after pnpm build)
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { billedUsd, ingest, recordedSource, render, worstCaseUsd, xApiSource } from '../../packages/core/dist/index.js'
+import { record } from './ledger.mjs'
 
 // Spend cap for one run, in the same worst-case model the site and the $2 test use.
 const CAP_USD = 2
@@ -50,14 +51,30 @@ for (const [id, what, url, scope] of CASES) {
     lookup: async (pid) => {
       if (estUsd + worstCaseUsd(1) > CAP_USD) return { status: 429, body: { title: 'Audit cap' } }
       const res = await live.lookup(pid)
-      estUsd += res.status === 200 ? (billedUsd(res.body) ?? worstCaseUsd(1)) : worstCaseUsd(1)
+      const cost = res.status === 200 ? (billedUsd(res.body) ?? worstCaseUsd(1)) : worstCaseUsd(1)
+      estUsd += cost
+      record({
+        script: 'live-audit',
+        endpoint: '/2/tweets/:id',
+        http: res.status,
+        worstUsd: worstCaseUsd(1),
+        billedUsd: cost,
+      })
       rec.lookups[pid] = res
       return res
     },
     conversation: async (r, h, t) => {
       if (estUsd + worstCaseUsd(100) > CAP_USD) return { status: 429, body: { title: 'Audit cap' } }
       const res = await live.conversation(r, h, t)
-      estUsd += res.status === 200 ? (billedUsd(res.body) ?? worstCaseUsd(100)) : worstCaseUsd(100)
+      const cost = res.status === 200 ? (billedUsd(res.body) ?? worstCaseUsd(100)) : worstCaseUsd(100)
+      estUsd += cost
+      record({
+        script: 'live-audit',
+        endpoint: '/2/tweets/search/all',
+        http: res.status,
+        worstUsd: worstCaseUsd(100),
+        billedUsd: cost,
+      })
       rec.conversation.push(res)
       return res
     },

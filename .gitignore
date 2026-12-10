@@ -24,3 +24,4 @@ next-env.d.ts
 .env*
 artifacts/live-raw/
 artifacts/screens/web/*preview*
+audit/spend-ledger.jsonl

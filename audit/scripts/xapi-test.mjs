@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 // Build the core first (pnpm build): the test sends exactly the query the tool sends.
 import { billedUsd, worstCaseUsd, X_API_QUERY } from '../../packages/core/dist/index.js'
+import { record } from './ledger.mjs'
 
 const token = process.env.X_BEARER_TOKEN
 // Rehearsal only: XAPI_TEST_BASE may point at a local mock (http://127.0.0.1:<port>); anything else is refused.
@@ -46,6 +47,13 @@ const log = (row) => appendFileSync(outPath, `${JSON.stringify({ at: new Date().
 // and a call whose cost can't be read (timeout, non-JSON) is charged at its worst case.
 const worstCase = (path) => worstCaseUsd(Number(new URLSearchParams(path.split('?')[1] ?? '').get('max_results') ?? 1))
 
+// Every real call goes to the spend ledger; a rehearsal against a local mock does not.
+const charge = (path, http, worst, cost) => {
+  estUsd += cost
+  if (BASE === 'https://api.x.com')
+    record({ script: 'xapi-test', endpoint: path.split('?')[0], http, worstUsd: worst, billedUsd: cost })
+}
+
 async function call(path) {
   const worst = worstCase(path)
   if (estUsd + worst > BUDGET_USD) return { skipped: 'budget' }
@@ -58,17 +66,17 @@ async function call(path) {
     })
     const body = await res.json().catch(() => null)
     if (body === null) {
-      estUsd += worst
+      charge(path, res.status, worst, worst)
       return { http: res.status, ms: Math.round(performance.now() - started), body, posts: 0, users: 0 }
     }
     const posts =
       (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) +
       (body?.includes?.posts?.length ?? body?.includes?.tweets?.length ?? 0)
     const users = body?.includes?.users?.length ?? 0
-    estUsd += billedUsd(body) ?? worst
+    charge(path, res.status, worst, billedUsd(body) ?? worst)
     return { http: res.status, ms: Math.round(performance.now() - started), body, posts, users }
   } catch (err) {
-    estUsd += worst
+    charge(path, 0, worst, worst)
     return { error: String(err?.name ?? err), ms: Math.round(performance.now() - started) }
   }
 }
