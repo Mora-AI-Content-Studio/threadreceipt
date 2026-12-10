@@ -1,0 +1,44 @@
+// Dark-theme captures of every sample and page state (light captures come from page.spec.ts).
+import { expect, type Page, test } from '@playwright/test'
+
+const SHOTS = '../../artifacts/screens/web'
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}-dark.png`, fullPage: true })
+
+test.use({ colorScheme: 'dark' })
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('empty', async ({ page }) => {
+  await shot(page, 'empty')
+})
+
+for (const [label, name] of [
+  ['Post with a quote', 'complete'],
+  ['Long post', 'long-text'],
+  ['Thread search failed', 'unknown'],
+  ['Article', 'article'],
+  ['Deleted post', 'unavailable'],
+] as const) {
+  test(`sample ${name}`, async ({ page }) => {
+    await page.getByRole('button', { name: label, exact: true }).click()
+    await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
+    await shot(page, name)
+  })
+}
+
+test('input error', async ({ page }) => {
+  await page.getByLabel('X post link').fill('https://example.com/a/status/1')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
+  await shot(page, 'input-error')
+})
+
+test('live off', async ({ page }) => {
+  await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByRole('heading', { name: 'Live conversion is off in this preview' })).toBeVisible()
+  await shot(page, 'live-off')
+})

@@ -65,6 +65,7 @@ for (const scheme of ['light', 'dark'] as const) {
       ['budget-used', 'http://127.0.0.1:3418/'],
       ['rate-limited', 'http://127.0.0.1:3419/'],
       ['live-result', LIVE],
+      ['live-error', LIVE],
     ] as const) {
       test(`${name} has no WCAG violations`, async ({ page }) => {
         await page.goto(origin)
