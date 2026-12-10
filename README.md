@@ -62,7 +62,12 @@ per-visitor limit set; otherwise the page converts synthetic samples.
 synthetic cases, 0 false completes) and `pnpm e2e` (108 Playwright
 checks at desktop and phone sizes, including WCAG 2.2 AA with axe in both themes). The cases are synthetic and
 written by the same team as the code, so they show the rules are implemented, not how often real results are
-complete. A live audit of 15 real posts (`audit/live-audit.md`) found no false completes. See `docs/STATUS.md`.
+complete. A live audit of 15 real posts (`audit/live-audit.md`) found no false completes.
+
+A side-by-side eval on recorded failures (`docs/eval-report.md`, `pnpm eval:honesty`) compares it with
+heyjello/x-to-markdown, the other open-source tool on the official X API: on single posts and articles,
+threadreceipt flagged all 10 incomplete cases where heyjello missed 4. On threads threadreceipt never claims
+completeness, by rule. Tools with their own status receipts were not tested. See `docs/STATUS.md`.
 
 ## Licence
 

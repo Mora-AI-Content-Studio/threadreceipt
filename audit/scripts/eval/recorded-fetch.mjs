@@ -21,7 +21,13 @@ globalThis.fetch = async (input) => {
     res = pages[page++]
   }
   if (!res) throw new TypeError(`not in recording: ${url.pathname}`)
-  return new Response(JSON.stringify(res.body), {
+  let body = res.body
+  // X sends user objects only when the request asks for them.
+  if (process.env.STUB_USERS_ONLY_IF_ASKED && !url.searchParams.has('user.fields') && body?.includes?.users) {
+    const { users: _u, ...rest } = body.includes
+    body = { ...body, includes: rest }
+  }
+  return new Response(JSON.stringify(body), {
     status: res.status,
     headers: { 'content-type': 'application/json' },
   })

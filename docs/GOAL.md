@@ -32,7 +32,7 @@ Limits: repo stays private, preview stays private (no shared budget store yet), 
 | 01 Rotate keys | WAITING on founder | |
 | 02 Thread rewrite | done; fresh Opus diff review: no critical or high | T22–T31, property test (500 graphs), live replay unchanged, eval 0 false complete |
 | 03 Spend ledger | done (f62a0c8) | `pnpm spend` |
-| 04 Honesty eval | run; method review pending | `docs/eval-report.md`: false complete 0/25 vs 19/25 (heyjello) |
+| 04 Honesty eval | done; fresh method review: sound with changes, all ten taken | `docs/eval-report.md`: posts and articles 0/10 vs 4/10 presented whole; threads by rule |
 | 05 npm publish | prepared; WAITING on founder (`npm publish`) | 0.1.0 tarball converts a real post from a temp folder |
 | 06 Plugin from marketplace | blocked by 05 | |
-| 07 Floor | green at ec4f9cb | |
+| 07 Floor | green at 20e1adb (CI); preview redeployed with the new thread code | |

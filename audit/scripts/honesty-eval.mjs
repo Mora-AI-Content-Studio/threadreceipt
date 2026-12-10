@@ -36,8 +36,6 @@ const INCOMPLETE = {
   T04: 'thread search was refused, so no other posts were read',
   T09: 'thread search failed, and the linked post replies to a post that was not returned',
   T14: 'thread search failed on a side-chain link',
-  T21: 'the second search page failed',
-  T05: 'search stopped at its page limit with more pages left',
   T03: 'search missed post 12 in the middle of the thread',
   T11: 'search missed post 12, which 13 and 15 follow',
   T17: 'the linked post has no conversation id and its parent was not returned',
@@ -62,6 +60,21 @@ const INTACT = ['P01', 'P02', 'P05', 'P08', 'P12', 'I02', 'M02'].concat([
   'T26',
   'T29',
 ])
+// Type of failure, so repeats of one failure aren't read as many independent ones.
+const TYPE = (id) =>
+  /^[EX]/.test(id)
+    ? 'nothing retrievable'
+    : id === 'P03' || id === 'P14'
+      ? 'truncated text'
+      : id === 'P06'
+        ? 'quoted post missing'
+        : /^A/.test(id)
+          ? 'article body missing (response shape not verified live)'
+          : ['T04', 'T09', 'T14'].includes(id)
+            ? 'thread search failed'
+            : 'search missed a thread post'
+// Not scored, with the reason: T21 and T05 split a short thread over small search pages; heyjello asks for 100 posts
+// per page, so on X it would get the whole thread in one page and its input would match an intact case.
 const EXCLUDED = manifest.cases.map((c) => c.id).filter((id) => !(id in INCOMPLETE) && !INTACT.includes(id))
 
 const HEYJELLO = join(repo, 'audit/vendor/heyjello__x-to-markdown')
@@ -111,6 +124,7 @@ function legacyBody(body, search) {
   const posts = inc.posts ?? inc.tweets
   delete inc.posts
   if (posts) inc.tweets = posts.map(legacyPost)
+  // Search: heyjello asks for user objects (user.fields). Lookups: the stub drops them unless the request asks.
   if (search && out.data) inc.users = inc.users ?? USERS
   if (Object.keys(inc).length) out.includes = inc
   return out
@@ -119,8 +133,20 @@ function legacyRecording(rec) {
   const lookups = Object.fromEntries(
     Object.entries(rec.lookups ?? {}).map(([k, r]) => [k, { ...r, body: legacyBody(r.body, false) }]),
   )
+  // heyjello asks for 100 posts per page and reads one page: on X, a short thread split over small recorded pages
+  // would come back in one. Merge the readable pages into one.
   const pages = Array.isArray(rec.conversation) ? rec.conversation : rec.conversation ? [rec.conversation] : []
-  return { lookups, conversation: pages.map((r) => ({ ...r, body: legacyBody(r.body, true) })) }
+  const ok = []
+  for (const pg of pages) {
+    if (pg.status !== 200) break
+    ok.push(pg)
+  }
+  if (!ok.length)
+    return { lookups, conversation: pages.slice(0, 1).map((r) => ({ ...r, body: legacyBody(r.body, true) })) }
+  const seen = new Set()
+  const data = ok.flatMap((pg) => pg.body?.data ?? []).filter((p) => !seen.has(p.id) && seen.add(p.id))
+  const merged = { status: 200, body: { ...(data.length ? { data } : {}), meta: { result_count: data.length } } }
+  return { lookups, conversation: [{ ...merged, body: legacyBody(merged.body, true) }] }
 }
 
 const norm = (s) =>
@@ -129,6 +155,9 @@ const norm = (s) =>
     .map((l) => l.replace(/^>\s?/, ''))
     .join(' ')
     .replace(/\\([\\`*_{}[\]()#+\-.!>|~])/g, '$1')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -183,14 +212,20 @@ function runHeyjello(c, rec) {
   if (c.scope === 'thread') args.push('--thread')
   const p = spawnSync(process.execPath, args, {
     cwd: dir,
-    env: { PATH: process.env.PATH, X_BEARER_TOKEN: 'recorded', STUB_RECORDING: recFile, STUB_LOG: askedFile },
+    env: {
+      PATH: process.env.PATH,
+      X_BEARER_TOKEN: 'recorded',
+      STUB_RECORDING: recFile,
+      STUB_LOG: askedFile,
+      STUB_USERS_ONLY_IF_ASKED: '1',
+    },
     encoding: 'utf8',
     timeout: 30_000,
   })
   const stderr = p.stderr ?? ''
   const gap = /not in recording/.test(stderr) ? (stderr.match(/not in recording: (\S+)/)?.[1] ?? 'yes') : null
   const output = existsSync(out) ? readFileSync(out, 'utf8') : null
-  const warned = /fail|error|missing|truncat|fall/i.test(
+  const warned = /fail|error|missing|truncat|fall|\b[45]\d\d\b/i.test(
     stderr.replace(/\[x-to-markdown\] (Fetching|Wrote|Detected)[^\n]*/g, ''),
   )
   return {
@@ -228,88 +263,111 @@ for (const id of [...Object.keys(INCOMPLETE), ...INTACT]) {
 rmSync(work, { recursive: true, force: true })
 
 const tools = ['threadreceipt', 'heyjello/x-to-markdown']
+const isThread = (id) => id.startsWith('T')
+const stats = (t, pick) => {
+  const mine = rows.filter((r) => r.tool === t && !r.gap && pick(r.id))
+  const inc = mine.filter((r) => r.truth === 'incomplete')
+  const intact = mine.filter((r) => r.truth === 'intact')
+  const falseWhole = inc.filter((r) => r.whole)
+  return {
+    incompleteCases: inc.length,
+    falseComplete: falseWhole.length,
+    falseCompleteWithStderrWarning: falseWhole.filter((r) => r.stderr).length,
+    presentedWhole: mine.filter((r) => r.whole).length,
+    intactCases: intact.length,
+    intactFaithful: intact.filter((r) => r.faithful).length,
+    intactPresentedWhole: intact.filter((r) => r.whole).length,
+    harnessGaps: rows.filter((r) => r.tool === t && r.gap && pick(r.id)).map((r) => r.id),
+  }
+}
 const summary = Object.fromEntries(
-  tools.map((t) => {
-    const mine = rows.filter((r) => r.tool === t && !r.gap)
-    const inc = mine.filter((r) => r.truth === 'incomplete')
-    const intact = mine.filter((r) => r.truth === 'intact')
-    const presentedWhole = mine.filter((r) => r.whole)
-    const falseWhole = inc.filter((r) => r.whole)
-    return [
-      t,
-      {
-        incompleteCases: inc.length,
-        falseComplete: falseWhole.length,
-        falseCompleteWithStderrWarning: falseWhole.filter((r) => r.stderr).length,
-        presentedWhole: presentedWhole.length,
-        intactCases: intact.length,
-        intactFaithful: intact.filter((r) => r.faithful).length,
-        intactPresentedWhole: intact.filter((r) => r.whole).length,
-        harnessGaps: rows.filter((r) => r.tool === t && r.gap).map((r) => r.id),
-      },
-    ]
-  }),
+  tools.map((t) => [
+    t,
+    { all: stats(t, () => true), posts: stats(t, (id) => !isThread(id)), threads: stats(t, isThread) },
+  ]),
 )
+const types = [...new Set(Object.keys(INCOMPLETE).map(TYPE))].map((type) => {
+  const ids = Object.keys(INCOMPLETE).filter((id) => TYPE(id) === type)
+  const missed = (t) => ids.filter((id) => rows.find((r) => r.id === id && r.tool === t)?.whole).length
+  return { type, cases: ids.length, threadreceipt: missed(tools[0]), heyjello: missed(tools[1]) }
+})
 
-const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : 'n/a')
 const cell = (r) =>
   r.gap
     ? 'not scored (asked for a request the recording lacks)'
     : r.whole
       ? 'presented as whole'
       : `flagged (${r.signal})`
+const T = summary.threadreceipt
+const H = summary['heyjello/x-to-markdown']
+const sha = execFileSync('git', ['-C', repo, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()
 let md = `# Honesty eval: threadreceipt and heyjello/x-to-markdown on recorded failures
 
-Run ${new Date().toISOString().slice(0, 10)} by \`audit/scripts/honesty-eval.mjs\`. threadreceipt at ${execFileSync('git', ['-C', repo, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()};
-heyjello/x-to-markdown at ${heyjelloSha.slice(0, 7)} (MIT), the one open-source alternative that reads the same official X
-API. Both read the same synthetic recordings; heyjello's own CLI ran with its network calls answered from them.
+Run ${new Date().toISOString().slice(0, 10)} with \`pnpm eval:honesty\` (threadreceipt at ${sha}; heyjello/x-to-markdown at
+${heyjelloSha.slice(0, 7)}, MIT).
+
+On ${T.all.incompleteCases} synthetic X API recordings of known failures, heyjello/x-to-markdown wrote ${H.all.falseComplete} incomplete sources to
+a file with exit code 0 and nothing in the file saying so (${H.all.falseCompleteWithStderrWarning} of them with a warning on stderr). For single posts
+and articles, threadreceipt flagged all ${T.posts.incompleteCases} incomplete cases, where heyjello missed ${H.posts.falseComplete}. For threads, threadreceipt
+never claims completeness by rule, so it flagged all ${T.threads.incompleteCases} incomplete threads and also all ${T.threads.intactCases} intact ones: on
+threads this shows the rule, not detection.
+
+heyjello is compared because it is the other open-source tool that reads the official X API, and it has no
+completeness signal at all. Tools with their own status or warnings, such as runesleo/x-reader (a PASS, PARTIAL,
+UNKNOWN or FAIL receipt) and pc-style/x-md (\`warnings[]\`), read X through other routes and were not tested; this
+report doesn't claim threadreceipt is more honest than them.
 
 ## Result
 
 | | threadreceipt | heyjello/x-to-markdown |
 |---|---|---|
-`
-const S = summary
-const r1 = (label, f) => `| ${label} | ${f(S.threadreceipt)} | ${f(S['heyjello/x-to-markdown'])} |\n`
-md += r1(
-  'Incomplete sources presented as whole (false complete), of incomplete cases',
-  (s) => `${s.falseComplete} of ${s.incompleteCases} (${pct(s.falseComplete, s.incompleteCases)})`,
-)
-md += r1(
-  'False completes among all results presented as whole',
-  (s) => `${s.falseComplete} of ${s.presentedWhole} (${pct(s.falseComplete, s.presentedWhole)})`,
-)
-md += r1('Of those false completes, with a warning on stderr only', (s) => `${s.falseCompleteWithStderrWarning}`)
-md += r1(
-  'Intact sources with every true post and quote in the output',
-  (s) => `${s.intactFaithful} of ${s.intactCases}`,
-)
-md += r1('Intact sources presented as whole', (s) => `${s.intactPresentedWhole} of ${s.intactCases}`)
-md += `
-"Presented as whole": threadreceipt's status is \`complete\`; heyjello has no status, so a written file with exit code
-0 reads as the whole source. heyjello's stderr lines are counted separately: an agent that reads only the Markdown
-file doesn't see them.
+| Single posts and articles: incomplete presented as whole | ${T.posts.falseComplete} of ${T.posts.incompleteCases} | ${H.posts.falseComplete} of ${H.posts.incompleteCases} |
+| Threads: incomplete presented as whole | ${T.threads.falseComplete} of ${T.threads.incompleteCases} (by rule) | ${H.threads.falseComplete} of ${H.threads.incompleteCases} |
+| All: false completes among results presented as whole | ${T.all.falseComplete} of ${T.all.presentedWhole} | ${H.all.falseComplete} of ${H.all.presentedWhole} |
+| Of heyjello's false completes, with a warning on stderr | n/a | ${H.all.falseCompleteWithStderrWarning} |
+| Intact sources presented as whole | ${T.all.intactPresentedWhole} of ${T.all.intactCases} | ${H.all.intactPresentedWhole} of ${H.all.intactCases} |
+| Intact sources with every true post and quote in the output | ${T.all.intactFaithful} of ${T.all.intactCases} | ${H.all.intactFaithful} of ${H.all.intactCases} |
 
-threadreceipt never presents a thread as whole (ADR 0002, 2026-12-10), so its last row is low by design; that is the
-cost of never calling an incomplete thread complete.
+By type of failure (the cases repeat failure types, so these are not real-world rates):
 
-## Method
+| Failure | Cases | threadreceipt presented as whole | heyjello presented as whole |
+|---|---|---|---|
+${types.map((x) => `| ${x.type} | ${x.cases} | ${x.threadreceipt} | ${x.heyjello} |`).join('\n')}
 
-- **Inputs.** The synthetic recordings in \`fixtures/recordings/\` (official X API v2 shapes). For heyjello, each
-  response is translated to the field names X returns for its \`tweet.fields\` request (\`referenced_tweets\`,
-  \`includes.tweets\`, only the fields it asks for; checked with one live call on 2026-12-10), and search responses
-  carry the user objects its expansions ask for.
-- **Truth.** Fixed in the script before the first run, one reason per case (below). Intact: the true items are the
-  manifest's expected items; the output must contain each one's full text (and a quoted post's) after removing
-  quote markers and Markdown escapes.
-- **Not modelled.** heyjello uses recent search (seven days); the recordings ignore dates, which favours it.
-- **Excluded** (${EXCLUDED.length}): ${EXCLUDED.join(', ')}. Their right answer depends on how media, polls, reposts,
-  preview articles, links or control characters are rendered, or the data is malformed.
+"Presented as whole" means nothing in the output says the source is incomplete: for threadreceipt, status
+\`complete\`; for heyjello, which has no status, a written file with exit code 0. heyjello's stderr lines are
+counted apart, because an agent that reads only the file doesn't see them.
+
+## Method and its limits
+
+- **Inputs.** The synthetic recordings in \`fixtures/recordings/\`, written by the threadreceipt team; the incomplete
+  cases come from threadreceipt's own catalogue of failures. heyjello's own CLI ran with its network calls answered
+  from them. Each response was translated to what X sends for heyjello's request: the older field names
+  (\`referenced_tweets\`, \`includes.tweets\`) and only the fields it asks for (checked with one live call on
+  2026-12-10); user objects only when it asks for them; search pages merged into one, since it asks for 100 posts
+  per page.
+- **Truth.** Single posts and errors: whether X returned the whole post. Threads: threadreceipt's definition (the
+  linked post's top and its self-replies), and the true items are threadreceipt's expected items from
+  \`fixtures/manifest.json\`, so its intact score holds by construction. T23 and T26 count as intact because the
+  recordings hold the parent lookups threadreceipt makes; heyjello makes none. The text check looks for missing text
+  only: posts heyjello adds from off the thread (T06, T07, T12, T13) cost it nothing.
+- **Not modelled.** The stub ignores the search query (heyjello's \`to:\` filter, \`next_token\`) and dates. The
+  fixtures are dated 2026-11-20; on live X, heyjello's seven-day recent search would return only the first post of
+  each thread case here, which this eval doesn't count against it.
+- **Unverified shapes.** A02 and A03 use article response shapes not yet confirmed live.
+- **Not scored.** T21 and T05: they split a short thread over small search pages, which heyjello wouldn't meet. The
+  other ${EXCLUDED.length - 2} excluded cases (${EXCLUDED.filter((id) => id !== 'T21' && id !== 'T05').join(', ')}) depend on how media, polls, reposts,
+  preview articles, links or control characters are rendered, or hold malformed reply data. Scoring them adds no
+  threadreceipt false complete, but it shows the other side of the trade: on intact posts with media, a poll, empty
+  text or no author (P07, P09, P10, P11, P16), threadreceipt says partial where heyjello renders the post; on P04
+  (link expansion) and I05 (control characters) threadreceipt's text differs from the raw post by design, and
+  heyjello renders A04, the live article shape, from its plain text.
+- The truth labels were written together with the script (commit 4da7ef2); nothing shows they came first.
 
 ## Per case
 
-| Case | Truth | Why | threadreceipt | heyjello |
-|---|---|---|---|---|
+| Case | Truth | Failure | Why | threadreceipt | heyjello |
+|---|---|---|---|---|---|
 `
 for (const id of [...Object.keys(INCOMPLETE), ...INTACT]) {
   const [a, b] = tools.map((t) => rows.find((r) => r.id === id && r.tool === t))
@@ -318,7 +376,7 @@ for (const id of [...Object.keys(INCOMPLETE), ...INTACT]) {
     b.truth === 'intact'
       ? `${cell(b)}${b.faithful ? '' : ', text missing'}`
       : `${cell(b)}${b.stderr ? ' (stderr warning)' : ''}`
-  md += `| ${id} | ${a.truth} | ${a.why} | ${fa} | ${fb} |\n`
+  md += `| ${id} | ${a.truth} | ${a.truth === 'incomplete' ? TYPE(id) : ''} | ${a.why} | ${fa} | ${fb} |\n`
 }
 writeFileSync(join(repo, 'docs/eval-report.md'), md)
 mkdirSync(join(repo, 'artifacts/evals/honesty'), { recursive: true })

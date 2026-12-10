@@ -1,5 +1,5 @@
 # One spend ledger for every X call
-Status: ready-for-agent
+Status: resolved
 Type: task
 
 `audit/spend-ledger.jsonl` (git-ignored) appended by xapi-test, live-audit and the CLI's --ledger flag with estimated
