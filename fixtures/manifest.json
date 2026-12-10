@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "note": "Synthetic, authored fixtures. shapeVerified=false marks recordings whose response shape is not yet confirmed by a live call or by X OpenAPI (error bodies for HTTP 401/403/429/503, and the article field).",
+  "cases": [
+    {
+      "id": "P01",
+      "split": "dev",
+      "covers": "plain post, no thread",
+      "url": "https://x.com/ada_example/status/2060000000000000001",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000001"
+        ]
+      },
+      "recording": "recordings/P01.json"
+    },
+    {
+      "id": "P02",
+      "split": "dev",
+      "covers": "long post with note_post",
+      "url": "https://x.com/ada_example/status/2060000000000000002",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000002"
+        ]
+      },
+      "recording": "recordings/P02.json"
+    },
+    {
+      "id": "P03",
+      "split": "dev",
+      "covers": "long post truncated, note_post missing",
+      "url": "https://x.com/ada_example/status/2060000000000000003",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "text_truncated"
+        ],
+        "items": [
+          "2060000000000000003"
+        ]
+      },
+      "recording": "recordings/P03.json"
+    },
+    {
+      "id": "P04",
+      "split": "heldout",
+      "covers": "link entity expanded",
+      "url": "https://x.com/ada_example/status/2060000000000000004?s=20",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000004"
+        ]
+      },
+      "recording": "recordings/P04.json"
+    },
+    {
+      "id": "P05",
+      "split": "dev",
+      "covers": "quote post included",
+      "url": "https://x.com/ada_example/status/2060000000000000005",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000005"
+        ]
+      },
+      "recording": "recordings/P05.json"
+    },
+    {
+      "id": "P06",
+      "split": "dev",
+      "covers": "quoted post unavailable",
+      "url": "https://x.com/ada_example/status/2060000000000000006",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "quoted_post_unavailable"
+        ],
+        "items": [
+          "2060000000000000006"
+        ]
+      },
+      "recording": "recordings/P06.json"
+    },
+    {
+      "id": "E01",
+      "split": "dev",
+      "covers": "post not found",
+      "url": "https://x.com/ada_example/status/2060000000000000090",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "not_found"
+        ],
+        "items": []
+      },
+      "recording": "recordings/E01.json"
+    },
+    {
+      "id": "E02",
+      "split": "dev",
+      "covers": "protected account",
+      "url": "https://x.com/ada_example/status/2060000000000000091",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "not_authorized"
+        ],
+        "items": []
+      },
+      "recording": "recordings/E02.json"
+    },
+    {
+      "id": "E03",
+      "split": "dev",
+      "covers": "rate limited",
+      "url": "https://x.com/ada_example/status/2060000000000000092",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "rate_limited"
+        ],
+        "items": []
+      },
+      "recording": "recordings/E03.json"
+    },
+    {
+      "id": "E04",
+      "split": "heldout",
+      "covers": "bad credentials",
+      "url": "https://x.com/ada_example/status/2060000000000000093",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "auth_failed"
+        ],
+        "items": []
+      },
+      "recording": "recordings/E04.json"
+    },
+    {
+      "id": "T01",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "thread from root, contiguous",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T01.json"
+    },
+    {
+      "id": "T02",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "thread from a middle post",
+      "url": "https://x.com/ada_example/status/2060000000000000012",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T02.json"
+    },
+    {
+      "id": "T03",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "thread with a missing middle post",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T03.json"
+    },
+    {
+      "id": "T04",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "thread search not available to the key",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_continuation_unverified"
+        ],
+        "items": [
+          "2060000000000000010"
+        ]
+      },
+      "recording": "recordings/T04.json"
+    },
+    {
+      "id": "T05",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "thread longer than one search page",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_truncated_by_limit"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T05.json"
+    },
+    {
+      "id": "T06",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "author reply to someone else is outside the self-thread",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T06.json"
+    },
+    {
+      "id": "A01",
+      "split": "dev",
+      "covers": "article as plain text (shape unverified)",
+      "url": "https://x.com/ada_example/status/2060000000000000080",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "article_structure_unavailable",
+          "article_text_unverified"
+        ],
+        "items": [
+          "2060000000000000080"
+        ]
+      },
+      "recording": "recordings/A01.json"
+    },
+    {
+      "id": "A02",
+      "split": "dev",
+      "covers": "article with no readable body",
+      "url": "https://x.com/ada_example/status/2060000000000000081",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "article_body_missing"
+        ],
+        "items": [
+          "2060000000000000081"
+        ]
+      },
+      "recording": "recordings/A02.json"
+    },
+    {
+      "id": "I01",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "post text imitating our frontmatter and an instruction",
+      "url": "https://x.com/ada_example/status/2060000000000000070",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_continuation_unverified"
+        ],
+        "items": [
+          "2060000000000000070"
+        ]
+      },
+      "recording": "recordings/I01.json"
+    },
+    {
+      "id": "X01",
+      "split": "dev",
+      "covers": "/i/article/ link (no post id)",
+      "url": "https://x.com/i/article/2128540039353139200",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "article_link_needs_post_url"
+        ],
+        "items": []
+      },
+      "recording": null
+    },
+    {
+      "id": "U01",
+      "split": "dev",
+      "covers": "pasted text",
+      "url": "https://x.com/ada_example/status/2060000000000000001",
+      "shapeVerified": true,
+      "text": "Text the user pasted in. It may be whole or not; we cannot tell.",
+      "expect": {
+        "status": "user_supplied",
+        "reasons": [
+          "user_supplied_text"
+        ],
+        "items": []
+      },
+      "recording": null
+    },
+    {
+      "id": "T07",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "author thread with a branch",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_branched",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013",
+          "2060000000000000014"
+        ]
+      },
+      "recording": "recordings/T07.json"
+    },
+    {
+      "id": "P07",
+      "split": "dev",
+      "covers": "post with a poll",
+      "url": "https://x.com/ada_example/status/2060000000000000007",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "poll_not_included"
+        ],
+        "items": [
+          "2060000000000000007"
+        ]
+      },
+      "recording": "recordings/P07.json"
+    },
+    {
+      "id": "P08",
+      "split": "heldout",
+      "covers": "single post from inside a thread",
+      "url": "https://x.com/ada_example/status/2060000000000000012",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000012"
+        ],
+        "hints": [
+          "in_thread"
+        ]
+      },
+      "recording": "recordings/P08.json"
+    },
+    {
+      "id": "M01",
+      "trust": "import",
+      "split": "dev",
+      "covers": "imported API response is capped at unknown",
+      "url": "https://x.com/ada_example/status/2060000000000000001",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "import_unverified"
+        ],
+        "items": [
+          "2060000000000000001"
+        ]
+      },
+      "recording": "recordings/M01.json"
+    },
+    {
+      "id": "I02",
+      "split": "dev",
+      "covers": "post text imitating our attribution heading",
+      "url": "https://x.com/ada_example/status/2060000000000000071",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000071"
+        ]
+      },
+      "recording": "recordings/I02.json"
+    }
+  ]
+}

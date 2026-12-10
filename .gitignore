@@ -12,3 +12,6 @@ coverage/
 playwright-report/
 test-results/
 .DS_Store
+artifacts/evals/*/
+!artifacts/evals/baseline.json
+.gstack/

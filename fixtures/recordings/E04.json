@@ -1,0 +1,13 @@
+{
+  "lookups": {
+    "2060000000000000093": {
+      "status": 401,
+      "body": {
+        "title": "Unauthorized",
+        "type": "about:blank",
+        "status": 401,
+        "detail": "Unauthorized"
+      }
+    }
+  }
+}

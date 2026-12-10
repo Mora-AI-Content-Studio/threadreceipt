@@ -1,0 +1,41 @@
+{
+  "lookups": {
+    "2060000000000000001": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000001",
+          "text": "A plain post with one line of authored text.",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000001",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000001"
+          ]
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            },
+            {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "username": "ben_sample"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "conversation": {
+    "status": 200,
+    "body": {
+      "meta": {
+        "result_count": 0
+      }
+    }
+  }
+}

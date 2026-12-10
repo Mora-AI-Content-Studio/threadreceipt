@@ -1,0 +1,69 @@
+import { z } from 'zod'
+import { InputError } from './errors.ts'
+import type { RawResponse, XSource } from './types.ts'
+
+const Response = z.object({ status: z.number().int(), body: z.unknown() })
+const Recording = z.object({ lookups: z.record(z.string(), Response), conversation: Response.optional() })
+export type Recording = z.infer<typeof Recording>
+
+/**
+ * Replays a saved recording of official X API responses. Used for imports ("bring your own API response") and for
+ * fixtures. Imports are capped at `unknown` by the core (reason `import_unverified`); fixtures stand in for live
+ * responses in tests. A request the recording doesn't hold returns status 0, which the core reports as `not_in_recording`.
+ */
+export function recordedSource(recording: unknown, options: { trust?: 'fixture' | 'import' } = {}): XSource {
+  const trust = options.trust ?? 'import'
+  const parsed = Recording.safeParse(recording)
+  if (!parsed.success) {
+    throw new InputError(`Not a valid recording: ${parsed.error.issues[0]?.path.join('.') || 'root'} ${parsed.error.issues[0]?.message ?? ''}`)
+  }
+  const rec = parsed.data
+  const missing: RawResponse = { status: 0, body: null }
+  return {
+    label: trust === 'import' ? 'import' : 'recording',
+    trust,
+    lookup: async (id) => rec.lookups[id] ?? missing,
+    conversation: async () => rec.conversation ?? missing,
+  }
+}
+
+const POST_FIELDS = 'article,article_title,note_post,conversation_id,created_at,entities,attachments'
+const EXPANSIONS = 'author_id,referenced_posts,in_reply_to_user_id'
+const USER_FIELDS = 'name,username'
+const TIMEOUT_MS = 10_000
+
+/**
+ * Live official X API. The token stays inside this closure: it is never put in a URL, a result or an error message.
+ * One page of full-archive search per thread (max 100 posts); no retries.
+ */
+export function xApiSource(token: string, options: { baseUrl?: string; fetch?: typeof fetch } = {}): XSource {
+  if (!token) throw new InputError('X_BEARER_TOKEN is empty.')
+  const base = options.baseUrl ?? 'https://api.x.com'
+  const doFetch = options.fetch ?? fetch
+  async function get(path: string, params: Record<string, string>): Promise<RawResponse> {
+    const url = new URL(path, base)
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
+    try {
+      const res = await doFetch(url, {
+        headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'social-ingest/0.0.0' },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      })
+      const body = await res.json().catch(() => null)
+      return { status: res.status, body }
+    } catch {
+      return { status: 599, body: null }
+    }
+  }
+  const fields = { 'post.fields': POST_FIELDS, expansions: EXPANSIONS, 'user.fields': USER_FIELDS }
+  return {
+    label: 'x-api',
+    trust: 'live',
+    lookup: (id) => get(`/2/tweets/${encodeURIComponent(id)}`, fields),
+    conversation: (rootId, handle) =>
+      get('/2/tweets/search/all', {
+        query: `conversation_id:${rootId} from:${handle}`,
+        max_results: '100',
+        ...fields,
+      }),
+  }
+}

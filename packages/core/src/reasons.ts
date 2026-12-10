@@ -1,0 +1,98 @@
+// The one list of statuses, reasons and hints. Everything else (render, CLI help, site copy) derives from it.
+
+export const STATUSES = ['complete', 'partial', 'unknown', 'unavailable', 'user_supplied'] as const
+export type Status = (typeof STATUSES)[number]
+
+export const REASONS = [
+  // Nothing in scope was retrieved.
+  { code: 'not_found', status: 'unavailable', text: 'The post was not found. It may have been deleted, or the link may be wrong.' },
+  { code: 'not_authorized', status: 'unavailable', text: 'The post is from a protected account or is otherwise not visible to this key.' },
+  { code: 'resource_unavailable', status: 'unavailable', text: 'X reports the post as unavailable, for example withheld or from a suspended account.' },
+  { code: 'rate_limited', status: 'unavailable', text: 'The X rate limit was reached. Try again later.' },
+  { code: 'auth_failed', status: 'unavailable', text: 'The X API key was rejected or lacks access. Check X_BEARER_TOKEN.' },
+  { code: 'quota_exhausted', status: 'unavailable', text: 'The X API credits for this key are used up.' },
+  { code: 'upstream_error', status: 'unavailable', text: 'X returned an error, so nothing was retrieved.' },
+  { code: 'not_in_recording', status: 'unavailable', text: 'The recording has no response for this post.' },
+  {
+    code: 'article_link_needs_post_url',
+    status: 'unavailable',
+    text: 'This is an article reader link with no post ID. Open the article on X, choose Share, then Copy link, and use that post link.',
+  },
+  // Pasted by the user.
+  { code: 'user_supplied_text', status: 'user_supplied', text: 'This text was pasted by the user and was not checked against X.' },
+  // Something in scope is known to be missing.
+  { code: 'text_truncated', status: 'partial', text: 'The post text ends in a truncation mark and the full text was not returned.' },
+  { code: 'quoted_post_unavailable', status: 'partial', text: 'The post quotes another post that could not be retrieved.' },
+  { code: 'poll_not_included', status: 'partial', text: 'The post has a poll, which is not included.' },
+  { code: 'thread_gap', status: 'partial', text: "At least one post in the author's thread could not be retrieved." },
+  {
+    code: 'thread_truncated_by_limit',
+    status: 'partial',
+    text: 'The thread is longer than one search page of 100 posts, so later posts were not retrieved.',
+  },
+  {
+    code: 'article_structure_unavailable',
+    status: 'partial',
+    text: 'The article came back as plain text, so headings, lists and embeds are not shown.',
+  },
+  { code: 'article_body_missing', status: 'partial', text: 'The post has an article, but its body was not returned.' },
+  // Completeness can't be determined.
+  {
+    code: 'thread_continuation_unverified',
+    status: 'unknown',
+    text: "Thread search failed, so other posts in the author's thread could not be checked.",
+  },
+  {
+    code: 'thread_tail_unverified',
+    status: 'unknown',
+    text: 'Posts after the linked one come from X search, which can miss posts, and the author did not number the last post (for example 5/5).',
+  },
+  {
+    code: 'thread_branched',
+    status: 'unknown',
+    text: 'The author replied to their own thread more than once at the same point, so the thread has branches.',
+  },
+  {
+    code: 'article_text_unverified',
+    status: 'unknown',
+    text: 'There is no check yet that the article text is the full body rather than a preview.',
+  },
+  {
+    code: 'import_unverified',
+    status: 'unknown',
+    text: 'This came from an imported file, not a live request to X, so it cannot be confirmed as whole.',
+  },
+] as const satisfies readonly { code: string; status: Status; text: string }[]
+
+export type Reason = (typeof REASONS)[number]['code']
+
+/** Facts worth telling the reader that don't change the status. */
+export const HINTS = [
+  { code: 'in_thread', text: 'This post is part of a thread. Ask for the thread to get the other posts.' },
+  { code: 'edited', text: 'This post was edited. The latest version is shown.' },
+] as const
+
+export type Hint = (typeof HINTS)[number]['code']
+
+const byCode = new Map<string, (typeof REASONS)[number]>(REASONS.map((r) => [r.code, r]))
+const hintsByCode = new Map<string, (typeof HINTS)[number]>(HINTS.map((h) => [h.code, h]))
+
+export function reasonText(code: Reason): string {
+  return byCode.get(code)?.text ?? code
+}
+
+export function hintText(code: Hint): string {
+  return hintsByCode.get(code)?.text ?? code
+}
+
+// Precedence: unavailable > user_supplied > partial > unknown > complete.
+const RANK: Record<Status, number> = { unavailable: 4, user_supplied: 3, partial: 2, unknown: 1, complete: 0 }
+
+export function statusFor(reasons: readonly Reason[]): Status {
+  let status: Status = 'complete'
+  for (const code of reasons) {
+    const s = byCode.get(code)?.status ?? 'unknown'
+    if (RANK[s] > RANK[status]) status = s
+  }
+  return status
+}

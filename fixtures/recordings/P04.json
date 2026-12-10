@@ -1,0 +1,52 @@
+{
+  "lookups": {
+    "2060000000000000004": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000004",
+          "text": "Read the guide at https://t.co/abc123XYZ before you start.",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000004",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000004"
+          ],
+          "entities": {
+            "urls": [
+              {
+                "start": 18,
+                "end": 40,
+                "url": "https://t.co/abc123XYZ",
+                "expanded_url": "https://example.com/guide",
+                "display_url": "example.com/guide"
+              }
+            ]
+          }
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            },
+            {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "username": "ben_sample"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "conversation": {
+    "status": 200,
+    "body": {
+      "meta": {
+        "result_count": 0
+      }
+    }
+  }
+}

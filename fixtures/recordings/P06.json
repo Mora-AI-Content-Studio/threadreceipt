@@ -1,0 +1,58 @@
+{
+  "lookups": {
+    "2060000000000000006": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000006",
+          "text": "Quoting a post that is gone.",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000006",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000006"
+          ],
+          "referenced_posts": [
+            {
+              "type": "quoted",
+              "id": "2060000000000000060"
+            }
+          ]
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            },
+            {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "username": "ben_sample"
+            }
+          ]
+        },
+        "errors": [
+          {
+            "type": "https://api.x.com/2/problems/resource-not-found",
+            "title": "Not Found Error",
+            "detail": "Could not find post with id: [2060000000000000060].",
+            "resource_type": "post",
+            "resource_id": "2060000000000000060",
+            "parameter": "id",
+            "value": "2060000000000000060"
+          }
+        ]
+      }
+    }
+  },
+  "conversation": {
+    "status": 200,
+    "body": {
+      "meta": {
+        "result_count": 0
+      }
+    }
+  }
+}

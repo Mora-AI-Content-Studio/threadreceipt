@@ -1,0 +1,45 @@
+{
+  "lookups": {
+    "2060000000000000080": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000080",
+          "text": "https://t.co/art80",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000080",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000080"
+          ],
+          "article": {
+            "title": "Notes on honest tools",
+            "plain_text": "First paragraph of an authored article.\n\nSecond paragraph, also authored here."
+          }
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            },
+            {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "username": "ben_sample"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "conversation": {
+    "status": 200,
+    "body": {
+      "meta": {
+        "result_count": 0
+      }
+    }
+  }
+}

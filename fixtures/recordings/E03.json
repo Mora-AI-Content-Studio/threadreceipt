@@ -1,0 +1,13 @@
+{
+  "lookups": {
+    "2060000000000000092": {
+      "status": 429,
+      "body": {
+        "title": "Too Many Requests",
+        "detail": "Too Many Requests",
+        "type": "about:blank",
+        "status": 429
+      }
+    }
+  }
+}
