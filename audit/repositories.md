@@ -20,8 +20,8 @@ Evidence labels: **doc** (README or docs claim), **code** (read at the SHA), **m
 | yshmarov/x2md | 6fd2ed7 | MIT | FxTwitter v1, Nitter for replies (code) | stderr warnings only (code) | `saved_via` provenance line | Nitter scraping |
 | kepano/defuddle | aabdc31 | MIT | Rendered DOM, else FxTwitter then oEmbed, silently (code) | None | DOM article extractor as a reference for a future "import a saved page" path | Silent fallback chain, captured third-party fixtures |
 | thieung/defuddle | e67107f | none (README says MIT, no file) | FxTwitter v1 (code) | None | Nothing (no licence file) | Everything |
-| daymade twitter-reader | 78e4800 | MIT | Jina (key), twitter-cli, FxTwitter (doc) | Accepts Jina output containing `Markdown Content:`. That marker is present in the login page Jina returned for an `/i/article/` URL, so it accepts a login wall as content (measured) | "Never trust HTTP 200 from a reader" | The marker check as a completeness test |
-| zendegani/XClipper | not cloned | n/a | Reads the page the user is viewing (doc, `audit/competitors-new.md`) | n/a | Evidence that a browser-side "save what I'm viewing" path has users | n/a |
+| daymade twitter-reader | 78e4800 | MIT | Jina (key), twitter-cli, FxTwitter (doc) | Accepts Jina output containing `Markdown Content:` (code). The keyless login page Jina returned for an `/i/article/` URL contains that marker (measured), so the check would accept it (inference: daymade's path sends a Jina key, which was not tested) | "Never trust HTTP 200 from a reader" | The marker check as a completeness test |
+| zendegani/XClipper | f70ad7d | PolyForm Noncommercial 1.0.0 (not open source; commercial use needs a paid licence) | Browser extension that replays X's internal GraphQL (`TweetDetail`) requests observed in the user's logged-in session (`src/background/resolve-video.ts`, code) | None found at overall level (code grep) | Evidence that a "save what I'm viewing" extension has users (85 stars) | Everything; licence forbids reuse beyond noncommercial |
 
 ## Providers and infrastructure
 

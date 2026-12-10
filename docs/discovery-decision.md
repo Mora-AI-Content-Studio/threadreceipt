@@ -26,7 +26,7 @@ Launch viability is **unresolved** until the X API test shows what the `article`
    - x-md returns one post with no warning when the thread fetch fails, and shows an article's preview as its body
      when the blocks are missing (code).
    - Jina keyless returned HTTP 200 for a login page and for X's "page doesn't exist" page (measured, 2 of 9).
-     daymade's skill would accept that login page as content (measured).
+     daymade's skill check would accept that login page (code plus one keyless response; daymade itself sends a Jina key, untested).
    - heyjello flattens articles and silently turns old threads into one post (code).
    - The best partial attempts are x-reader's four-valued receipt (no article or thread fetching) and mijomajic's
      block warnings (no overall status, silent thread downgrade).
@@ -52,8 +52,10 @@ Launch viability is **unresolved** until the X API test shows what the `article`
 - Both denominators reported: (marked complete and actually incomplete) / (marked complete), and the same over all
   incomplete cases. Coverage is also reported, so "unknown for everything" can't win.
 - Target: zero false-completes on required fixtures, with a coverage rate reported alongside.
-- Comparators: competitor behaviour on the same failure modes is taken from code (x-md, mijomajic, heyjello) and
-  from the live baseline (Jina). Each is labelled as code or measured, never mixed.
+- Comparators: the like-for-like comparator on the official-API path is heyjello/x-to-markdown (same source, code
+  evidence). x-md and mijomajic are compared on the failure modes they share with us (thread gaps, missing article
+  blocks), not on login walls or error pages, which the official API doesn't produce. Each comparison is labelled as
+  code or measured, never mixed.
 - Secondary metrics: structural fidelity against gold Markdown, time to a usable artifact, cost per conversion on
   the official API.
 

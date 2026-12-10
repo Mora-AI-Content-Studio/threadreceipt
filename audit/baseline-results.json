@@ -77,7 +77,7 @@
     }
   },
   "interpretation": [
-    "On a healthy day the keyless FxTwitter path (directly, or through x-md) returns essentially the whole text of public posts, threads and articles. The happy path is solved.",
+    "On a healthy day the keyless FxTwitter path (directly, or through x-md) returned near-complete body text for public posts, threads and articles (word recall against FxTwitter's own text, which is circular for x-md). Structure (headings, code, embeds) was not measured.",
     "The measurable gap is on failure paths: a generic reader (Jina) returns HTTP 200 login walls and error pages as content, and x-md degrades silently when FxTwitter fails (code evidence, not observed today).",
     "False-complete rate therefore has to be measured on failure fixtures (recorded or synthetic provider responses), not on live happy-path inputs. A single live run cannot measure x-md's degradation paths."
   ]

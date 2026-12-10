@@ -19,3 +19,4 @@ wespreadjam/openaeo c2ceed6613c58da37aea4b5e1e4df97f8fb3d659 2026-12-01
 yamadashy/repomix 597d8773d6e8dd21203df1da02b9f17b957a4dd9 2026-12-06
 yshmarov/x2md 6fd2ed7d0e61af72cfd677ed67bfe23e6c58fe91 2026-05-25
 xdevplatform/xmcp 63d34362d88ed9f94d54ccd5ecd5bb4d12e11759 2026-04-09
+zendegani/XClipper f70ad7de51bae4cc6a0ad834ce2ca97efd4b562e 2026-12-05

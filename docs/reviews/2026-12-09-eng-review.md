@@ -96,7 +96,7 @@ only if the founder approves going live. ADR 0004 gets this correction.
 | Path | Realistic failure | Handled by |
 |---|---|---|
 | Live lookup | 429 or credits exhausted | `unavailable` with `rate_limited` or `quota_exhausted`; CLI exit 4 |
-| Thread search | Thread older than the recent-search window returns only the root | `unknown` with `thread_continuation_unverified` |
+| Thread search | Recent search covers only 7 days; T1 and T2 in the baseline are older | Use full-archive search (open to pay-per-use per docs); if it's unavailable to the key, `unknown` with `thread_continuation_unverified` |
 | Thread search | 300-post thread | Capped at 100 posts per request, one page by default; `partial` with `thread_truncated_by_limit` |
 | Article | `article` field absent or plain text only | `partial` with `article_structure_unavailable` |
 | Import | Wrong JSON | `RecordingError` with the zod path; exit 2 |
@@ -179,7 +179,7 @@ instead, per the founder's global rules.
 
 - **OUTSIDE COVERAGE:** codex disabled by config; no completed external review. Fresh Opus cold review planned
   after the slice.
-- **VERDICT:** CEO + ENG CLEARED — ready to implement the local fixture slice.
+- **VERDICT:** CEO + ENG CLEARED — ready to implement the local fixture slice. Both are self-reviews by the builder, in the same context, with the outside voice disabled; an independent Opus cold review is running and its findings are fixed before the recording format and CLI contract are final.
 
 **UNRESOLVED DECISIONS:**
 - + 1 unresolved from prior reviews

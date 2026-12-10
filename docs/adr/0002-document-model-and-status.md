@@ -32,7 +32,7 @@ Status, in order of precedence:
 | `unavailable` | Nothing in scope was retrieved | Deleted, protected, not found, no access, quota used |
 | `user_supplied` | Text came from the user, not from X | Pasted text. Never upgraded to complete |
 | `partial` | Something in scope is known to be missing | Unknown blocks, missing media text, thread gap, truncated text, structure unavailable |
-| `unknown` | Completeness can't be determined | For example, a thread older than the search window: the chain is intact but later posts can't be checked |
+| `unknown` | Completeness can't be determined | For example, when thread search is unavailable to the key or a search page is cut off, so later posts can't be checked |
 | `complete` | Every expected element in scope is present | Source is the official API or its saved JSON, every check passed, no unknown blocks |
 
 Every non-complete status carries machine-readable `reasons` (for example `thread_continuation_unverified`,
@@ -48,6 +48,7 @@ and the CLI's `--help` prints the list. (Eng review A3.)
 
 ## Consequences
 
-- `complete` is rare by design for old threads. The eval reports coverage next to false-complete rate so that
+- A thread counts as complete only when full-archive search (`/2/tweets/search/all`, open to pay-per-use per the docs) returns a contiguous self-reply chain from the root with no `next_token`; that rests on X's search index, which is stated in the output's provenance.
+- `complete` is rare by design. The eval reports coverage next to false-complete rate so that
   "unknown everywhere" can't pass as success.
 - Adding a status or reason is a schema change; bump `schemaVersion` on any breaking change.

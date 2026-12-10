@@ -28,6 +28,8 @@ repo below, `THIRD_PARTY_NOTICES` will credit it even though no code is copied.
 | coderamp-labs/gitingest | LICENSE | MIT | Pattern reference |
 | yamadashy/repomix | LICENSE | MIT | Pattern reference |
 | wespreadjam/openaeo | LICENSE | MIT | Packaging pattern |
+| xdevplatform/xmcp | none in tree | Unlicensed | Not used |
+| zendegani/XClipper | LICENSE.md | PolyForm Noncommercial 1.0.0 | Do not use |
 
 ## UI (Arc)
 
