@@ -5,6 +5,7 @@ import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, rende
 import a01 from '../../../fixtures/recordings/A01.json'
 import e01 from '../../../fixtures/recordings/E01.json'
 import i01 from '../../../fixtures/recordings/I01.json'
+import p02 from '../../../fixtures/recordings/P02.json'
 import p05 from '../../../fixtures/recordings/P05.json'
 import t03 from '../../../fixtures/recordings/T03.json'
 
@@ -18,6 +19,13 @@ export const SAMPLES: Sample[] = [
     url: 'https://x.com/ada_example/status/2060000000000000005',
     thread: false,
     recording: p05,
+  },
+  {
+    id: 'P02',
+    label: 'Long post',
+    url: 'https://x.com/ada_example/status/2060000000000000002',
+    thread: false,
+    recording: p02,
   },
   {
     id: 'T03',

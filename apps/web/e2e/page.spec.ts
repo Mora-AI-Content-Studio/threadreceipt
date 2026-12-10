@@ -23,6 +23,7 @@ test('first visit shows the empty result and one primary action', async ({ page 
 
 const CASES = [
   { label: 'Post with a quote', status: 'Complete', alert: null, name: 'complete' },
+  { label: 'Long post', status: 'Complete', alert: null, name: 'long-text' },
   { label: 'Thread with a gap', status: 'Partial', alert: 'Some of the source is missing', name: 'partial' },
   { label: 'Thread search failed', status: 'Not verified', alert: 'This may not be the whole source', name: 'unknown' },
   { label: 'Article', status: 'Partial', alert: 'Some of the source is missing', name: 'article' },
