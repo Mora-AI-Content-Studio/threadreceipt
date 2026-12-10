@@ -1,7 +1,8 @@
 # Social ingest (working name)
 
 An open-source tool that turns an X post, thread or article into agent-readable Markdown and JSON, if discovery
-shows it's worth building. It is independent of Mora: no Mora code, keys, data or design system.
+shows it's worth building. It ships as a private repo in the `Mora-AI-Content-Studio` org (founder, 2026-12-10)
+but stays independent of Mora's product: no Mora code, keys, data or design system. Current goal: `docs/GOAL.md`.
 
 ## Where things are
 
