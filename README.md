@@ -2,8 +2,8 @@
 
 Turns an X post or thread into Markdown or JSON for an agent, and says whether the result is the whole source.
 
-Most X-to-Markdown tools return whatever they get. When a thread search fails or an article comes back as a preview,
-they still hand over something that looks complete. This tool labels every result as one of:
+Most X-to-Markdown tools return whatever they get: when a thread search fails or an article comes back as a preview,
+the output looks the same as a full one. This tool labels every result as one of:
 
 - **complete**: everything in scope was retrieved;
 - **partial**: something is known to be missing, and the result says what;
