@@ -1,6 +1,16 @@
 # Status
 
-## Current gate: 1, audit and decision (in progress)
+## Current gate: 2, architecture (Gate 1 decision drafted, awaiting founder review)
+
+Gate 1 result (2026-12-09): **build, narrowly, plus one upstream fix to x-md**. See `docs/discovery-decision.md`
+and the CEO review in `docs/reviews/2026-12-09-ceo-review.md`. Launch viability stays unresolved until the capped
+X API test runs (`audit/scripts/xapi-test.mjs`, waiting for `X_BEARER_TOKEN` in `.env.local`).
+
+Evidence: `audit/repositories.md` (21 repos at pinned SHAs, Xtracticle blocked), `audit/primary-sources.md`,
+`audit/baseline-results.json` (measured, keyless, 29 requests), `audit/web-walks.md`, `audit/feature-matrix.csv`,
+`audit/licenses.md`, `audit/architecture-comparison.md` (part 1).
+
+## Gate 1 log
 
 - 2026-12-09: workspace created at `~/Developer/social-ingest` (local git, no remote). Research bundle unpacked to
   `research/social-ingest-final/`.
@@ -46,5 +56,5 @@
 
 ## Next action
 
-Finish the cluster audits and primary-source research, run the keyless baseline, then write the audit files and
-`docs/discovery-decision.md`.
+Phase 2: architecture alternatives (`audit/architecture-comparison.md` part 2), ADRs in `docs/adr/`, then
+`/plan-eng-review`. In parallel, when the founder adds `X_BEARER_TOKEN`: run `audit/scripts/xapi-test.mjs` (cap $2).
