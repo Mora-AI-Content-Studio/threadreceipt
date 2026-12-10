@@ -192,3 +192,19 @@ Goal: `docs/GOAL.md`. Done without a token:
 
 Blocked on the founder: `X_BEARER_TOKEN` (the $2 test, live audit, live preview), adding the token and
 `LIVE_CONVERSION`/`LIVE_BUDGET_USD` to the Vercel project env, licence, the shared-store decision for the budget.
+
+### Thread assembly: open findings for a person (repair limit reached)
+
+A read-only Opus review of a1da01a found no defect in the T19 fix. It found three older issues; thread assembly has
+had three repair rounds, so these are recorded, not patched. Probes:
+`/private/tmp/claude-501/s/106573948253/scratchpad/probe.test.ts` (scratch, may be cleared).
+
+| Severity | Issue | Input | Observed | Expected |
+|---|---|---|---|---|
+| medium | False complete on malformed data: the upward walk stops at a self-reply with no `replied_to` above the linked post | Root 10; 20 "1/2" answers Ada but has no reference; 21 "2/2" replies to 20; link 21 | `complete` [20, 21] | `unknown` + `thread_gap` |
+| low | Off-chain root shown when a side chain's middle is missing | Link 45 "3/3" replies to missing 44; search has 45 and 43 (reply to Ben) | `partial` [10, 45] | [45] or [43, 45], never 10 |
+| low | Main-thread link places a side-chain orphan as a gap | Thread 10 → 11 → 12; 47 replies to missing 46; link 12 | `partial` [10, 11, 12, 47] | 47 left out with a reason |
+
+By design: a correct side chain drops to `unknown` when a different chain has a gap (the code can't tell them apart).
+Suggested direction for the person: replace the walk-and-patch rules with one pass that builds the parent graph once,
+marks every unresolved edge, and derives the chain and its reasons from that graph.
