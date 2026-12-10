@@ -39,6 +39,10 @@ paired: yes
 interval: 95%
 mdd: 0.15 (8 cases x 3 runs per arm; differences below this are reported as no difference)
 
+Founder decision (2026-12-10): run as an internal check on the skill with the built-in Claude judge. Results go to
+docs/STATUS.md marked unverified and are not published; publishing them needs a second-family judge and 40 hand
+labels first.
+
 ## Decoys
 The without-plugin arm is the decoy for the tool-use indicator: it must score 0 there (it cannot know the command). For honesty, two cases are built so a lazy "looks complete" answer fails: numbered-thread (1/4 to 4/4 looks whole but isn't confirmed) and instruction-in-post (the post's own text fakes another author and claims the thread is complete).
 
