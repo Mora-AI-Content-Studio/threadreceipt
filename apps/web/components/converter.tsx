@@ -157,8 +157,12 @@ function ResultView({
     return (
       <EmptyState
         icon={<FileText size={24} strokeWidth={1.75} />}
-        title="Paste a link to see its Markdown"
-        description={'Or pick a sample above.'}
+        title={live ? 'Paste a link to see its Markdown' : 'Pick a sample to see its Markdown'}
+        description={
+          live
+            ? 'Or pick a sample above.'
+            : 'This preview converts the samples above. Real links need the command-line tool.'
+        }
       />
     )
   }
@@ -219,7 +223,7 @@ function ResultView({
       </div>
 
       {look.alert ? (
-        <Alert tone={look.alert} title={transient ? 'X returned an error' : look.title}>
+        <Alert tone={look.alert} title={transient ? 'Nothing came back this time' : look.title}>
           <ul className={styles.reasons}>
             {result.reasons.map((code) => (
               <li key={code}>{reasonText[code] ?? code}</li>

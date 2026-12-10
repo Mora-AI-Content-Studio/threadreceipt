@@ -232,3 +232,16 @@ marks every unresolved edge, and derives the chain and its reasons from that gra
 3. **Licence** (MIT like open-ad-audit?), **trademark (USPTO, EUIPO) and X-handle checks** for "threadreceipt",
    "Mora AI" as the plugin author, **rotating the pasted keys**, and **npm publish** (until then a plugin install
    needs `pnpm install && pnpm build`).
+
+## Goal stop rule: fourth fix round run (2026-12-10)
+
+Four design review rounds (the fourth found no P0 or P1) and four fix rounds have run; the Opus final-diff review and
+its re-review leave no critical or high open. Every goal clause is shown in the session transcript except one part of
+clause 5:
+
+- **Spend report, exact per-app figure: not shown.** Evidence held: the founder's X console screenshots (Usage: $20.50
+  for all apps over 30 days; Dashboard cost chart: the whole account's 2026-12-10 cost under $2.25). The threadreceipt
+  app exists only since 2026-12-10, so its spend is at most about $2.25 of the $10 cap. Balance $24.49, auto-recharge
+  off. To make it exact: Usage page, filter All → threadreceipt.
+- Open founder decisions: listed above (shared budget store, licence, npm publish, trademark and X handle, plugin
+  author, rotating the pasted keys). Thread findings for a person: listed above.

@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 
 test('first visit shows the empty result and one primary action', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn an X post into Markdown your agent can trust')
-  await expect(page.getByRole('heading', { name: 'Paste a link to see its Markdown' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pick a sample to see its Markdown' })).toBeVisible()
   await shot(page, 'empty')
 })
 

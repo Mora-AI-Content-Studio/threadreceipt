@@ -62,3 +62,10 @@ search failed" sample ticking the thread option, a longer long-post sample.
 Deferred P2: lead the empty state with the samples when live is off; the partial article's alert title for a reason
 that is only "not checked"; "Article · 1 post"; the X-error title repeats its reason; empty JSON arrays show expand
 arrows. The preview capture was retaken from the latest preview (it holds a real post, so it stays git-ignored).
+
+## Fourth fix round (round 4's P2s)
+
+Fixed: with live off, the empty state leads with the samples ("Pick a sample to see its Markdown"); an X error's
+title ("Nothing came back this time") no longer repeats its reason; the summary line shows a post count only for
+threads, and names the post ID when nothing was retrieved. Left as is: expand arrows on empty JSON arrays (Arc
+JsonViewer internals), the partial article's alert title (the status is partial for a known loss).

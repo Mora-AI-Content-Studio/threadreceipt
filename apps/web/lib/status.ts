@@ -18,7 +18,9 @@ export function summary(r: IngestResult): string {
   const author = r.items[0]?.author
   const who = author ? `${author.name ?? ''}${author.handle ? ` @${author.handle}` : ''}`.trim() : null
   const count = r.items.length === 1 ? '1 post' : `${r.items.length} posts`
-  return [KIND[r.kind], who, r.items.length ? count : null].filter(Boolean).join(' · ')
+  // A count only says something for threads; with nothing retrieved, name the post instead of a bare "Post".
+  if (!r.items.length) return [KIND[r.kind], r.source.id].filter(Boolean).join(' ')
+  return [KIND[r.kind], who, r.kind === 'thread' ? count : null].filter(Boolean).join(' · ')
 }
 
 export function fileBase(r: IngestResult): string {

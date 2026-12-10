@@ -56,7 +56,7 @@ test('when X fails, the live result says nothing could be retrieved', async ({ p
   await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Unavailable' }).first()).toBeVisible()
-  await expect(page.getByText('X returned an error', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Nothing came back this time', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   await shot(page, 'live-error')
 })
