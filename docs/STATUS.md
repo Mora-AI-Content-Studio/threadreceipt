@@ -171,3 +171,24 @@ Not done, and why:
    rule means `--thread` returns "not verified" for most real threads; confirm that's acceptable.
 4. After those: a small live audit set checked by a person against x.com, then publish
    the CLI so the skill and the site can point to a real install command.
+
+## Overnight run, 2026-12-10
+
+Goal: `docs/GOAL.md`. Done without a token:
+- Name: threadreceipt (`docs/naming/`), applied everywhere.
+- Site live mode behind kill switch, per-IP limit and a total USD budget metered at worst case
+  (`apps/web/lib/live.ts`); budget-used and rate-limited states tested and captured.
+- `/api/mcp` with one tool, `read_post`, on the same gated path; Claude plugin manifests (`claude plugin validate`
+  passes; licence still undecided); npm pack installs and runs from a temp folder.
+- Opus trust-boundary review (`docs/reviews/2026-12-10-trust-boundary-review.md`): one false complete on side chains
+  fixed test first (T19, third and last repair round on thread assembly); cost model, NaN guard and lows fixed.
+  Open: the budget lives in each instance's memory, so the real ceiling is the X prepaid balance.
+- gitleaks over full history: clean (one synthetic fixture token allowlisted).
+- Private repo `Mora-AI-Content-Studio/threadreceipt` created and pushed; CI (typecheck, lint, test, eval, e2e) green.
+- Vercel project `threadreceipt` (root `apps/web`), preview deployed with live off and deployment protection on.
+  Mistake, corrected: the first CLI deploy of a new project went to production and `threadreceipt.vercel.app`
+  answered publicly (synthetic samples only, no token). The alias was removed within minutes (now 404); the
+  explicit preview is protected (anonymous 302).
+
+Blocked on the founder: `X_BEARER_TOKEN` (the $2 test, live audit, live preview), adding the token and
+`LIVE_CONVERSION`/`LIVE_BUDGET_USD` to the Vercel project env, licence, the shared-store decision for the budget.

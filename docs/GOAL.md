@@ -28,12 +28,12 @@ Limits: no public repo, no production deploy, no npm or MCP registry publish, X 
 | Part | State | Evidence |
 |---|---|---|
 | 1 Name | done: threadreceipt, ranked first by all three reviewers, applied to package, CLI, site, skill | `docs/naming/` |
-| 2 Live truth | waiting for `X_BEARER_TOKEN` in `.env.local` | |
+| 2 Live truth | BLOCKED: `X_BEARER_TOKEN` not in `.env.local` | |
 | 3 Experience | synthetic states captured; live mode built (key server-side, per-IP limit, fail-closed daily budget, kill switch) with budget-used and rate-limited states, not yet captured | `apps/web/lib/live.ts`, `apps/web/test/live.test.ts` |
 | 4 Surfaces | npm pack installs and runs in a temp folder; plugin manifests validate; `/api/mcp` (one tool, `read_post`) answers over HTTP on the built app and shares the site's gated path. Real-link runs wait for the token | `apps/web/app/api/mcp/route.ts`, `apps/web/test/mcp.test.ts` |
-| 5 Deploy | not started | |
-| 6 Publish | not started | |
-| 7 Floor | passing at 8698d7e | `docs/STATUS.md` |
+| 5 Deploy | preview deployed with live off, behind Vercel deployment protection; page and `/api/mcp` checked through `vercel curl`. Live conversion waits for the token | `threadreceipt-3hzc9cbh8-…vercel.app` |
+| 6 Publish | private repo `Mora-AI-Content-Studio/threadreceipt`, main pushed, CI green | GitHub Actions run 48497274186 |
+| 7 Floor | typecheck, lint, 299 tests, eval 51/51 (0 false complete), build, e2e 66 pass; Opus trust-boundary review: no critical, 1 high open (budget per instance, founder) | `docs/reviews/2026-12-10-trust-boundary-review.md` |
 
 ## Order of work
 

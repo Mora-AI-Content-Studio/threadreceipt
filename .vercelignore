@@ -1,0 +1,10 @@
+.env*
+PROMPT.md
+START.md
+audit/vendor
+research
+artifacts
+.scratch
+**/node_modules
+**/.next
+**/test-results
