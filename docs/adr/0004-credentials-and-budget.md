@@ -34,3 +34,12 @@ content must be kept current and removed within 24 hours of a request.
 
 Going live needs the founder's approval of the budget and of the site's data handling. Until then the site runs
 on fixtures only.
+
+## Amendment (2026-12-10): the site's live mode
+
+Founder decision: a hard $10 total for X spend, the $2 test included. The site converts real links only when
+`LIVE_CONVERSION=on`, `X_BEARER_TOKEN` is set and `LIVE_BUDGET_USD` leaves room (`apps/web/lib/live.ts`). Each call
+reserves its worst-case cost (`worstCaseUsd`, the same model as the audit script) before it starts and is settled at
+the billed cost, or at the worst case if it fails. The site's thread search uses a 25-post page, so one conversion
+costs at most about $0.86. The budget is held in server memory, so it limits a burst on one instance but is not the
+ceiling: the ceiling is the X account's prepaid balance with auto-recharge off, kept at or under what remains of $10.

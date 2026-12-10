@@ -1,9 +1,9 @@
-// The site's live path: kill switch, per-IP limit, daily budget, and the token staying server-side.
+// The site's live path: kill switch, per-IP limit, total USD budget, and the token staying server-side.
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { convertUrl } from '../lib/convert'
-import { liveGate, resetLiveState } from '../lib/live'
+import { CONVERSION_WORST_USD, liveGate, liveSpend, resetLiveState } from '../lib/live'
 
 const SECRET = 'live-test-token-never-shown-91c2'
 const P01 = JSON.parse(readFileSync(new URL('../../../fixtures/recordings/P01.json', import.meta.url), 'utf8')).lookups[
@@ -12,11 +12,15 @@ const P01 = JSON.parse(readFileSync(new URL('../../../fixtures/recordings/P01.js
 
 let base = ''
 let calls = 0
+let mode: 'ok' | 'unreadable' = 'ok'
+let delayMs = 0
 const server = createServer((req, res) => {
   calls++
   const ok = req.headers.authorization === `Bearer ${SECRET}`
-  res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' })
-  res.end(JSON.stringify(ok ? P01 : { title: 'Unauthorized' }))
+  setTimeout(() => {
+    res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' })
+    res.end(mode === 'unreadable' ? 'not json' : JSON.stringify(ok ? P01 : { title: 'Unauthorized' }))
+  }, delayMs)
 })
 beforeAll(async () => {
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()))
@@ -27,10 +31,13 @@ afterAll(() => server.close())
 beforeEach(() => {
   resetLiveState()
   calls = 0
+  mode = 'ok'
+  delayMs = 0
 })
 
 const env = (extra: Record<string, string> = {}) => ({
   LIVE_CONVERSION: 'on',
+  LIVE_BUDGET_USD: '5',
   X_BEARER_TOKEN: SECRET,
   X_API_BASE_URL: base,
   ...extra,
@@ -64,20 +71,44 @@ describe('live gate', () => {
     expect(liveGate('2.2.2.2', e, t + 61_000).ok).toBe(true)
   })
 
-  it('fails closed before a conversion that could cross the daily budget', async () => {
-    const e = env({ LIVE_DAILY_REQUESTS: '4', LIVE_PER_IP_PER_MIN: '100' })
-    const first = await convertUrl(LINK, false, NOW, () => liveGate('4.4.4.4', e))
-    expect(first.kind).toBe('result')
-    // 1 request used; another conversion could need 3 more, which reaches 4: allowed.
-    expect((await convertUrl(LINK, false, NOW, () => liveGate('4.4.4.4', e))).kind).toBe('result')
-    // 2 used; 2 + 3 > 4: refused before any call.
+  it('is closed with no budget set', () => {
+    const { LIVE_BUDGET_USD: _b, ...e } = env()
+    expect(liveGate('6.6.6.6', e)).toEqual({ ok: false, reason: 'budget' })
+  })
+
+  it('charges an unreadable response at its worst case and refuses a conversion that could cross the total', async () => {
+    mode = 'unreadable'
+    const e = env({ LIVE_BUDGET_USD: '1', LIVE_PER_IP_PER_MIN: '100' })
+    await convertUrl(LINK, false, NOW, () => liveGate('4.4.4.4', e))
+    expect(liveSpend().spentUsd).toBeCloseTo(0.165, 6)
+    // 0.165 spent + 0.855 worst case for the next conversion > 1: refused before any call.
     const before = calls
     expect(await convertUrl(LINK, false, NOW, () => liveGate('4.4.4.4', e))).toEqual({ kind: 'budget-used', url: LINK })
     expect(calls).toBe(before)
   })
 
+  it('settles a readable response at its billed cost', async () => {
+    await convertUrl(LINK, false, NOW, () => liveGate('7.7.7.7', env()))
+    expect(liveSpend().spentUsd).toBeLessThan(0.05)
+    expect(liveSpend().reservedUsd).toBe(0)
+  })
+
+  it('never spends past the budget when conversions run at once', async () => {
+    delayMs = 50
+    const budget = CONVERSION_WORST_USD + 0.1
+    const e = env({ LIVE_BUDGET_USD: String(budget), LIVE_PER_IP_PER_MIN: '100' })
+    mode = 'unreadable'
+    const runs = await Promise.all(
+      Array.from({ length: 8 }, () => convertUrl(LINK, false, NOW, () => liveGate('8.8.8.8', e))),
+    )
+    expect(runs.length).toBe(8)
+    // Each lookup reserves 0.165 before it starts: at most floor(0.955 / 0.165) = 5 reach X.
+    expect(calls).toBeLessThanOrEqual(5)
+    expect(liveSpend().spentUsd).toBeLessThanOrEqual(budget)
+  })
+
   it('samples never touch the live budget', async () => {
-    const e = env({ LIVE_DAILY_REQUESTS: '0' })
+    const e = env({ LIVE_BUDGET_USD: '0' })
     const r = await convertUrl('https://x.com/ada_example/status/2060000000000000005', false, NOW, () =>
       liveGate('5.5.5.5', e),
     )

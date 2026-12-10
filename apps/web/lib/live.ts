@@ -1,29 +1,33 @@
 // Live conversion guard for the site (ADR 0004). Server only: the key never reaches the browser or the result.
+// Imported only by server code (app/actions.ts), never by a client component.
 //
-//   request ─▶ kill switch (LIVE_CONVERSION !== 'on') ─▶ off
-//           ─▶ per-IP limit (LIVE_PER_IP_PER_MIN)      ─▶ rate-limited
-//           ─▶ daily request budget (LIVE_DAILY_REQUESTS) ─▶ budget-used
-//           ─▶ xApiSource(token), counting each request it makes
+//   request ─▶ kill switch (LIVE_CONVERSION !== 'on', or no token)        ─▶ off
+//           ─▶ per-IP limit (LIVE_PER_IP_PER_MIN, default 5)              ─▶ rate-limited
+//           ─▶ total spend budget in USD (LIVE_BUDGET_USD, default 0)     ─▶ budget-used
+//           ─▶ xApiSource(token, search page 25), each call metered:
+//                reserve its worst-case cost first (refused if it could cross the budget),
+//                then settle at the billed cost, or at the worst case if the call failed or can't be read.
 //
-// Counters live in this server instance's memory, so they are soft limits. The hard ceiling is the X account's
-// prepaid balance with auto-recharge off, and preview deploys sit behind Vercel's deployment protection.
-// Imported only by the server action (app/actions.ts), never by a client component.
-import { type RawResponse, type XSource, xApiSource } from 'threadreceipt'
+// The budget is a total, not a daily allowance, and it is held in this server instance's memory: a cold start or a
+// second instance starts again from zero. It limits a burst; it is not the ceiling. The ceiling is the X account's
+// prepaid balance with auto-recharge off, which the founder keeps at or under what remains of the $10 cap.
+import { billedUsd, type RawResponse, worstCaseUsd, type XSource, xApiSource } from 'threadreceipt'
 
 export type LiveGate = { ok: true; source: XSource } | { ok: false; reason: 'off' | 'budget' | 'rate' }
 
 type Env = Record<string, string | undefined>
 const MINUTE = 60_000
+/** Smaller than the CLI's 100 so one thread search can cost at most worstCaseUsd(25), about $0.53. */
+export const SITE_SEARCH_PAGE = 25
+/** The most one conversion can cost: the linked post, the thread's root, one search page. */
+export const CONVERSION_WORST_USD = 2 * worstCaseUsd(1) + worstCaseUsd(SITE_SEARCH_PAGE)
 
-const state = { day: '', used: 0, hits: new Map<string, number[]>() }
+const state = { spentUsd: 0, reservedUsd: 0, hits: new Map<string, number[]>() }
 
 function num(v: string | undefined, fallback: number): number {
   const n = Number(v)
-  return Number.isFinite(n) && n >= 0 ? n : fallback
+  return v !== undefined && v.trim() !== '' && Number.isFinite(n) && n >= 0 ? n : fallback
 }
-
-/** Max requests one conversion can make (post lookup, root lookup, one search page). */
-export const MAX_REQUESTS_PER_CONVERSION = 3
 
 export function liveGate(ip: string, env: Env = process.env, now = Date.now()): LiveGate {
   const token = env.X_BEARER_TOKEN?.trim()
@@ -36,36 +40,49 @@ export function liveGate(ip: string, env: Env = process.env, now = Date.now()): 
     return { ok: false, reason: 'rate' }
   }
 
-  const day = new Date(now).toISOString().slice(0, 10)
-  if (state.day !== day) {
-    state.day = day
-    state.used = 0
-  }
-  const daily = num(env.LIVE_DAILY_REQUESTS, 300)
-  // Fail closed before the call: a conversion that could cross the budget doesn't start.
-  if (state.used + MAX_REQUESTS_PER_CONVERSION > daily) return { ok: false, reason: 'budget' }
+  const budget = num(env.LIVE_BUDGET_USD, 0)
+  // Fail closed: a conversion that could cross the budget doesn't start.
+  if (state.spentUsd + state.reservedUsd + CONVERSION_WORST_USD > budget) return { ok: false, reason: 'budget' }
 
   recent.push(now)
   state.hits.set(ip, recent)
-  const base = xApiSource(token, env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {})
-  const counted = async (call: () => Promise<RawResponse>) => {
-    state.used++
-    return call()
+  const base = xApiSource(token, {
+    searchPageSize: SITE_SEARCH_PAGE,
+    ...(env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {}),
+  })
+  const metered = async (worst: number, call: () => Promise<RawResponse>): Promise<RawResponse> => {
+    // Reserve synchronously, before any await, so concurrent conversions can't all pass the same check.
+    if (state.spentUsd + state.reservedUsd + worst > budget) return { status: 429, body: { title: 'Budget' } }
+    state.reservedUsd += worst
+    let res: RawResponse = { status: 599, body: null }
+    try {
+      res = await call()
+    } finally {
+      state.reservedUsd -= worst
+      state.spentUsd += res.status === 200 ? (billedUsd(res.body) ?? worst) : worst
+    }
+    return res
   }
   return {
     ok: true,
     source: {
       label: base.label,
       trust: base.trust,
-      lookup: (id) => counted(() => base.lookup(id)),
-      conversation: (rootId, handle) => counted(() => base.conversation(rootId, handle)),
+      lookup: (id) => metered(worstCaseUsd(1), () => base.lookup(id)),
+      conversation: (rootId, handle) =>
+        metered(worstCaseUsd(SITE_SEARCH_PAGE), () => base.conversation(rootId, handle)),
     },
   }
 }
 
+/** Spend so far on this instance, for the spend report. */
+export function liveSpend(): { spentUsd: number; reservedUsd: number } {
+  return { spentUsd: state.spentUsd, reservedUsd: state.reservedUsd }
+}
+
 /** For tests: reset the in-memory counters. */
 export function resetLiveState(): void {
-  state.day = ''
-  state.used = 0
+  state.spentUsd = 0
+  state.reservedUsd = 0
   state.hits.clear()
 }

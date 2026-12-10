@@ -165,8 +165,8 @@ function ResultView({
     return (
       <EmptyState
         icon={<Gauge size={24} strokeWidth={1.75} />}
-        title="Today's free conversions are used up"
-        description="This site has a small daily budget for X API calls. It resets at midnight UTC. The samples still work, and the command-line tool converts with your own X API key."
+        title="This site's free conversions are used up"
+        description="This site has a small, fixed budget for X API calls, and it has been spent. The samples still work, and the command-line tool converts with your own X API key."
       />
     )
   }

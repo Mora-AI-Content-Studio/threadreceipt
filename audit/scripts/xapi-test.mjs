@@ -14,7 +14,7 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 // Build the core first (pnpm build): the test sends exactly the query the tool sends.
-import { X_API_QUERY } from '../../packages/core/dist/index.js'
+import { billedUsd, worstCaseUsd, X_API_QUERY } from '../../packages/core/dist/index.js'
 
 const token = process.env.X_BEARER_TOKEN
 const [inputsPath, outPath] = process.argv.slice(2)
@@ -38,11 +38,7 @@ const log = (row) => appendFileSync(outPath, `${JSON.stringify({ at: new Date().
 
 // Worst case per call: every post and user the request could return. A call runs only if it can't cross the cap,
 // and a call whose cost can't be read (timeout, non-JSON) is charged at its worst case.
-const worstCase = (path) => {
-  const n = Number(new URLSearchParams(path.split('?')[1] ?? '').get('max_results') ?? 1)
-  // Expansions can add referenced posts and their authors; allow up to 10 of each per request on top.
-  return n * (0.005 + 0.01) + 10 * (0.005 + 0.01)
-}
+const worstCase = (path) => worstCaseUsd(Number(new URLSearchParams(path.split('?')[1] ?? '').get('max_results') ?? 1))
 
 async function call(path) {
   const worst = worstCase(path)
@@ -63,7 +59,7 @@ async function call(path) {
       (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) +
       (body?.includes?.posts?.length ?? body?.includes?.tweets?.length ?? 0)
     const users = body?.includes?.users?.length ?? 0
-    estUsd += posts * 0.005 + users * 0.01
+    estUsd += billedUsd(body) ?? worst
     return { http: res.status, ms: Math.round(performance.now() - started), body, posts, users }
   } catch (err) {
     estUsd += worst

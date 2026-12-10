@@ -50,9 +50,12 @@ export const X_API_QUERY = { 'post.fields': POST_FIELDS, expansions: EXPANSIONS,
 
 /**
  * Live official X API. The token stays inside this closure: it is never put in a URL, a result or an error message.
- * One page of full-archive search per thread (max 100 posts); no retries.
+ * One page of full-archive search per thread (`searchPageSize` posts, 10 to 100, default 100); no retries.
  */
-export function xApiSource(token: string, options: { baseUrl?: string; fetch?: typeof fetch } = {}): XSource {
+export function xApiSource(
+  token: string,
+  options: { baseUrl?: string; fetch?: typeof fetch; searchPageSize?: number } = {},
+): XSource {
   if (!token) throw new InputError('X_BEARER_TOKEN is empty.')
   const base = options.baseUrl ?? 'https://api.x.com'
   // The token only ever goes to api.x.com over https, or to a local test server.
@@ -62,6 +65,7 @@ export function xApiSource(token: string, options: { baseUrl?: string; fetch?: t
     throw new InputError('The X API base URL must be https://api.x.com (or a local test server).')
   }
   const doFetch = options.fetch ?? fetch
+  const pageSize = String(Math.min(100, Math.max(10, Math.trunc(options.searchPageSize ?? 100))))
   async function get(path: string, params: Record<string, string>): Promise<RawResponse> {
     const url = new URL(path, base)
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
@@ -85,7 +89,7 @@ export function xApiSource(token: string, options: { baseUrl?: string; fetch?: t
     conversation: (rootId, handle) =>
       get('/2/tweets/search/all', {
         query: `conversation_id:${rootId} from:${handle}`,
-        max_results: '100',
+        max_results: pageSize,
         ...fields,
       }),
   }

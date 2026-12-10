@@ -1,3 +1,4 @@
+export { billedUsd, POST_USD, USER_USD, worstCaseUsd } from './cost.ts'
 export { InputError } from './errors.ts'
 export { parseXUrl, type XUrl } from './identity.ts'
 export { ingest } from './ingest.ts'
