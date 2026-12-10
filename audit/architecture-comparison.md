@@ -60,4 +60,51 @@ the JSON.
 
 ## Part 2: our options
 
-Written in Phase 2, after `docs/discovery-decision.md`.
+Written 2026-12-09 after the discovery decision. Dependency figures are from `npm view` on that date (registry
+metadata, not installs): next 16.5.1 is 198 MB unpacked with 7 direct deps; vite 8.4.2 is 2.6 MB with 5; hono 5.0.0
+is 0.7 MB with 0; zod 4.6.7 has 0; vitest 5.1.2 has 13.
+
+### The core interface (decided first, because every option shares it)
+
+One deep module. Callers learn two functions and one result type:
+
+```ts
+ingest(input: { url: string } | { apiResponse: unknown; url?: string } | { text: string; url?: string },
+       source?: XSource): Promise<IngestResult>
+render(result: IngestResult, format: 'markdown' | 'json'): string
+```
+
+- `XSource` is the only seam that varies, and it has two adapters: the live official API (token from the
+  environment) and recorded JSON (imports, fixtures, tests). Two adapters make it a real seam.
+- URL identity, normalisation, coverage and status are internal seams, tested through `ingest` plus a few direct
+  unit tests on the URL parser.
+- `IngestResult` always has a status. There is no way to get Markdown without one.
+
+### Repo shape
+
+| | A. Two-member pnpm workspace: one published package (core + CLI bin) and `apps/web` | B. Full workspace: core, providers, cli, mcp, web | C. Single package, site inside it |
+|---|---|---|---|
+| Contributor ease | One package to learn; web is separate and optional | Five packages for about 2k lines of core | Site deps leak into the CLI install |
+| Test speed | Core and CLI tests run without Next | Same, plus cross-package build steps | Slowest; Next in every test run |
+| Core portability | Zero framework deps; runs in Node, edge and browser | Same | Weakest |
+| Deploy cost | Site deploys alone | Same | Same |
+| Verdict | **Chosen** | Split later only at a real runtime or credential seam (for example an MCP bin with its own deps) | Rejected |
+
+The skill sits at the repo root (`skills/<name>/SKILL.md` plus `.claude-plugin/`), as in openaeo, and calls the
+CLI. It is instructions, not a second implementation.
+
+### Web
+
+| | A. Next.js 16 App Router, one route handler for live conversion | B. Vite + React static site, plus a Hono API |
+|---|---|---|
+| Fit | The site needs a server anyway (operator key, budget, rate limits); one deployable | Two deployables, or Hono inside a platform function |
+| Footprint | Heavy dev dependency (198 MB unpacked) | Light (about 3 MB) |
+| Arc | Works (React, CSS modules) | Works |
+| Docs and examples | Arc, Playwright and Vitest guides all target Next | Fewer examples |
+| Verdict | **Chosen** for one deployable with server secrets; Next stays inside `apps/web` and never enters the core | Kept as the fallback if Next's weight hurts contributors |
+
+### Stack (versions to pin at install, re-checked then)
+
+TypeScript, Node 22.12 or later, pnpm workspace. Core: zod 4 for validating untrusted API JSON, no other runtime
+deps. CLI: Node's `util.parseArgs`, no CLI framework. Tests: Vitest 5 (core, CLI, evals), Playwright (site e2e). Lint
+and format: Biome 2 (one fast tool; `next lint` is gone in Next 16). Typecheck: `tsc --noEmit`.

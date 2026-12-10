@@ -1,0 +1,25 @@
+# 0003. One core, thin transports
+
+Status: accepted, 2026-12-09
+
+## Context
+
+gitingest and repomix both run one core behind thin web and CLI shells (`audit/notes/cluster-c.md`). x-md mixes
+providers, cache, quotas and rendering in one `lib/` (`audit/architecture-comparison.md`).
+
+## Decision
+
+- The core is plain TypeScript with no framework dependency: `ingest()` and `render()` (see
+  `audit/architecture-comparison.md` part 2). It runs in Node 22.12+, edge runtimes and the browser.
+- Transports are adapters over the core and hold no conversion logic:
+  - CLI: `bin` in the same package. Markdown to stdout by default, `--json`, `-o <file>`, stable exit codes
+    (0 complete, 3 partial or unknown, 4 unavailable, 2 usage error, 1 internal error).
+  - Site: one Next.js route handler in `apps/web` that adds the operator key, budget and rate limits.
+  - Skill: `skills/<name>/SKILL.md` that calls the CLI and tells the agent how to read the status.
+  - MCP: deferred; if added, one read tool over the same core.
+- A parity test runs the same fixtures through the core, the CLI and the route handler and compares the JSON,
+  ignoring `fetchedAt`.
+
+## Consequences
+
+The core can't use Node-only APIs. File writes and environment reads live in the CLI, not the core.
