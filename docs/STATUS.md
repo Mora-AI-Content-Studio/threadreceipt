@@ -215,7 +215,7 @@ marks every unresolved edge, and derives the chain and its reasons from that gra
   Vercel secret on Preview. The keys were pasted in chat: rotate them after this round.
 - $2 test, live audit of 15 posts (0 false completes, fresh Opus reviewer), fixes from what it found, a design review
   and a final-diff Opus review, all fixed: `audit/live-audit.md`, `docs/reviews/2026-12-10-design-and-final-review.md`.
-- Latest protected preview: https://threadreceipt-65rjflh96-justin-ts-projects-447b32f2.vercel.app. CI green at be9a063.
+- Latest protected preview: https://threadreceipt-6pe7kmii9-justin-ts-projects-447b32f2.vercel.app. CI green at 045c14b.
 
 ## Founder decisions needed
 

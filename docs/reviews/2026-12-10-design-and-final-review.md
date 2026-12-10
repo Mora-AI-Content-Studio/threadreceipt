@@ -55,3 +55,10 @@ thread logic is unchanged (repair limit). Gold `fixtures/gold/T03.md` updated fo
 X-error title now "X returned an error" (no longer contradicts its reason), the empty state's body is "Or pick a sample
 above.", and a light phone JSON capture was added. Deferred P2: the Convert button's post-click shade, the "Thread
 search failed" sample ticking the thread option, a longer long-post sample.
+
+## Fourth round (fresh Opus design review, all 58 captures)
+
+**No P0 or P1.** The reviewer checked each status explanation against what the screen shows and found every one true.
+Deferred P2: lead the empty state with the samples when live is off; the partial article's alert title for a reason
+that is only "not checked"; "Article · 1 post"; the X-error title repeats its reason; empty JSON arrays show expand
+arrows. The preview capture was retaken from the latest preview (it holds a real post, so it stays git-ignored).
