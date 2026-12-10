@@ -1,0 +1,33 @@
+# Contributing
+
+## Setup
+
+Node 22.12 or later and pnpm 10.
+
+```bash
+pnpm install
+pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline
+pnpm build && pnpm e2e
+```
+
+## How changes are made
+
+- **Tests first.** A bug becomes a fixture before it's fixed. Fixtures are authored in `fixtures/author.ts`
+  (`node fixtures/author.ts` regenerates `fixtures/recordings/` and `fixtures/manifest.json`). Every recording is
+  checked against X's OpenAPI schema.
+- **Gold files** (`fixtures/gold/*.md`) are exact. Change one only with a reason in the commit message.
+- **Never weaken a status rule to make a test pass.** A result may be marked `complete` only when the rule in
+  `docs/adr/0002-document-model-and-status.md` says so.
+- **No generated text.** The tool never fills missing source text.
+- **Official API only.** No cookies, guest tokens or unofficial endpoints (`docs/adr/0001-provider-access.md`).
+- **Reasons** live in one list, `packages/core/src/reasons.ts`. The CLI, site and skill read from it.
+- **Arc components** in `apps/web/components/arc/` are installed with the shadcn CLI. Don't edit them, except for
+  the local change recorded in `docs/design/page-plan.md`.
+
+## Layout
+
+- `packages/core`: `ingest()`, `render()`, sources and the CLI.
+- `apps/web`: the Next.js page.
+- `skills/social-ingest`: the agent skill.
+- `fixtures`: synthetic recordings, the manifest and gold Markdown.
+- `docs`: status, decision, ADRs and reviews.
