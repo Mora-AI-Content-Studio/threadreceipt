@@ -48,7 +48,7 @@ function tokenKind(value: string, source: string, index: number, language: strin
 }
 
 function highlight(code: string, language: string): ReactNode[] {
-  // Local change (social-ingest): plain text and Markdown are shown unhighlighted, so words in quoted source text
+  // Local change (threadreceipt): plain text and Markdown are shown unhighlighted, so words in quoted source text
   // ("from", "in", "as") are never coloured as code. Recorded in docs/design/page-plan.md.
   if (language === "text" || language === "md" || language === "markdown") return [code];
   const parts: ReactNode[] = [];

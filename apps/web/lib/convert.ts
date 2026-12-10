@@ -1,7 +1,8 @@
 // The web transport. Holds no conversion logic: it picks a source and calls the core, exactly as the CLI does.
-// This build has no live X access (ADR 0004), so only synthetic samples convert; any other post link returns
+// Synthetic samples always convert from their recordings. Other post links go to X only through the live provider
+// the server action passes in (lib/live.ts: key, budget, rate limit, kill switch); without it they return
 // `live-off`. Kept free of Next imports so the parity test can call it directly.
-import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render } from 'social-ingest'
+import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render, type XSource } from 'threadreceipt'
 import a01 from '../../../fixtures/recordings/A01.json'
 import e01 from '../../../fixtures/recordings/E01.json'
 import i01 from '../../../fixtures/recordings/I01.json'
@@ -63,10 +64,28 @@ export type ConvertState =
   | { kind: 'idle' }
   | { kind: 'input-error'; url: string; message: string }
   | { kind: 'live-off'; url: string; id: string }
-  | { kind: 'result'; url: string; sample: string | null; result: IngestResult; markdown: string; json: string }
+  | { kind: 'budget-used'; url: string }
+  | { kind: 'rate-limited'; url: string }
+  | {
+      kind: 'result'
+      url: string
+      sample: string | null
+      live: boolean
+      result: IngestResult
+      markdown: string
+      json: string
+    }
   | { kind: 'error'; url: string }
 
-export async function convertUrl(rawUrl: string, thread: boolean, now?: string): Promise<ConvertState> {
+/** How a non-sample link reaches X. Provided by the server action (lib/live.ts); absent means live is off. */
+export type LiveProvider = () => { ok: true; source: XSource } | { ok: false; reason: 'off' | 'budget' | 'rate' }
+
+export async function convertUrl(
+  rawUrl: string,
+  thread: boolean,
+  now?: string,
+  live?: LiveProvider,
+): Promise<ConvertState> {
   const url = rawUrl.trim()
   if (url.length > MAX_URL_LENGTH) return { kind: 'input-error', url: '', message: 'That link is too long.' }
   try {
@@ -84,14 +103,24 @@ export async function convertUrl(rawUrl: string, thread: boolean, now?: string):
         const own = parseXUrl(s.url)
         return own.id === identity.id && (identity.handle === null || identity.handle === own.handle)
       })
-      if (!sample) return { kind: 'live-off', url, id: identity.id }
-      const source = recordedSource(sample.recording, { trust: 'fixture', label: 'synthetic-sample' })
-      result = await ingest({ url }, { ...options, source })
+      if (sample) {
+        const source = recordedSource(sample.recording, { trust: 'fixture', label: 'synthetic-sample' })
+        result = await ingest({ url }, { ...options, source })
+      } else {
+        const gate = live ? live() : ({ ok: false, reason: 'off' } as const)
+        if (!gate.ok) {
+          if (gate.reason === 'budget') return { kind: 'budget-used', url }
+          if (gate.reason === 'rate') return { kind: 'rate-limited', url }
+          return { kind: 'live-off', url, id: identity.id }
+        }
+        result = await ingest({ url }, { ...options, source: gate.source })
+      }
     }
     return {
       kind: 'result',
       url,
       sample: sample?.id ?? null,
+      live: !sample && identity.kind === 'post',
       result,
       markdown: render(result, 'markdown'),
       json: render(result, 'json'),

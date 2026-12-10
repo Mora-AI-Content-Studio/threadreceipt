@@ -1,4 +1,4 @@
-import type { IngestResult, Status } from 'social-ingest'
+import type { IngestResult, Status } from 'threadreceipt'
 
 type Tone = 'success' | 'warning' | 'danger' | 'neutral'
 type AlertTone = 'info' | 'warning' | 'danger'

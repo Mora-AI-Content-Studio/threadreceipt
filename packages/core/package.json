@@ -1,5 +1,5 @@
 {
-  "name": "social-ingest",
+  "name": "threadreceipt",
   "version": "0.0.0",
   "description": "Turn an X post, thread or article into Markdown and JSON that says what it did and didn't retrieve.",
   "private": true,
@@ -16,7 +16,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "social-ingest": "./dist/cli.js"
+    "threadreceipt": "./dist/cli.js"
   },
   "files": [
     "dist"

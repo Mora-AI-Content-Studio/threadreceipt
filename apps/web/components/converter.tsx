@@ -1,6 +1,6 @@
 'use client'
 
-import { FileText, Link2Off } from 'lucide-react'
+import { Clock, FileText, Gauge, Link2Off } from 'lucide-react'
 import { startTransition, useActionState, useState } from 'react'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
@@ -31,7 +31,15 @@ function download(name: string, text: string, type: string) {
   URL.revokeObjectURL(href)
 }
 
-export function Converter({ samples, reasonText }: { samples: SampleOption[]; reasonText: ReasonText }) {
+export function Converter({
+  samples,
+  reasonText,
+  live,
+}: {
+  samples: SampleOption[]
+  reasonText: ReasonText
+  live: boolean
+}) {
   const [state, dispatch, pending] = useActionState<ConvertState, FormData>(convert, { kind: 'idle' })
   const [url, setUrl] = useState('')
   const [thread, setThread] = useState(false)
@@ -111,7 +119,7 @@ export function Converter({ samples, reasonText }: { samples: SampleOption[]; re
         {pending ? (
           <Skeleton label="Converting" lines={6} />
         ) : (
-          <ResultView state={state} view={view} setView={setView} reasonText={reasonText} />
+          <ResultView state={state} view={view} setView={setView} reasonText={reasonText} live={live} />
         )}
       </section>
     </div>
@@ -123,18 +131,24 @@ function ResultView({
   view,
   setView,
   reasonText,
+  live,
 }: {
   state: ConvertState
   view: 'markdown' | 'json'
   setView: (v: 'markdown' | 'json') => void
   reasonText: ReasonText
+  live: boolean
 }) {
   if (state.kind === 'idle' || state.kind === 'input-error') {
     return (
       <EmptyState
         icon={<FileText size={24} strokeWidth={1.75} />}
         title="Paste a link to see its Markdown"
-        description="Or pick a sample above. The result says whether it is the whole source, and if not, what is missing."
+        description={
+          live
+            ? 'The result says whether it is the whole source, and if not, what is missing. Or pick a sample above.'
+            : 'Or pick a sample above. The result says whether it is the whole source, and if not, what is missing.'
+        }
       />
     )
   }
@@ -144,6 +158,24 @@ function ResultView({
         icon={<Link2Off size={24} strokeWidth={1.75} />}
         title="Live conversion is off in this preview"
         description={`Post ${state.id} is a valid link, but this preview converts synthetic samples only. The command-line tool converts real posts with your own X API key.`}
+      />
+    )
+  }
+  if (state.kind === 'budget-used') {
+    return (
+      <EmptyState
+        icon={<Gauge size={24} strokeWidth={1.75} />}
+        title="Today's free conversions are used up"
+        description="This site has a small daily budget for X API calls. It resets at midnight UTC. The samples still work, and the command-line tool converts with your own X API key."
+      />
+    )
+  }
+  if (state.kind === 'rate-limited') {
+    return (
+      <EmptyState
+        icon={<Clock size={24} strokeWidth={1.75} />}
+        title="Too many conversions from your connection"
+        description="Wait a minute, then try again. The limit keeps the free budget available for everyone."
       />
     )
   }
@@ -166,6 +198,7 @@ function ResultView({
             {look.label}
           </Badge>
           {sample ? <Badge tone="neutral">Synthetic sample</Badge> : null}
+          {state.live ? <Badge tone="neutral">Live from X</Badge> : null}
         </div>
         <p className={styles.summary}>{summary(result)}</p>
       </div>

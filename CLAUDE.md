@@ -1,4 +1,4 @@
-# Social ingest (working name)
+# threadreceipt
 
 An open-source tool that turns an X post, thread or article into agent-readable Markdown and JSON, if discovery
 shows it's worth building. It ships as a private repo in the `Mora-AI-Content-Studio` org (founder, 2026-12-10)
@@ -12,7 +12,7 @@ but stays independent of Mora's product: no Mora code, keys, data or design syst
   `baseline-results.json`). `audit/vendor/` holds shallow clones of public repos and is gitignored.
 - `docs/STATUS.md`: current gate, evidence, failed checks and next action. Update it after each gate.
 - `packages/core`: `ingest()`, `render()`, sources and the CLI. `apps/web`: the Next.js page (free Arc components).
-  `skills/social-ingest`: the agent skill. `fixtures`: synthetic recordings, manifest and gold Markdown.
+  `skills/threadreceipt`: the agent skill. `fixtures`: synthetic recordings, manifest and gold Markdown.
 - `docs/discovery-decision.md`, `docs/adr/`: the build, contribute or stop decision, and the ADRs.
 
 ## Invariants

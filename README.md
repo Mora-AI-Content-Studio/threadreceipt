@@ -1,4 +1,4 @@
-# social-ingest (working name)
+# threadreceipt
 
 Turns an X post or thread into Markdown or JSON for an agent, and says whether the result is the whole source.
 
@@ -35,7 +35,7 @@ JSON from `GET /2/tweets/:id`, or a recording (`{ "lookups": { "<id>": { "status
 
 ## Agent skill
 
-`skills/social-ingest/SKILL.md` tells Claude Code and similar agents to call the CLI for X links and how to act on
+`skills/threadreceipt/SKILL.md` tells Claude Code and similar agents to call the CLI for X links and how to act on
 each status.
 
 ## Output

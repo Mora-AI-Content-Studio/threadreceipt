@@ -28,6 +28,6 @@ pnpm e2e                                                         # builds everyt
 
 - `packages/core`: `ingest()`, `render()`, sources and the CLI.
 - `apps/web`: the Next.js page.
-- `skills/social-ingest`: the agent skill.
+- `skills/threadreceipt`: the agent skill.
 - `fixtures`: synthetic recordings, the manifest and gold Markdown.
 - `docs`: status, decision, ADRs and reviews.

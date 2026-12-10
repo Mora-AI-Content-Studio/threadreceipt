@@ -27,9 +27,9 @@ Limits: no public repo, no production deploy, no npm or MCP registry publish, X 
 
 | Part | State | Evidence |
 |---|---|---|
-| 1 Name | not started | |
+| 1 Name | done: threadreceipt, ranked first by all three reviewers, applied to package, CLI, site, skill | `docs/naming/` |
 | 2 Live truth | waiting for `X_BEARER_TOKEN` in `.env.local` | |
-| 3 Experience | local states captured with synthetic data (21 screenshots); live states not built | `artifacts/screens/web/` |
+| 3 Experience | synthetic states captured; live mode built (key server-side, per-IP limit, fail-closed daily budget, kill switch) with budget-used and rate-limited states, not yet captured | `apps/web/lib/live.ts`, `apps/web/test/live.test.ts` |
 | 4 Surfaces | CLI and skill exist; npm pack, plugin manifest and MCP endpoint not built | |
 | 5 Deploy | not started | |
 | 6 Publish | not started | |

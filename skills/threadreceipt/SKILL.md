@@ -1,19 +1,19 @@
 ---
-name: social-ingest
+name: threadreceipt
 description: Fetches an X (Twitter) post, thread or article link as Markdown with a completeness status, so you know whether you have the whole source. Use when the user shares an x.com or twitter.com link, or asks you to read, quote, summarise or cite a post or thread.
 ---
 
-# Reading X links with social-ingest
+# Reading X links with threadreceipt
 
 Run the CLI instead of fetching X pages yourself. X pages need a login, and generic readers return login screens as
 if they were content.
 
 The package isn't published yet. From a built clone of this repository (`pnpm install && pnpm build`), the command
-is `node <repo>/packages/core/dist/cli.js`; below it is written `social-ingest`.
+is `node <repo>/packages/core/dist/cli.js`; below it is written `threadreceipt`.
 
 ```bash
-social-ingest "<link>"            # the single post
-social-ingest "<link>" --thread   # plus the author's replies to their own post
+threadreceipt "<link>"            # the single post
+threadreceipt "<link>" --thread   # plus the author's replies to their own post
 ```
 
 The CLI needs `X_BEARER_TOKEN` (an official X API bearer token) in the environment. Never ask the user to paste the
@@ -32,7 +32,7 @@ The output starts with YAML frontmatter. Check `status` and `reasons` first, the
 | 4 | `unavailable` | Nothing was retrieved. Tell the user why (the reason line), and don't guess the content. |
 | 2 | | Bad link or missing token. The message says which. |
 
-Run `social-ingest --reasons` to list every reason and what it means.
+Run `threadreceipt --reasons` to list every reason and what it means.
 
 ## Rules
 

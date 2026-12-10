@@ -16,12 +16,12 @@ const EXIT: Record<Status, number> = { complete: 0, partial: 3, unknown: 3, user
 const USAGE = 2
 const INTERNAL = 1
 
-const HELP = `social-ingest: turn an X post or thread into Markdown or JSON that says what it did and didn't get.
+const HELP = `threadreceipt: turn an X post or thread into Markdown or JSON that says what it did and didn't get.
 
 Usage
-  social-ingest <x-post-url> [--thread] [--json] [-o file]
-  social-ingest <x-post-url> --import response.json     use a saved official-API response (never "complete")
-  social-ingest --text [<x-post-url>] < pasted.txt      wrap pasted text, marked as not checked against X
+  threadreceipt <x-post-url> [--thread] [--json] [-o file]
+  threadreceipt <x-post-url> --import response.json     use a saved official-API response (never "complete")
+  threadreceipt --text [<x-post-url>] < pasted.txt      wrap pasted text, marked as not checked against X
 
 Options
   --thread        include the author's thread (up to 3 requests; default is the single post)

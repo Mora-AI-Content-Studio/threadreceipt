@@ -67,7 +67,7 @@ export function xApiSource(token: string, options: { baseUrl?: string; fetch?: t
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
     try {
       const res = await doFetch(url, {
-        headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'social-ingest/0.0.0' },
+        headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'threadreceipt/0.0.0' },
         signal: AbortSignal.timeout(TIMEOUT_MS),
         redirect: 'error',
       })

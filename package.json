@@ -1,5 +1,5 @@
 {
-  "name": "social-ingest-workspace",
+  "name": "threadreceipt-workspace",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.30.3",
@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "typecheck": "pnpm --filter social-ingest run build && pnpm -r --parallel run typecheck",
+    "typecheck": "pnpm --filter threadreceipt run build && pnpm -r --parallel run typecheck",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
