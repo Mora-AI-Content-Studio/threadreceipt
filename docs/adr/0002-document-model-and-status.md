@@ -38,8 +38,13 @@ Status, in order of precedence:
 Every non-complete status carries machine-readable `reasons` (for example `thread_continuation_unverified`,
 `unknown_block`, `article_structure_unavailable`, `note_tweet_missing`, `not_found`, `protected`, `quota_exhausted`).
 
-The Markdown starts with a short header that repeats the status, the reasons and the source, so an agent reading
-only the Markdown sees them.
+The Markdown starts with YAML frontmatter holding the status, the reasons and the source. It is always the first bytes
+of the output, so no source text can come before it or imitate it. In plain post text, line-leading Markdown control
+sequences (`#`, `>`, code fences, list markers) are backslash-escaped, so a post can't add headings or fences to our
+document. Each post body follows a fixed attribution line. (Eng review A2.)
+
+Reason codes are one exported `as const` list in the core. The site maps each to copy through an exhaustive switch,
+and the CLI's `--help` prints the list. (Eng review A3.)
 
 ## Consequences
 

@@ -20,6 +20,12 @@ providers, cache, quotas and rendering in one `lib/` (`audit/architecture-compar
 - A parity test runs the same fixtures through the core, the CLI and the route handler and compares the JSON,
   ignoring `fetchedAt`.
 
+- `XSource` returns raw official-API responses (`lookup(id)`, `conversation(rootId, author)`). Normalisation and
+  thread logic live once, in the core. Two adapters: `xApiSource(token)` for live calls and `recordedSource(recording)`,
+  which replays a saved **recording** (`{ lookup, conversation? }`). Fixtures and imports use the same recording
+  format. (Eng review A1.)
+- The package `exports` map exposes only `.` and the CLI bin; deep imports fail. (Eng review A4.)
+
 ## Consequences
 
 The core can't use Node-only APIs. File writes and environment reads live in the CLI, not the core.
