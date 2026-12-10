@@ -14,7 +14,8 @@ the output looks the same as a full one. This tool labels every result as one of
 It reads X only through the official X API, with your own key. It never uses session cookies or unofficial
 endpoints.
 
-> Status: local preview. Not published to npm, not deployed. The site converts synthetic samples only.
+> Status: private preview. Not published to npm. The site runs as a protected Vercel preview that converts real posts
+> through the official X API, plus synthetic samples.
 
 ## Command line
 
@@ -50,15 +51,16 @@ or fake a status line. JSON is the same result as a typed object (`schemaVersion
 
 ## Website
 
-`apps/web` is a Next.js page: paste a link, see the status, copy or download Markdown or JSON. This preview has no
-live X access, so it converts synthetic samples and explains that for any other link.
+`apps/web` is a Next.js page: paste a link, see the status, copy or download Markdown or JSON. It also serves a remote
+MCP endpoint, `/api/mcp`, with one tool, `read_post`. Live conversion runs only with a key, a spend budget and a
+per-visitor limit set; otherwise the page converts synthetic samples.
 
 ## How it was checked
 
-`pnpm test` (301 tests), `pnpm eval:offline` (51 synthetic cases, 0 false completes) and `pnpm e2e` (82 Playwright
+`pnpm test` (325 tests), `pnpm eval:offline` (55 synthetic cases, 0 false completes) and `pnpm e2e` (108 Playwright
 checks at desktop and phone sizes, including WCAG 2.2 AA with axe in both themes). The cases are synthetic and
 written by the same team as the code, so they show the rules are implemented, not how often real results are
-complete. See `docs/STATUS.md`.
+complete. A live audit of 15 real posts (`audit/live-audit.md`) found no false completes. See `docs/STATUS.md`.
 
 ## Licence
 

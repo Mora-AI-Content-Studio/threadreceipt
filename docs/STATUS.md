@@ -225,8 +225,8 @@ marks every unresolved edge, and derives the chain and its reasons from that gra
    auto-recharge off). Until then the preview stays behind Vercel deployment protection.
 2. **Spend report (X console, 2026-12-10 13:29, founder's screenshots).** Usage, all apps, last 30 days: 2.94K billable
    events, total cost $20.50 (mostly the Mora AI app before today). The threadreceipt app was created on 2026-12-10, so
-   all its spend falls on that day; the Dashboard cost chart puts the whole account's 2026-12-10 cost just under
-   $2.25. threadreceipt's spend is therefore at most about $2.25, within the $10 cap. Balance $24.49, free credits
+   all its spend falls on that day. The Dashboard chart (post reads only) shows under $2.25 for that day; with user
+   reads billed on top the whole account's day is nearer $5. threadreceipt's spend is at most that, within the $10 cap. Balance $24.49, free credits
    $0, auto-recharge off (the console still recommends enabling it). For an exact per-app figure, filter Usage by app.
    Keep the balance in mind: it is the account's real ceiling and it is shared with Mora AI.
 3. **Licence** (MIT like open-ad-audit?), **trademark (USPTO, EUIPO) and X-handle checks** for "threadreceipt",
@@ -240,8 +240,9 @@ its re-review leave no critical or high open. Every goal clause is shown in the 
 clause 5:
 
 - **Spend report, exact per-app figure: not shown.** Evidence held: the founder's X console screenshots (Usage: $20.50
-  for all apps over 30 days; Dashboard cost chart: the whole account's 2026-12-10 cost under $2.25). The threadreceipt
-  app exists only since 2026-12-10, so its spend is at most about $2.25 of the $10 cap. Balance $24.49, auto-recharge
+  for all apps over 30 days; Dashboard cost chart, filtered to post reads only, puts 2026-12-10 under $2.25; user reads are billed on top, so the
+  whole account's 2026-12-10 cost is nearer $5 on the Usage chart). The threadreceipt app exists only since
+  2026-12-10, so its spend is at most that day's total, under $10. Balance $24.49, auto-recharge
   off. To make it exact: Usage page, filter All → threadreceipt.
 - Open founder decisions: listed above (shared budget store, licence, npm publish, trademark and X handle, plugin
   author, rotating the pasted keys). Thread findings for a person: listed above.
