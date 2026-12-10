@@ -119,6 +119,10 @@ for (const input of inputs) {
     usersReturned: bare.users,
     articleTitleShape: shape(d?.article_title),
     attachmentKeys: d?.attachments ? Object.keys(d.attachments).sort() : undefined,
+    // Is text HTML-escaped by the API? Counts only, no text stored.
+    htmlEntities: typeof d?.text === 'string' ? (d.text.match(/&(amp|lt|gt);/g) ?? []).length : undefined,
+    // Do url entity ranges (code points) hold their short link? If not, the tool skips expansion.
+    entityRangesMatch: (d?.entities?.urls ?? []).map((u) => Array.from(d.text ?? '').slice(u.start, u.end).join('') === u.url),
     referencedPosts: d?.referenced_posts?.map((r) => r.type),
     articleShape: shape(d?.article),
     articleTextHash: typeof d?.article?.plain_text === 'string' ? sha(d.article.plain_text) : undefined,

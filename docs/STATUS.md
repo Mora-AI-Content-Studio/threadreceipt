@@ -109,8 +109,7 @@ Screenshots: `artifacts/screens/web/` (empty, each status, input error, live-off
 phone).
 
 Not done, and why:
-- `/code-review` and `/security-review` as gstack skills: replaced by the Opus reviewer in a fresh context, per the
-  machine rules for trust-boundary reviews.
+- `/code-review` and `/security-review`: see round 2 below.
 - Arc Pro accessibility, motion and responsive audits: not run. The e2e checks keyboard submit, no horizontal
   scroll at 390px, and dark mode, but there is no automated contrast or screen-reader audit yet.
 - Live behaviour: unknown until the keyed test. Article and `article_title` shapes, error bodies and whether
@@ -120,7 +119,8 @@ Not done, and why:
 
 - Advisor: a side chain under the author's reply to someone else was reported as a gap (T12); a post with no author
   was `complete` (P16); a fresh clone failed `pnpm typecheck`. All fixed test first.
-- `/code-review` (gstack skill, high, on `a52defe..HEAD`): 11 findings. 6 had already been fixed by then; the other 5
+- `/code-review` (built-in, high): its first run reviewed commit a52defe only (the docs), not the range. 11
+  findings: 6 had already been fixed by then; the other 5
   are fixed (raw API imports, a marker on pasted text, the skill's real command, Node versions, SECURITY.md claims).
 - `/security-review` can't run here (it needs `origin/HEAD`, and the repo has no remote by design). An Opus subagent
   reviewed the same range instead (`docs/reviews/2026-12-09-security-review.md`): 3 medium, 5 low. Fixed except raw
@@ -144,8 +144,10 @@ Screenshots: 21 in `artifacts/screens/web/` (empty, complete, long text, partial
 input error, live-off, JSON and dark mode, at 1440x900 and 390x844).
 
 Not done, and why:
-- gstack `/design-review` and `/qa`: not run. Their checks are covered by the Arc audits and the Playwright and axe
-  suite above, and both need an interactive browser session. They are worth running once a live preview exists.
+- gstack `/design-review`: run in quick mode with gstack's headless browser (Aside isn't installed). 3 findings, 1
+  fixed (heading outline, d428409), 1 deferred (long Markdown lines scroll sideways in Arc's code block), 1 kept on
+  purpose. Design score B+ to A-, AI slop A. Report: `~/.gstack/projects/jt/designs/design-audit-20261209/`.
+- `/qa` isn't an available skill in this session; the Playwright suite covers the flows it would test.
 - No screenshot of the loading state (too fast on synthetic data) or of the internal-error state (no way to trigger
   it from the UI). Both are implemented and covered by unit tests.
 - The second accent wasn't checked visually.
@@ -153,7 +155,8 @@ Not done, and why:
 
 ## Next action
 
-1. Founder: add `X_BEARER_TOKEN` to `.env.local`, then run `audit/scripts/xapi-test.mjs` (cap $2). Its results
+1. Founder: add `X_BEARER_TOKEN` to `.env.local`, run `pnpm build`, then `audit/scripts/xapi-test.mjs` (cap $2; the
+   usage line is at the top of the script). Its results
    decide the article handling, confirm the field names, and turn the 9 unverified fixture shapes into recorded ones.
 2. Founder decisions: repo owner, licence (MIT recommended), name ("threadmark" is taken), Arc Pro in the public
    app (not needed: the page uses free components only), and whether to draft the x-md upstream PR.

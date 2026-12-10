@@ -10,6 +10,8 @@ shows it's worth building. It is independent of Mora: no Mora code, keys, data o
 - `audit/`: audit outputs (`repositories.md`, `architecture-comparison.md`, `feature-matrix.csv`, `licenses.md`,
   `baseline-results.json`). `audit/vendor/` holds shallow clones of public repos and is gitignored.
 - `docs/STATUS.md`: current gate, evidence, failed checks and next action. Update it after each gate.
+- `packages/core`: `ingest()`, `render()`, sources and the CLI. `apps/web`: the Next.js page (free Arc components).
+  `skills/social-ingest`: the agent skill. `fixtures`: synthetic recordings, manifest and gold Markdown.
 - `docs/discovery-decision.md`, `docs/adr/`: the build, contribute or stop decision, and the ADRs.
 
 ## Invariants
@@ -28,14 +30,15 @@ shows it's worth building. It is independent of Mora: no Mora code, keys, data o
 
 ## Commands
 
-pnpm 10, Node 22.12+. Heavy commands go through `~/.claude/bin/machine-lock` (see `~/.claude/CLAUDE.md`).
+pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy commands go through
+`~/.claude/bin/machine-lock` (see `~/.claude/CLAUDE.md`).
 
-- `pnpm typecheck`: tsc in every package.
+- `pnpm typecheck`: builds the core, then tsc in every package.
 - `pnpm lint`: Biome on TS/JS. Markdown is excluded so gold files and docs are never reflowed.
 - `pnpm test`: Vitest, all packages. One file: `pnpm vitest run packages/core/test/render.test.ts`.
 - `pnpm eval:offline`: scores every fixture, writes `artifacts/evals/<run-id>/`, exits 1 on regression.
   `--update-baseline` only with a written reason in the commit.
-- `pnpm build`, then `pnpm e2e` (Playwright, one worker, starts `next start` on port 3417 and stops it). If the
+- `pnpm build`; `pnpm e2e` builds first, then runs Playwright (one worker, `next start` on port 3417). If the
   pinned Chromium isn't cached, set `PW_CHROMIUM_PATH` to a cached headless shell instead of downloading one.
   Screenshots go to `artifacts/screens/web/`.
 - Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
