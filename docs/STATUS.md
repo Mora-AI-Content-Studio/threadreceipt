@@ -10,6 +10,17 @@ thread scope no longer shows Complete**; the closest result is Not verified with
 posts are unchanged. Reversible (ticket 07). The 15 saved live responses replay to the same results as
 `audit/live-audit.md`. Eval: 65 cases, 0 false completes.
 
+**Also done (2026-12-10):** spend ledger (`pnpm spend`: 4 calls, about $0.13 this goal); honesty eval
+(`docs/eval-report.md`, method reviewed: posts and articles 0/10 vs heyjello 4/10 presented whole); 0.1.0 package
+prepared (tarball converts a real post from an empty folder); preview redeployed with the new thread code; CI green.
+
+**WAITING on the founder** (the goal can't finish these alone):
+1. Rotate the X keys (ticket 01): X console → `threadreceipt.` app → Keys and tokens → regenerate the Bearer Token
+   and Consumer Key; put the new values in `.env.local` yourself. The agent then redeploys and shows the old token
+   gets 401.
+2. Publish to npm (ticket 05): `cd packages/core && npm pkg delete private && npm publish --access public`, or tell
+   the agent to run it. Ticket 06 (plugin from the marketplace with no build) follows.
+
 ## Earlier gate: 3, local slice done (core, CLI, skill, web)
 
 Gate 1 result (2026-12-09): **build, narrowly, plus one upstream fix to x-md**. See `docs/discovery-decision.md`
