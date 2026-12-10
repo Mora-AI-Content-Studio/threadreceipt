@@ -82,3 +82,14 @@ Nothing points to the missed post, so no graph can detect it, and the closing 4/
 code did the same. Decision (advisor, consistent with T07 counting unnumbered replies as thread content): a thread
 built from search is never complete; the closing n/n gives `thread_replies_unverified` (unknown). Ticket 07 looks
 at reply counts as a way back.
+
+## Diff review (fresh Opus, 9c6960d): no critical or high
+
+It also showed the property test can fail: the old guessing, put back in a copy, failed at seed 5. Taken: the test
+asserts thread scope is never complete and its damage model now covers impostor lookups (another author or
+conversation), other accounts in search, a missing conversation_id, failed search and an unread next_token, which
+found one more gap (seed 270: without a conversation, a lookup from another conversation was accepted; now no lookups
+run without one). Reason texts made true for cycles and missing references (`thread_start_unknown`) and for a
+missing conversation (`thread_conversation_unknown`); truncation text names the likely missing end; the n/n check
+reads the newest post; search results must match the conversation exactly. Left as is: inconsistent reply data
+falls to the safe side by design.

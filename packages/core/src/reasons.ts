@@ -64,7 +64,7 @@ export const REASONS = [
   {
     code: 'thread_truncated_by_limit',
     status: 'partial',
-    text: 'The thread is longer than the search limit (four pages), so later posts were not retrieved.',
+    text: 'The thread is longer than the search limit (four pages), so some of its posts were not retrieved (search returns the newest first, so most likely the earliest replies).',
   },
   {
     code: 'article_structure_unavailable',
@@ -73,6 +73,16 @@ export const REASONS = [
   },
   { code: 'article_body_missing', status: 'partial', text: 'The post has an article, but its body was not returned.' },
   // Completeness can't be determined.
+  {
+    code: 'thread_start_unknown',
+    status: 'unknown',
+    text: "The author's reply data doesn't say where this thread starts (a reply with no reference, or replies that point at each other in a loop), so posts before it may be missing.",
+  },
+  {
+    code: 'thread_conversation_unknown',
+    status: 'unknown',
+    text: "X didn't return the post's author or conversation, so other posts in the author's thread could not be checked.",
+  },
   {
     code: 'thread_continuation_unverified',
     status: 'unknown',

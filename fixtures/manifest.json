@@ -661,9 +661,9 @@
       "url": "https://x.com/ada_example/status/2060000000000000033",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_start_unknown",
           "thread_tail_unverified"
         ]
       },
@@ -806,9 +806,9 @@
       "url": "https://x.com/ada_example/status/2060000000000000035",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_start_unknown",
           "thread_tail_unverified"
         ],
         "items": [
@@ -826,9 +826,9 @@
       "url": "https://x.com/ada_example/status/2060000000000000037",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_start_unknown",
           "thread_tail_unverified"
         ],
         "items": [
@@ -848,7 +848,7 @@
         "status": "partial",
         "reasons": [
           "thread_gap",
-          "thread_continuation_unverified",
+          "thread_conversation_unknown",
           "thread_tail_unverified"
         ],
         "items": [
@@ -950,9 +950,9 @@
       "url": "https://x.com/ada_example/status/2060000000000000053",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_start_unknown",
           "thread_replies_unverified"
         ],
         "items": [
@@ -1112,9 +1112,9 @@
       "url": "https://x.com/ada_example/status/2060000000000000035",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_start_unknown",
           "thread_tail_unverified"
         ],
         "items": [

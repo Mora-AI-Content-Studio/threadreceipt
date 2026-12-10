@@ -1,10 +1,12 @@
 // Property test for thread assembly (design review, change 8). Each run builds a true reply graph, then derives what
 // the API would show: search drops posts, references get stripped, a cycle is injected, a post repeats across pages,
 // parent lookups fail. The checks compare the result with the truth, never with the algorithm's own labels:
-//   - a complete result holds exactly the linked post's true thread;
+//   - thread scope is never complete (ADR 0002, 2026-12-10: search can miss a post nothing points to);
 //   - every emitted post is by the author and on the linked post's true thread, and the linked post is emitted;
-//   - every emitted post's text is byte-equal to its source;
-//   - a damaged view (stripped reference, cycle) the result depends on is never complete.
+//   - every emitted post's text is byte-equal to its source, so an impostor from a bad lookup can't slip in.
+// Damage: dropped search results, stripped references, cycles (self-loops included), duplicates across pages,
+// another account's posts in search, lookups returning another author or another conversation, a missing
+// conversation_id on the linked post, a failed search, and a next_token left over (unread pages).
 import { describe, expect, it } from 'vitest'
 import { ingest, recordedSource } from '../src/index.ts'
 
@@ -131,14 +133,25 @@ async function trial(seed: number) {
   }
   const ok = (p: P) => ({ status: 200, body: { data: p, includes: users } })
   const lookups: Record<string, { status: number; body: unknown }> = {}
-  lookups[focal.id] = ok(seen.get(focal.id) as P)
+  const linked = seen.get(focal.id) as P
+  if (r() < 0.05) delete (linked as Partial<P>).conversation_id
+  lookups[focal.id] = ok(linked)
   if (r() < 0.9) lookups[root] = ok(seen.get(root) as P)
   // Search: the author's replies (never the root), some dropped; a dropped one is sometimes still found by lookup.
   const found: P[] = []
   for (const p of seen.values()) {
-    if (p.author_id !== A.id || p.id === root) continue
+    if (p.id === root) continue
+    // Search is from:author, but another account's post in the results must still be ignored.
+    if (p.author_id !== A.id) {
+      if (r() < 0.3) found.push(p)
+      continue
+    }
     if (p.id !== focal.id && r() < 0.25) {
-      if (r() < 0.5) lookups[p.id] = ok(p)
+      const roll = r()
+      // A dropped post: sometimes a lookup finds it, sometimes the lookup returns an impostor with the same id.
+      if (roll < 0.4) lookups[p.id] = ok(p)
+      else if (roll < 0.55) lookups[p.id] = ok({ ...p, author_id: B.id, text: 'IMPOSTOR (author)' })
+      else if (roll < 0.7) lookups[p.id] = ok({ ...p, conversation_id: '1', text: 'IMPOSTOR (conversation)' })
       continue
     }
     found.push(p)
@@ -147,27 +160,37 @@ async function trial(seed: number) {
   // Damage counts only when the damaged post is in what search returned.
   const damaged = found.some((p) => damagedIds.has(p.id))
   const half = Math.ceil(found.length / 2)
-  const pages =
-    r() < 0.3 && found.length > 1
+  const failed = r() < 0.05
+  const leftover = r() < 0.05
+  const pages = failed
+    ? [{ status: 503, body: { title: 'Service Unavailable' } }]
+    : r() < 0.3 && found.length > 1
       ? [
           { status: 200, body: { data: found.slice(0, half), includes: users, meta: { next_token: 'p2' } } },
           // The last post of page one repeats on page two.
           { status: 200, body: { data: found.slice(half - 1), includes: users, meta: {} } },
         ]
       : [{ status: 200, body: found.length ? { data: found, includes: users, meta: {} } : { meta: {} } }]
+  // A next_token on the last page the recording holds: the next page can't be read.
+  const lastPage = pages.at(-1)
+  if (leftover && !failed && lastPage) (lastPage.body as { meta: Record<string, string> }).meta.next_token = 'unread'
 
   const result = await ingest(
     { url: `https://x.com/ada_example/status/${focal.id}` },
     { scope: 'thread', source: recordedSource({ lookups, conversation: pages }, { trust: 'fixture' }) },
   )
-  return { result, focal, truth, damaged, posts }
+  return { result, focal, truth, damaged, posts, failed, leftover }
 }
 
 describe('thread assembly holds its invariants over generated reply graphs', () => {
   it('500 seeds', async () => {
     let closedByNumbering = 0
+    const reached = { damaged: 0, failed: 0, leftover: 0 }
     for (let seed = 1; seed <= 500; seed++) {
-      const { result, focal, truth, damaged, posts } = await trial(seed)
+      const { result, focal, truth, damaged, posts, failed, leftover } = await trial(seed)
+      if (damaged) reached.damaged++
+      if (failed) reached.failed++
+      if (leftover) reached.leftover++
       const ids = result.items.map((i) => i.id)
       const at = `seed ${seed}`
       expect(ids, at).toContain(focal.id)
@@ -177,11 +200,14 @@ describe('thread assembly holds its invariants over generated reply graphs', () 
         expect(item.blocks.map((b) => b.text).join('\n\n'), at).toBe(posts.get(item.id)?.text)
       }
       if (result.reasons.includes('thread_replies_unverified')) closedByNumbering++
-      if (result.status === 'complete') {
-        expect(damaged, `${at}: complete on a damaged view`).toBe(false)
-        expect(new Set(ids), `${at}: complete but not the whole thread`).toEqual(truth)
-      }
+      expect(result.status, `${at}: a thread built from search is never complete`).not.toBe('complete')
+      if (failed) expect(result.reasons, at).toContain('thread_continuation_unverified')
+      if (leftover && !failed) expect(result.reasons, at).toContain('thread_continuation_unverified')
     }
+    // Each kind of damage must actually occur, or its check proves nothing.
+    expect(reached.damaged).toBeGreaterThan(20)
+    expect(reached.failed).toBeGreaterThan(5)
+    expect(reached.leftover).toBeGreaterThan(5)
     // A thread built from search is never complete (seed 13 found a missed unnumbered reply behind a closing 4/4).
     // The generator must still reach that closest-to-complete case often, or the checks above prove little.
     expect(closedByNumbering).toBeGreaterThan(20)

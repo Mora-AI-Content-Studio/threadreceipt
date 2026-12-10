@@ -176,11 +176,11 @@ async function fetchAndAssemble(
   const convId = focal.post.conversation_id ?? null
   const rootId = convId ?? focal.post.id
   if (!author || !handle || !HANDLE.test(handle) || !ID.test(rootId)) {
-    reasons.push('thread_continuation_unverified')
+    reasons.push('thread_conversation_unknown')
     return done([focalItem], reasons, kindOf([focalItem]))
   }
   // Without conversation_id the search can only use the linked post's id, which may not be the conversation.
-  if (!convId) reasons.push('thread_continuation_unverified')
+  if (!convId) reasons.push('thread_conversation_unknown')
 
   const nodes = new Map<string, ApiPost>([[focal.post.id, focal.post]])
   const tried = new Set<string>([focal.post.id])
@@ -221,7 +221,8 @@ async function fetchAndAssemble(
       included.push(...(pg.includes?.posts ?? pg.includes?.tweets ?? []))
       for (const p of pg.data ?? []) {
         if (p.author_id !== author || nodes.has(p.id)) continue
-        if (convId && p.conversation_id && p.conversation_id !== convId) continue
+        // Same rule as a parent lookup: a known conversation must match.
+        if (convId && p.conversation_id !== convId) continue
         nodes.set(p.id, p)
       }
     }
@@ -246,15 +247,15 @@ async function fetchAndAssemble(
     return nodes.has(parent) ? { kind: 'resolved', parent } : { kind: 'missing', parent }
   }
 
-  // A missing parent is looked up once. It counts only if it is the author's, in this conversation.
-  let lookupsLeft = MAX_PARENT_LOOKUPS
+  // A missing parent is looked up once. It counts only if it is the author's, in this conversation, so without a
+  // known conversation nothing is looked up (the property test, seed 270, found the gap).
+  let lookupsLeft = convId ? MAX_PARENT_LOOKUPS : 0
   const resolveParent = async (q: string) => {
     if (tried.has(q) || lookupsLeft === 0 || !ID.test(q)) return
     tried.add(q)
     lookupsLeft--
     const r = await lookup(q)
-    if (!r.ok || r.post.author_id !== author) return
-    if (convId && r.post.conversation_id !== convId) return
+    if (!r.ok || r.post.author_id !== author || r.post.conversation_id !== convId) return
     users.push(...r.users)
     included.push(...r.posts)
     nodes.set(r.post.id, r.post)
@@ -324,18 +325,18 @@ async function fetchAndAssemble(
   const children = childrenOf()
   const items: Item[] = []
   const placed = new Set<string>()
-  let last: ApiPost = start
   const visit = (p: ApiPost, missingParentId: string | null) => {
     const item = p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)
     items.push(missingParentId ? { ...item, missingParentId } : item)
     placed.add(p.id)
-    last = p
     const next = (children.get(p.id) ?? []).filter((c) => !placed.has(c.id))
     if (next.length > 1) reasons.push('thread_branched')
     for (const c of next) if (!placed.has(c.id)) visit(c, null)
   }
-  // The start's own edge: a head starts the thread; anything else means posts above it are missing.
-  if (startEdge.kind !== 'head') reasons.push('thread_gap')
+  // The start's own edge: a head starts the thread. A missing parent is a gap; a reply with no reference, or a loop,
+  // leaves the start unknown.
+  if (startEdge.kind === 'missing') reasons.push('thread_gap')
+  else if (startEdge.kind !== 'head') reasons.push('thread_start_unknown')
   visit(start, startEdge.kind === 'missing' ? startEdge.parent : null)
 
   // Posts left out: one whose chain tops out at a head is on another chain (out of scope). One whose chain tops out
@@ -360,7 +361,11 @@ async function fetchAndAssemble(
   // author's n/n marker on the last post, matching the count, rules out a missing tail but not a missed reply the
   // author added elsewhere in the thread (found by the property test, seed 13).
   if (conv?.success && !truncated) {
-    const lastPost = last as ApiPost
+    // The tail is the newest post shown, not the last one visited (a branch can be visited after it).
+    const lastPost = [...placed]
+      .map((id) => nodes.get(id) as ApiPost)
+      .sort(byTime)
+      .at(-1) as ApiPost
     const lastText = (lastPost.note_post?.text ?? lastPost.text).trim()
     const m = END_MARKER.exec(lastText)
     const closed = m && m[1] === m[2] && Number(m[2]) === items.length

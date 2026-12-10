@@ -885,7 +885,7 @@ const cases: Case[] = [
     url: url(ada, id(33)),
     shapeVerified: true,
     recording: { lookups: { [id(33)]: one(cycA), [id(30)]: one(benRoot) }, conversation: search([cycA, cycB]) },
-    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'] },
+    expect: { status: 'unknown', reasons: ['thread_start_unknown', 'thread_tail_unverified'] },
   },
   {
     id: 'T11',
@@ -976,8 +976,8 @@ const cases: Case[] = [
       conversation: search([cyc36, cyc35, t13, t12, t11]),
     },
     expect: {
-      status: 'partial',
-      reasons: ['thread_gap', 'thread_tail_unverified'],
+      status: 'unknown',
+      reasons: ['thread_start_unknown', 'thread_tail_unverified'],
       items: [id(36), id(35)],
     },
   },
@@ -993,8 +993,8 @@ const cases: Case[] = [
       conversation: search([noRef, t13, t12, t11]),
     },
     expect: {
-      status: 'partial',
-      reasons: ['thread_gap', 'thread_tail_unverified'],
+      status: 'unknown',
+      reasons: ['thread_start_unknown', 'thread_tail_unverified'],
       items: [id(37)],
     },
   },
@@ -1008,7 +1008,7 @@ const cases: Case[] = [
     recording: { lookups: { [id(12)]: one(noConv) }, conversation: search([t13]) },
     expect: {
       status: 'partial',
-      reasons: ['thread_gap', 'thread_continuation_unverified', 'thread_tail_unverified'],
+      reasons: ['thread_gap', 'thread_conversation_unknown', 'thread_tail_unverified'],
       items: [id(12), id(13)],
     },
   },
@@ -1080,7 +1080,11 @@ const cases: Case[] = [
       lookups: { [id(53)]: one(after52), [id(10)]: one(tRoot) },
       conversation: search([after52, noRef52, t13, t12, t11]),
     },
-    expect: { status: 'partial', reasons: ['thread_gap', 'thread_replies_unverified'], items: [id(52), id(53)] },
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_start_unknown', 'thread_replies_unverified'],
+      items: [id(52), id(53)],
+    },
   },
   {
     id: 'T23',
@@ -1190,7 +1194,7 @@ const cases: Case[] = [
       lookups: { [id(35)]: one(cyc35), [id(10)]: one(tRoot), [id(36)]: one(cyc36) },
       conversation: search([cyc35]),
     },
-    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(36), id(35)] },
+    expect: { status: 'unknown', reasons: ['thread_start_unknown', 'thread_tail_unverified'], items: [id(36), id(35)] },
   },
   {
     id: 'T31',

@@ -103,3 +103,8 @@ in `.scratch/launch-ready/thread-design.md`.
   complete). The author's `n/n` on the last post now gives `thread_replies_unverified` (unknown) instead of
   `complete`; without it, `thread_tail_unverified` as before. Thread scope therefore never shows Complete. Post
   scope is unchanged. Reversible if a stronger signal appears (ticket 07: per-post reply counts).
+- **Accurate reasons (diff review, 2026-12-10).** A missing parent is `thread_gap` (partial). A reply with no
+  reference, or a loop, is `thread_start_unknown` (unknown): nothing is proven missing, but the start can't be told.
+  No author or `conversation_id` is `thread_conversation_unknown` (unknown), and then no parent lookups run, because
+  a lookup's conversation can't be checked. A search result must match a known conversation exactly, like a lookup.
+  The n/n check reads the newest post shown, not the last one visited.
