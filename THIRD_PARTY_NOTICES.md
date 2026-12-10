@@ -27,3 +27,5 @@ X's terms.
 
 Repositories cloned for the audit (`audit/vendor/`, gitignored) were read, not copied. No code from them is in
 this repository.
+
+- `mcp-handler` 2.5.0 and `@modelcontextprotocol/server` 2.5.0 (Apache-2.0), runtime dependencies of `apps/web` for the `/api/mcp` endpoint. Used as published; no code copied.

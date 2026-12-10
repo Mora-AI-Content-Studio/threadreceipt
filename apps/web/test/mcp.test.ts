@@ -1,0 +1,60 @@
+// The remote MCP endpoint, called the way an MCP client calls it (JSON-RPC over Streamable HTTP).
+import { describe, expect, it } from 'vitest'
+import { POST } from '../app/api/mcp/route'
+
+const HEADERS = {
+  'content-type': 'application/json',
+  accept: 'application/json, text/event-stream',
+  'mcp-protocol-version': '2025-06-18',
+}
+
+async function rpc(method: string, params: unknown, id = 1) {
+  const res = await POST(
+    new Request('http://localhost/api/mcp', {
+      method: 'POST',
+      headers: HEADERS,
+      body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+    }),
+  )
+  const text = await res.text()
+  // The answer may come as JSON or as one server-sent event.
+  const json = text.trim().startsWith('{') ? text : (text.split('\n').find((l) => l.startsWith('data: ')) ?? '').slice(6)
+  return { status: res.status, body: JSON.parse(json) }
+}
+
+const init = {
+  protocolVersion: '2025-06-18',
+  capabilities: {},
+  clientInfo: { name: 'test', version: '0' },
+}
+
+describe('MCP endpoint', () => {
+  it('lists one read-only tool, read_post', async () => {
+    await rpc('initialize', init)
+    const { body } = await rpc('tools/list', {}, 2)
+    expect(body.result.tools.map((t: { name: string }) => t.name)).toEqual(['read_post'])
+    expect(body.result.tools[0].annotations.readOnlyHint).toBe(true)
+  })
+
+  it('converts a synthetic sample and returns the same Markdown as the site', async () => {
+    const { body } = await rpc(
+      'tools/call',
+      { name: 'read_post', arguments: { url: 'https://x.com/ada_example/status/2060000000000000005' } },
+      3,
+    )
+    expect(body.result.isError).toBeFalsy()
+    const md: string = body.result.content[0].text
+    expect(md.startsWith('---\nschema_version: 1')).toBe(true)
+    expect(md).toContain('retrieved_from: synthetic-sample')
+  })
+
+  it('a real link with live off is an error that points to the CLI, and makes no call', async () => {
+    const { body } = await rpc(
+      'tools/call',
+      { name: 'read_post', arguments: { url: 'https://x.com/someone/status/1999999999999999999' } },
+      4,
+    )
+    expect(body.result.isError).toBe(true)
+    expect(body.result.content[0].text).toMatch(/CLI with your own X API key/)
+  })
+})

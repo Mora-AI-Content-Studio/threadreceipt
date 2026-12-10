@@ -30,7 +30,7 @@ Limits: no public repo, no production deploy, no npm or MCP registry publish, X 
 | 1 Name | done: threadreceipt, ranked first by all three reviewers, applied to package, CLI, site, skill | `docs/naming/` |
 | 2 Live truth | waiting for `X_BEARER_TOKEN` in `.env.local` | |
 | 3 Experience | synthetic states captured; live mode built (key server-side, per-IP limit, fail-closed daily budget, kill switch) with budget-used and rate-limited states, not yet captured | `apps/web/lib/live.ts`, `apps/web/test/live.test.ts` |
-| 4 Surfaces | CLI and skill exist; npm pack, plugin manifest and MCP endpoint not built | |
+| 4 Surfaces | npm pack installs and runs in a temp folder; plugin manifests validate; `/api/mcp` (one tool, `read_post`) answers over HTTP on the built app and shares the site's gated path. Real-link runs wait for the token | `apps/web/app/api/mcp/route.ts`, `apps/web/test/mcp.test.ts` |
 | 5 Deploy | not started | |
 | 6 Publish | not started | |
 | 7 Floor | passing at 8698d7e | `docs/STATUS.md` |
