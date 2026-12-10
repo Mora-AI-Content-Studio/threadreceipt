@@ -45,3 +45,13 @@ the enable script: opt-in only, noted.
 | P1 | A temporary X error looks like a deleted post, with no retry | Title "X didn't answer, so nothing was retrieved" and a Try again button (e2e checks both) |
 | P2 | No phone or dark JSON capture | Added |
 | P2 | Checkbox inset, badge dots, "Post" summary on unavailable, copy-button placement, phone headline wrap, code weight | Deferred polish, listed here |
+
+## Third round (fresh Opus design review)
+
+No P0. One P1, fixed: in "Thread with a gap" the `thread_tail_unverified` text said the author "did not number the last
+post" while the last post shown reads 4/4 (the check is right: 3 of 4 posts were found). The text now reads "the
+author's numbering (for example 5/5) does not confirm that the last one was retrieved", true in both cases; the
+thread logic is unchanged (repair limit). Gold `fixtures/gold/T03.md` updated for that sentence only. P2s taken: the
+X-error title now "X returned an error" (no longer contradicts its reason), the empty state's body is "Or pick a sample
+above.", and a light phone JSON capture was added. Deferred P2: the Convert button's post-click shade, the "Thread
+search failed" sample ticking the thread option, a longer long-post sample.

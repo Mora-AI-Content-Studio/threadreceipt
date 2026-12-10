@@ -82,13 +82,19 @@ test('an article reader link says how to get the post link', async ({ page }) =>
   await expect(page.getByText(/choose Share, then Copy link/).first()).toBeVisible()
 })
 
+test('JSON view at both sizes', async ({ page }) => {
+  await pickSample(page, 'Post with a quote')
+  await page.getByRole('button', { name: 'JSON', exact: true }).click()
+  await expect(page.getByRole('tree', { name: 'Result JSON' })).toBeVisible()
+  await shot(page, 'json')
+})
+
 test('JSON view, copy and download', async ({ page, context, browserName }) => {
   test.skip(test.info().project.name === 'phone', 'clipboard and downloads checked on desktop')
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await pickSample(page, 'Post with a quote')
   await page.getByRole('button', { name: 'JSON', exact: true }).click()
   await expect(page.getByRole('tree', { name: 'Result JSON' })).toBeVisible()
-  await shot(page, 'json')
   await page.getByRole('button', { name: 'Copy JSON' }).click()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(JSON.parse(copied).status).toBe('complete')

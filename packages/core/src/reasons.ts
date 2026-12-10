@@ -81,7 +81,7 @@ export const REASONS = [
   {
     code: 'thread_tail_unverified',
     status: 'unknown',
-    text: 'Posts after the linked one come from X search, which can miss posts, and the author did not number the last post (for example 5/5).',
+    text: "Posts after the linked one come from X search, which can miss posts, and the author's numbering (for example 5/5) does not confirm that the last one was retrieved.",
   },
   {
     code: 'thread_post_unplaced',
