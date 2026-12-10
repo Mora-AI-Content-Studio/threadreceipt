@@ -8,5 +8,6 @@
   },
   "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
   "repository": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
-  "keywords": ["x", "twitter", "markdown", "threads", "agents", "provenance"]
+  "keywords": ["x", "twitter", "markdown", "threads", "agents", "provenance"],
+  "license": "MIT"
 }

@@ -64,4 +64,5 @@ complete. A live audit of 15 real posts (`audit/live-audit.md`) found no false c
 
 ## Licence
 
-Not chosen yet. X content stays under X's terms; this project's licence will cover code only.
+MIT (`LICENSE`). X content stays under X's terms; the licence covers this project's code only.
+

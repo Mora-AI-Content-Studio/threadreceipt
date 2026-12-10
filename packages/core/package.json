@@ -4,7 +4,7 @@
   "description": "Turn an X post, thread or article into Markdown and JSON that says what it did and didn't retrieve.",
   "private": true,
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
   },
