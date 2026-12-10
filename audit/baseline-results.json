@@ -1,0 +1,84 @@
+{
+  "schema": "social-ingest baseline v1",
+  "evidence": "measured",
+  "runAt": "2026-12-10T01:49:01.848Z",
+  "node": "v26.7.0",
+  "requests": 29,
+  "conditions": "Keyless. Anonymous r.jina.ai (X-Respond-With: markdown), public api.fxtwitter.com v2, mdfromx.com URL swap with Accept: text/markdown. Single run, from one residential IP, no retries. Metrics and hashes only; no post text stored.",
+  "inputs": "audit/scripts/inputs.json",
+  "harness": "audit/scripts/baseline.mjs",
+  "raw": "audit/baseline-raw.json",
+  "providers": {
+    "fxtwitter": {
+      "evidence": "measured",
+      "returnedFullArticleBlocks": [
+        "A1",
+        "A3",
+        "D1"
+      ],
+      "threadPostCounts": {
+        "T1": 12,
+        "T2": 5
+      },
+      "longPostChars": {
+        "L1": 6451
+      },
+      "notFound": {
+        "A2": "404 for /i/article/ id (not a status id)",
+        "E1": "400 for nonexistent id"
+      },
+      "note": "Works well on every public input today. It is an unofficial route (see audit/notes/cluster-b.md), so this is a snapshot, not a guarantee."
+    },
+    "jina_keyless": {
+      "evidence": "measured",
+      "http200Count": 9,
+      "bodyRecallVsFxText": {
+        "A1": 1.0,
+        "A3": 0.998,
+        "T1": 1.0,
+        "T2": 0.974,
+        "L1": 1.0,
+        "O1": 0.978,
+        "D1": 1.0
+      },
+      "falseCompleteCases": {
+        "A2": "HTTP 200 with a login page (Final URL .../i/jf/onboarding/web..., title 'X - The Everything App'). No content, no error status.",
+        "E1": "HTTP 200 with X's 'This page doesn't exist' page."
+      },
+      "note": "Every 200 also contained X login chrome mixed into the text. A caller that trusts HTTP 200 presents a login wall as the article in 2 of 9 cases."
+    },
+    "xmd_mdfromx": {
+      "evidence": "measured",
+      "http200Count": 7,
+      "correctNotFound": [
+        "A2",
+        "E1"
+      ],
+      "bodyRecallVsFxText": {
+        "A1": 1.0,
+        "A3": 0.998,
+        "T1": 1.0,
+        "T2": 0.923,
+        "L1": 1.0,
+        "O1": 0.933,
+        "D1": 0.999
+      },
+      "postCounts": {
+        "A1": 11,
+        "A3": 11,
+        "T1": 21,
+        "T2": 14,
+        "L1": 11,
+        "O1": 2,
+        "D1": 4
+      },
+      "warningsHeader": "0 on every result",
+      "note": "Happy path is strong and failures return 404. Default output adds top replies (labelled 'Reply'), so an article URL returns up to 11 posts. /i/article/ URLs are rejected rather than resolved. The silent false-complete paths found in code (thread outage, preview-only article) only trigger when FxTwitter degrades, so they did not occur in this run."
+    }
+  },
+  "interpretation": [
+    "On a healthy day the keyless FxTwitter path (directly, or through x-md) returns essentially the whole text of public posts, threads and articles. The happy path is solved.",
+    "The measurable gap is on failure paths: a generic reader (Jina) returns HTTP 200 login walls and error pages as content, and x-md degrades silently when FxTwitter fails (code evidence, not observed today).",
+    "False-complete rate therefore has to be measured on failure fixtures (recorded or synthetic provider responses), not on live happy-path inputs. A single live run cannot measure x-md's degradation paths."
+  ]
+}

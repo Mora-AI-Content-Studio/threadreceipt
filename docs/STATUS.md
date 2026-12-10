@@ -1,11 +1,40 @@
 # Status
 
-## Current gate: 0, workspace ready
+## Current gate: 1, audit and decision (in progress)
 
 - 2026-12-09: workspace created at `~/Developer/social-ingest` (local git, no remote). Research bundle unpacked to
-  `research/social-ingest-final/`. No clones, keys or code yet.
+  `research/social-ingest-final/`.
+- 2026-12-09: Gate 0 checked. Network and `git clone` work (the bundle's DNS blocker no longer applies). Arc MCP
+  connected with Pro. Perplexity and claude-in-chrome not available in this session. Nine gstack skills and the
+  bundled skills re-enabled in `.claude/settings.local.json`.
+- 2026-12-09: 20 repos cloned to `audit/vendor/` at the SHAs in `audit/pinned-shas.txt`.
+  Blocked: `ahmetdeveci3112-crypto/Xtracticle` (clone fails; not in the owner's public repo list). Audited as a
+  website only.
+
+## Founder decisions (2026-12-09, grilling round 1)
+
+- Success means a tool the founder uses weekly in Claude Code that is measurably more honest than the alternatives,
+  plus a published eval. Stars are secondary. Mora reuse is not a design input.
+- A well-scoped upstream contribution counts as success.
+- X only for v1. The document model stays platform-neutral.
+- TypeScript throughout.
+- Live calls approved: keyless r.jina.ai and the FxTwitter public API (about 20 requests), plus free-tier Jina and
+  Firecrawl keys if the founder adds them to `.env.local`. No X API spend.
+
+## Decisions made by the lead (round 2, founder delegated)
+
+- Primary job: when Claude Code meets an X link, return the source as Markdown with an honest status (whole,
+  partial or unavailable) so the agent never reasons from a fragment it thinks is whole.
+- Surfaces: a free public website where anyone can convert a link (founder, 2026-12-09, following the mockup) and
+  an open-source skill and CLI. Both run the same core. The site is built and tested locally; going live needs
+  founder approval for deploy, hosting cost and the keyless provider it depends on. Remote MCP is deferred.
+- Bring your own key: the CLI and skill read the user's keys from environment variables only. The public site never
+  holds keys.
+- Test inputs: public X URLs found through web search, with no login and no cookies. Only metrics and hashes are
+  stored.
+- `/plan-eng-review` runs at the start of Phase 2, against an evidence-backed architecture.
 
 ## Next action
 
-Gate 1: audit the repos in `research/social-ingest-final/02-source-audit.md` at pinned SHAs and write
+Finish the cluster audits and primary-source research, run the keyless baseline, then write the audit files and
 `docs/discovery-decision.md`.

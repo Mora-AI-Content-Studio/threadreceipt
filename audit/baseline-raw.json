@@ -1,0 +1,454 @@
+{
+  "runAt": "2026-12-10T01:49:01.848Z",
+  "node": "v26.7.0",
+  "evidence": "measured",
+  "requests": 29,
+  "note": "Metrics and hashes only. No post text stored. recallOfFxText = share of FxTwitter words found in the output.",
+  "results": [
+    {
+      "id": "A1",
+      "url": "https://x.com/addyosmani/status/2128026328871952420",
+      "kind": "article",
+      "why": "X Article posted as a status",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 267,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 23,
+          "textHash": "44b65a8581c13524",
+          "isNoteTweet": false,
+          "article": {
+            "title": true,
+            "blocks": 109,
+            "blockTypes": [
+              "unstyled",
+              "header-two",
+              "atomic",
+              "unordered-list-item"
+            ],
+            "previewChars": 199,
+            "bodyChars": 21836
+          },
+          "threadPosts": "null",
+          "bytes": 49397
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 349,
+        "keyed": false,
+        "chars": 30203,
+        "hash": "a7517bdfe9cf0d87",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 1
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 2490,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "11",
+        "xWarnings": "0",
+        "chars": 26960,
+        "hash": "073501d41f184b8d",
+        "mentionsPartial": false,
+        "recallOfFxText": 1
+      }
+    },
+    {
+      "id": "A2",
+      "url": "https://x.com/i/article/2128540039353139200",
+      "kind": "article",
+      "why": "Article permalink form (/i/article/), not a status URL",
+      "fxtwitter": {
+        "status": {
+          "http": 404,
+          "ms": 652,
+          "code": 404,
+          "tombstone": null,
+          "textChars": 0,
+          "textHash": null,
+          "isNoteTweet": false,
+          "article": null,
+          "threadPosts": "null",
+          "bytes": 54
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 199,
+        "keyed": false,
+        "chars": 1107,
+        "hash": "96a13f23b2030098",
+        "shellMarkers": [],
+        "recallOfFxText": null
+      },
+      "xmd": {
+        "http": 404,
+        "ms": 244,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": null,
+        "xPostCount": null,
+        "xWarnings": null,
+        "chars": 688,
+        "hash": "bbf609cb6b89255e",
+        "mentionsPartial": false,
+        "recallOfFxText": null
+      }
+    },
+    {
+      "id": "A3",
+      "url": "https://x.com/ClaudeDevs/status/2074208949205881033",
+      "kind": "article",
+      "why": "Official account article",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 143,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 23,
+          "textHash": "d315fc04793c5b10",
+          "isNoteTweet": false,
+          "article": {
+            "title": true,
+            "blocks": 81,
+            "blockTypes": [
+              "unstyled",
+              "unordered-list-item",
+              "atomic",
+              "header-two",
+              "ordered-list-item"
+            ],
+            "previewChars": 195,
+            "bodyChars": 7066
+          },
+          "threadPosts": "null",
+          "bytes": 26237
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 867,
+        "keyed": false,
+        "chars": 14993,
+        "hash": "994c6f53c903300a",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 0.998
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 2040,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "11",
+        "xWarnings": "0",
+        "chars": 11309,
+        "hash": "84e185df60ac9b64",
+        "mentionsPartial": false,
+        "recallOfFxText": 0.998
+      }
+    },
+    {
+      "id": "T1",
+      "url": "https://x.com/bcherny/status/2017742741636321619",
+      "kind": "thread",
+      "why": "12-post author thread, opener URL",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 107,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 339,
+          "textHash": "80f353abf3457c49",
+          "isNoteTweet": true,
+          "article": null,
+          "threadPosts": "null",
+          "bytes": 2491
+        },
+        "thread": {
+          "http": 200,
+          "ms": 985,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 339,
+          "textHash": "80f353abf3457c49",
+          "isNoteTweet": true,
+          "article": null,
+          "threadPosts": 12,
+          "bytes": 33143
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 7789,
+        "keyed": false,
+        "chars": 11956,
+        "hash": "05cff093f8cb3e9c",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 1
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 2109,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "21",
+        "xWarnings": "0",
+        "chars": 9909,
+        "hash": "c123110d0728bfdf",
+        "mentionsPartial": false,
+        "recallOfFxText": 1
+      }
+    },
+    {
+      "id": "T2",
+      "url": "https://x.com/claudeai/status/1957885810075922627",
+      "kind": "thread",
+      "why": "5-post official thread",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 3658,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 219,
+          "textHash": "bd92a4c48565edaa",
+          "isNoteTweet": false,
+          "article": null,
+          "threadPosts": "null",
+          "bytes": 3592
+        },
+        "thread": {
+          "http": 200,
+          "ms": 4825,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 219,
+          "textHash": "bd92a4c48565edaa",
+          "isNoteTweet": false,
+          "article": null,
+          "threadPosts": 5,
+          "bytes": 16188
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 7153,
+        "keyed": false,
+        "chars": 6741,
+        "hash": "5f855a1795038144",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 0.974
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 2384,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "14",
+        "xWarnings": "0",
+        "chars": 3732,
+        "hash": "32dbfb8375c074e7",
+        "mentionsPartial": false,
+        "recallOfFxText": 0.923
+      }
+    },
+    {
+      "id": "L1",
+      "url": "https://x.com/karpathy/status/2015883857489522876",
+      "kind": "post",
+      "why": "Long post (note_tweet, ~6.4k chars)",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 162,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 6451,
+          "textHash": "d40a1b23f71962fe",
+          "isNoteTweet": true,
+          "article": null,
+          "threadPosts": "null",
+          "bytes": 15091
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 4319,
+        "keyed": false,
+        "chars": 17014,
+        "hash": "dcb236a96bf05146",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 1
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 2537,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "11",
+        "xWarnings": "0",
+        "chars": 12756,
+        "hash": "e928c919da8cf72a",
+        "mentionsPartial": false,
+        "recallOfFxText": 1
+      }
+    },
+    {
+      "id": "O1",
+      "url": "https://x.com/XDevelopers/status/2102535041532186709",
+      "kind": "post",
+      "why": "Short official post (control)",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 383,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 262,
+          "textHash": "4867c76e54592a20",
+          "isNoteTweet": false,
+          "article": null,
+          "threadPosts": "null",
+          "bytes": 5288
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 4607,
+        "keyed": false,
+        "chars": 4560,
+        "hash": "630a3f7e271b94b2",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 0.978
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 2646,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "2",
+        "xWarnings": "0",
+        "chars": 1412,
+        "hash": "0cdc7ae6e21ff076",
+        "mentionsPartial": false,
+        "recallOfFxText": 0.933
+      }
+    },
+    {
+      "id": "D1",
+      "url": "https://x.com/maxxmalist/status/2130456123563991148",
+      "kind": "unknown",
+      "why": "Founder's original example",
+      "fxtwitter": {
+        "status": {
+          "http": 200,
+          "ms": 568,
+          "code": 200,
+          "tombstone": null,
+          "textChars": 23,
+          "textHash": "1621484a4f6ead37",
+          "isNoteTweet": false,
+          "article": {
+            "title": true,
+            "blocks": 136,
+            "blockTypes": [
+              "unstyled",
+              "atomic",
+              "unordered-list-item",
+              "header-two",
+              "ordered-list-item"
+            ],
+            "previewChars": 200,
+            "bodyChars": 16498
+          },
+          "threadPosts": "null",
+          "bytes": 52987
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 4232,
+        "keyed": false,
+        "chars": 34629,
+        "hash": "dd59a8974922d4bb",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i"
+        ],
+        "recallOfFxText": 1
+      },
+      "xmd": {
+        "http": 200,
+        "ms": 1910,
+        "contentType": "text/markdown; charset=utf-8",
+        "xSource": "fxtwitter",
+        "xPostCount": "4",
+        "xWarnings": "0",
+        "chars": 17903,
+        "hash": "3bc9301a0149bb9c",
+        "mentionsPartial": false,
+        "recallOfFxText": 0.999
+      }
+    },
+    {
+      "id": "E1",
+      "url": "https://x.com/XDevelopers/status/1",
+      "kind": "post",
+      "why": "Post ID that does not exist (unavailable case)",
+      "fxtwitter": {
+        "status": {
+          "http": 400,
+          "ms": 72,
+          "code": 400,
+          "tombstone": null,
+          "textChars": 0,
+          "textHash": null,
+          "isNoteTweet": false,
+          "article": null,
+          "bytes": 65
+        }
+      },
+      "jina": {
+        "http": 200,
+        "ms": 4487,
+        "keyed": false,
+        "chars": 1821,
+        "hash": "cb4c610a921d1289",
+        "shellMarkers": [
+          "/Log in to X|Sign in to X|Sign up for X/i",
+          "/This page doesn.t exist/i",
+          "/Hmm\\.\\.\\.this page/i"
+        ],
+        "recallOfFxText": null
+      },
+      "xmd": {
+        "http": 404,
+        "ms": 537,
+        "contentType": "application/problem+json; charset=utf-8",
+        "xSource": null,
+        "xPostCount": null,
+        "xWarnings": null,
+        "chars": 544,
+        "hash": "b5989342b93ebb92",
+        "mentionsPartial": false,
+        "recallOfFxText": null
+      }
+    }
+  ]
+}
