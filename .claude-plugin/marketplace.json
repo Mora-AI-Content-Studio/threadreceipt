@@ -1,0 +1,15 @@
+{
+  "name": "threadreceipt",
+  "description": "Read an X post, thread or article as Markdown your agent can trust, with a status that says what is missing.",
+  "owner": {
+    "name": "Mora AI",
+    "url": "https://www.mora-marketer.com"
+  },
+  "plugins": [
+    {
+      "name": "threadreceipt",
+      "source": "./",
+      "description": "Read an X post, thread or article as Markdown your agent can trust, with a status that says what is missing."
+    }
+  ]
+}

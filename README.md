@@ -36,7 +36,11 @@ JSON from `GET /2/tweets/:id`, or a recording (`{ "lookups": { "<id>": { "status
 ## Agent skill
 
 `skills/threadreceipt/SKILL.md` tells Claude Code and similar agents to call the CLI for X links and how to act on
-each status.
+each status. In Claude Code, install it as a plugin (the repository is private for now, so this needs access to it):
+
+```
+/plugin install threadreceipt --marketplace Mora-AI-Content-Studio/threadreceipt
+```
 
 ## Output
 

@@ -1,0 +1,12 @@
+{
+  "name": "threadreceipt",
+  "version": "0.1.0",
+  "description": "Read an X post, thread or article as Markdown your agent can trust: the author's exact words, plus a status that says what is missing. Official X API only.",
+  "author": {
+    "name": "Mora AI",
+    "url": "https://www.mora-marketer.com"
+  },
+  "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
+  "repository": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
+  "keywords": ["x", "twitter", "markdown", "threads", "agents", "provenance"]
+}
