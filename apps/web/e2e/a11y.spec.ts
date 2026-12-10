@@ -40,7 +40,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByLabel('X post link').fill('not a link at all')
       await page.getByRole('button', { name: 'Convert' }).click()
       await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
-      expect(await axe(page)).toEqual([])
+      // The error's words fade in over ~250 ms; a slow runner can catch them part-way. Check the settled page.
+      await expect.poll(() => axe(page), { timeout: 5_000 }).toEqual([])
     })
   })
 }
