@@ -36,7 +36,18 @@ const ApiPostShape = z.object({
   conversation_id: Id.optional(),
   created_at: Timestamp,
   in_reply_to_user_id: Id.optional(),
-  referenced_posts: z.array(z.object({ type: z.enum(['retweeted', 'quoted', 'replied_to']), id: Id })).nullish(),
+  // The live API (seen 2026-12-10) says "reposted" where the OpenAPI spec says "retweeted"; both mean a repost and
+  // are read as "retweeted". Any other unknown type still fails the parse: an unread reference could hide content.
+  referenced_posts: z
+    .array(
+      z.object({
+        type: z
+          .enum(['retweeted', 'reposted', 'quoted', 'replied_to'])
+          .transform((t) => (t === 'reposted' ? 'retweeted' : t)),
+        id: Id,
+      }),
+    )
+    .nullish(),
   note_post: z.object({ text: z.string(), entities: Entities }).nullish(),
   entities: Entities,
   attachments: z

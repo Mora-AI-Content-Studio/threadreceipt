@@ -1,0 +1,21 @@
+# Live audit, 2026-12-10
+
+Real public posts through the official X API. Raw responses are in `artifacts/live-raw/` (git-ignored).
+
+| Case | What | Scope | Status | Reasons | Items | Requests | Replay |
+|---|---|---|---|---|---|---|---|
+| O1 | short post | post | partial | media_not_included | 1 | 1 | same |
+| L1 | long post (note_post) | post | complete | (none) | 1 | 1 | same |
+| Q1 | repost of a quote post (live type "reposted") | post | partial | text_truncated, repost_not_expanded | 1 | 1 | same |
+| Q2 | quote post | post | complete | (none) | 1 | 1 | same |
+| R1 | reply to another account | post | complete | (none) | 1 | 1 | same |
+| P1 | thread opener, single-post scope | post | complete | (none) | 1 | 1 | same |
+| T1 | thread opener, 12 posts | thread | partial | media_not_included, thread_tail_unverified | 12 | 3 | same |
+| T2 | thread opener, 5 posts | thread | partial | media_not_included, thread_tail_unverified | 5 | 3 | same |
+| M1 | mid-thread link (post 3 of 5) | thread | partial | media_not_included, thread_tail_unverified | 5 | 4 | same |
+| M2 | last post of the thread | thread | partial | media_not_included, thread_tail_unverified | 5 | 4 | same |
+| A1 | article | post | partial | article_structure_unavailable, article_text_unverified | 1 | 1 | same |
+| A3 | article, official account | post | partial | article_structure_unavailable, article_text_unverified | 1 | 1 | same |
+| D1 | founder's example (article) | post | partial | article_structure_unavailable, article_text_unverified | 1 | 1 | same |
+| A2 | article reader link (/i/article/) | post | unavailable | article_link_needs_post_url | 0 | 0 | same |
+| E1 | post that does not exist | post | unavailable | not_found | 0 | 1 | same |

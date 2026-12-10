@@ -2698,6 +2698,7 @@
         "description": "The kind of Post-to-Post reference.",
         "enum": [
          "retweeted",
+         "reposted",
          "quoted",
          "replied_to"
         ],

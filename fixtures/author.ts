@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
-type Ref = { type: 'replied_to' | 'quoted' | 'retweeted'; id: string }
+type Ref = { type: 'replied_to' | 'quoted' | 'retweeted' | 'reposted'; id: string }
 type PostInput = {
   id: string
   author: User
@@ -254,6 +254,14 @@ const repost = post({
   createdAt: T,
   text: 'RT @ben_sample: The original post by Ben.',
   refs: [{ type: 'retweeted', id: id(25) }],
+})
+// The live API (2026-12-10) names a repost reference "reposted"; the OpenAPI spec still says "retweeted".
+const repostNew = post({
+  id: id(39),
+  author: ada,
+  createdAt: T,
+  text: 'RT @ben_sample: The original post by Ben.',
+  refs: [{ type: 'reposted', id: id(25) }],
 })
 const cjk = post({ id: id(27), author: ada, createdAt: T, text: `${'字'.repeat(139)}…` })
 const titleOnly = {
@@ -1021,6 +1029,15 @@ const cases: Case[] = [
       conversation: [search([t13, t12, t11], 'tok2'), { status: 503, body: { title: 'Service Unavailable' } }],
     },
     expect: { status: 'unknown', reasons: ['thread_continuation_unverified'], items: [id(10), id(11), id(12), id(13)] },
+  },
+  {
+    id: 'P17',
+    split: 'dev',
+    covers: 'repost with the live reference type "reposted"',
+    url: url(ada, id(39)),
+    shapeVerified: true,
+    recording: { lookups: { [id(39)]: ok(repostNew, { users: [ada, ben], posts: [original] }) } },
+    expect: { status: 'partial', reasons: ['repost_not_expanded'], items: [id(39)] },
   },
 ]
 

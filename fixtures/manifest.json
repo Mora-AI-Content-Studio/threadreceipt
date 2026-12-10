@@ -938,6 +938,23 @@
         ]
       },
       "recording": "recordings/T21.json"
+    },
+    {
+      "id": "P17",
+      "split": "dev",
+      "covers": "repost with the live reference type \"reposted\"",
+      "url": "https://x.com/ada_example/status/2060000000000000039",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "repost_not_expanded"
+        ],
+        "items": [
+          "2060000000000000039"
+        ]
+      },
+      "recording": "recordings/P17.json"
     }
   ]
 }
