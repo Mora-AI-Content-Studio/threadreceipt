@@ -1,0 +1,16 @@
+/* Theme overrides on Arc's foundation tokens (Arc Pro design-system generation, step 6).
+   Arc's light --text-muted (oklch 59%) measures about 3.4:1 on white, under WCAG AA for the small labels this page
+   uses it for. 53% gives about 5.3:1 on --background and 4.9:1 on --surface-muted (gray luminance = L^3).
+   Dark mode keeps Arc's value (64% on 19%: about 5.5:1). */
+:root:not([data-theme="dark"]) {
+  --text-muted: oklch(53% 0 0);
+}
+
+/* Touch: Arc's design-system rule keeps controls at 44px under a coarse pointer (step 5). The foundation's compact
+   default is 40px (md) and 32px (sm, used by chips and segments), so both are raised for touch only. */
+@media (pointer: coarse) {
+  :root {
+    --control-height-sm: 2.75rem;
+    --control-height-md: 2.75rem;
+  }
+}

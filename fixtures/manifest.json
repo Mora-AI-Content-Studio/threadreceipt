@@ -686,6 +686,42 @@
         ]
       },
       "recording": "recordings/T11.json"
+    },
+    {
+      "id": "T12",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "author's side chain under a reply to someone else is excluded",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T12.json"
+    },
+    {
+      "id": "P16",
+      "split": "heldout",
+      "covers": "post with no author",
+      "url": "https://x.com/ada_example/status/2060000000000000016",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "author_missing"
+        ],
+        "items": [
+          "2060000000000000016"
+        ]
+      },
+      "recording": "recordings/P16.json"
     }
   ]
 }

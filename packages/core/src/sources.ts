@@ -37,6 +37,9 @@ const EXPANSIONS = 'author_id,referenced_posts,in_reply_to_user_id'
 const USER_FIELDS = 'name,username'
 const TIMEOUT_MS = 10_000
 
+/** The exact query every live request sends. Exported so the capped API test sends the same thing. */
+export const X_API_QUERY = { 'post.fields': POST_FIELDS, expansions: EXPANSIONS, 'user.fields': USER_FIELDS } as const
+
 /**
  * Live official X API. The token stays inside this closure: it is never put in a URL, a result or an error message.
  * One page of full-archive search per thread (max 100 posts); no retries.
@@ -66,7 +69,7 @@ export function xApiSource(token: string, options: { baseUrl?: string; fetch?: t
       return { status: 599, body: null }
     }
   }
-  const fields = { 'post.fields': POST_FIELDS, expansions: EXPANSIONS, 'user.fields': USER_FIELDS }
+  const fields = X_API_QUERY
   return {
     label: 'x-api',
     trust: 'live',

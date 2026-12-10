@@ -119,3 +119,49 @@ Changed:
   quoted post text. Reapply after reinstalling `code-block`.
 - The Markdown view uses the code block's own copy button; a separate "Copy JSON" button appears only in the JSON
   view, since the JSON tree copies single values.
+
+## References
+
+What each reference contributed (competitor sites walked on 2026-12-09, `audit/web-walks.md`):
+
+- **Gitingest** (code at the pinned SHA, `audit/notes/cluster-c.md`): one input, one action, output with copy and
+  download directly below. Taken: the single-column shape and the output-under-input flow. Its URL swap (a public
+  JSON endpoint per link) is left out, because ADR 0004 rules out a public endpoint for X content.
+- **Repomix** (code): a CLI first, with the site as a front end over the same core. Taken: the site and CLI share
+  one conversion function, enforced by the parity test.
+- **x-md / mdfromx.com**: fast, and labels each item (`Post 1/11`), but mixes other people's replies into an
+  article and shows no status. Taken: per-item labels (our headings). Left out: mixed scopes.
+- **Xtracticle**: the best error page of the group (a plain reason plus next steps). Taken: the live-off and
+  unavailable states say what happened and what to do. Left out: the upsell.
+- **Mobbin** (search "paste a URL and get converted output"): no close match; the results were share-link
+  dialogs. One useful pattern (Microsoft Copilot's share dialog): copy confirms in place ("Link copied"), which Arc's
+  copy button already does. Higgsfield's "URL to ad" dialog is the counter-example: one field, but a promise ("in
+  one click") with no account of what was or wasn't used.
+
+## Accessibility, responsive and motion audit (Arc Pro workflows)
+
+Run as repeatable Playwright checks (`apps/web/e2e/a11y.spec.ts`, axe-core with WCAG 2.2 AA rules) in light and
+dark, at 1440, 390 and 320px. Findings and fixes:
+
+| Finding | Rank | Fix |
+|---|---|---|
+| Light `--text-muted` at about 3.4:1 (checkbox description, footer, inactive segment, code-block language, JSON counts) | serious | `app/theme.css`: `--text-muted: oklch(53% 0 0)` in light (about 5.3:1 on background, 4.9:1 on muted surface). Dark unchanged (about 5.5:1) |
+| Controls 32 to 40px tall on touch (chips, segments, input, button) | serious | `app/theme.css`: `--control-height-sm` and `-md` at 44px under `pointer: coarse` (Arc design-system step 5) |
+| Icon-only theme switch fixed at 38px | minor | Labelled variant, which follows the control height |
+
+Passing after the fixes: one `h1` and landmarks; every control reachable by Tab with a visible indicator (an outline,
+or the field frame for text inputs); no sideways scroll at 320px; results render and change under reduced motion;
+status always shown with a text label, not colour alone; the result region sets `aria-busy` while converting and
+the status badges sit in a `role="status"` region.
+
+Motion: the page uses only Arc's built-in motion (badge morph, segmented pill, button loading, copy feedback), all
+from Arc's motion tokens with reduced-motion branches. Nothing was added, so the motion workflow found nothing to
+change.
+
+## Arc checklist result
+
+Sweeps (em dash, uppercase, focus rings, raw colours, weights above 500, gradients, `100vw`) over `app`, our
+components and `lib`: no hits. Review lines all pass, with two recorded exceptions:
+- one local change to installed Arc source (`code-block` plain text, above);
+- the second accent was not checked visually; the page uses the accent only on the selected segment, selected chip,
+  checkbox and focus outline, all of which Arc tunes per accent.

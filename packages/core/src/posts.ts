@@ -56,7 +56,8 @@ function postText(post: ApiPost, reasons: Reason[]): string {
 }
 
 /** Checks that apply to any post we show, the linked post or a quoted one. */
-function contentChecks(post: ApiPost, reasons: Reason[]): void {
+function contentChecks(post: ApiPost, users: readonly ApiUser[], reasons: Reason[]): void {
+  if (!post.author_id || !users.some((u) => u.id === post.author_id)) reasons.push('author_missing')
   if (post.attachments?.poll_ids?.length) reasons.push('poll_not_included')
   if (post.attachments?.media_keys?.length) reasons.push('media_not_included')
   if (post.referenced_posts?.some((r) => r.type === 'retweeted')) reasons.push('repost_not_expanded')
@@ -85,7 +86,7 @@ export function toItem(
   const author = authorOf(post, users)
   const article = isArticle(post) ? articleBlocks(post, reasons) : null
   const blocks = article ? article.blocks : paragraphs(postText(post, reasons))
-  contentChecks(post, reasons)
+  contentChecks(post, users, reasons)
 
   let quoted: QuotedPost | null = null
   const quoteRef = post.referenced_posts?.find((r) => r.type === 'quoted')
@@ -93,7 +94,7 @@ export function toItem(
     const q = includedPosts.find((p) => p.id === quoteRef.id)
     if (q) {
       const qAuthor = authorOf(q, users)
-      contentChecks(q, reasons)
+      contentChecks(q, users, reasons)
       // A quoted article's body is never fetched.
       if (isArticle(q)) reasons.push('article_body_missing')
       quoted = {

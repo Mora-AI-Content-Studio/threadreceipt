@@ -3,7 +3,7 @@ export { parseXUrl, type XUrl } from './identity.ts'
 export { ingest } from './ingest.ts'
 export { HINTS, type Hint, REASONS, type Reason, reasonText, STATUSES, type Status, statusFor } from './reasons.ts'
 export { render } from './render.ts'
-export { type Recording, recordedSource, xApiSource } from './sources.ts'
+export { type Recording, recordedSource, X_API_QUERY, xApiSource } from './sources.ts'
 export type {
   Author,
   Block,

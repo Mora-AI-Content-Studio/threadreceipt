@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Inter } from 'next/font/google'
 import type { ReactNode } from 'react'
 import '@/components/arc/foundation.css'
+import './theme.css'
 import './globals.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })

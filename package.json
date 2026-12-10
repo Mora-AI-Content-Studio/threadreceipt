@@ -7,13 +7,13 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "typecheck": "pnpm -r --parallel run typecheck",
+    "typecheck": "pnpm --filter social-ingest run build && pnpm -r --parallel run typecheck",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
     "eval:offline": "node packages/core/scripts/eval-offline.ts",
     "build": "pnpm -r run build",
-    "e2e": "pnpm --filter web run e2e"
+    "e2e": "pnpm -r run build && pnpm --filter web run e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

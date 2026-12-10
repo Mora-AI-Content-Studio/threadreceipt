@@ -252,10 +252,17 @@ async function fetchAndAssemble(
     reasons.push('thread_gap')
   }
 
-  // Self-replies not reached yet. A missing parent is a gap; a placed parent means the author branched.
+  // Self-replies not reached yet, oldest first. A parent absent from everything retrieved is a gap; a placed parent
+  // means the author branched; a parent that was retrieved but isn't in the thread (the author's reply to someone
+  // else, or its descendants) puts the post on a side chain, which is out of scope.
+  const sideChain = new Set<string>()
   for (const p of [...selfReplies].sort(byTime)) {
     if (placed.has(p.id)) continue
     const parent = repliedTo(p)
+    if (parent && (sideChain.has(parent) || (byId.has(parent) && !placed.has(parent)))) {
+      sideChain.add(p.id)
+      continue
+    }
     if (parent && placed.has(parent)) {
       reasons.push('thread_branched')
       place(p)

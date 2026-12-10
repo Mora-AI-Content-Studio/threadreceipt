@@ -12,8 +12,7 @@ export function ThemeToggle() {
   return (
     <ThemeSwitch
       theme={theme}
-      iconOnly
-      label="Switch theme"
+      label="Theme"
       onThemeChange={(next) => {
         setTheme(next)
         document.documentElement.dataset.theme = next

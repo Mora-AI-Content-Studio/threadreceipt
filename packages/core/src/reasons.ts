@@ -53,6 +53,7 @@ export const REASONS = [
   },
   { code: 'poll_not_included', status: 'partial', text: 'The post has a poll, which is not included.' },
   { code: 'media_not_included', status: 'partial', text: 'The post has images or video, which are not included.' },
+  { code: 'author_missing', status: 'partial', text: 'X did not return who wrote this post.' },
   { code: 'text_missing', status: 'partial', text: 'X returned no text for this post.' },
   {
     code: 'repost_not_expanded',

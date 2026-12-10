@@ -300,6 +300,21 @@ const t15 = post({
   replyToUser: ada,
 })
 
+// A side chain: Ada replies to Ben (41) and then to herself under that reply (42). Not part of her thread.
+const sideChain = post({
+  id: id(42),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T11:01:00.000Z',
+  text: 'Following up on my answer to Ben.',
+  refs: [{ type: 'replied_to', id: id(41) }],
+  replyToUser: ada,
+})
+const noAuthor = (() => {
+  const { author_id: _a, ...rest } = post({ id: id(16), author: ada, createdAt: T, text: 'Who wrote this?' })
+  return rest
+})()
+
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
 
@@ -779,6 +794,25 @@ const cases: Case[] = [
       reasons: ['thread_gap', 'thread_tail_unverified'],
       items: [id(10), id(11), id(13), id(15)],
     },
+  },
+  {
+    id: 'T12',
+    scope: 'thread',
+    split: 'dev',
+    covers: "author's side chain under a reply to someone else is excluded",
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([sideChain, adaToBen, t13, t12, t11]) },
+    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+  },
+  {
+    id: 'P16',
+    split: 'heldout',
+    covers: 'post with no author',
+    url: url(ada, id(16)),
+    shapeVerified: false,
+    recording: { lookups: { [id(16)]: one(noAuthor) } },
+    expect: { status: 'partial', reasons: ['author_missing'], items: [id(16)] },
   },
 ]
 

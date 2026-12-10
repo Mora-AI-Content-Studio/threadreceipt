@@ -13,6 +13,8 @@
 
 import { createHash } from 'node:crypto'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+// Build the core first (pnpm build): the test sends exactly the query the tool sends.
+import { X_API_QUERY } from '../../packages/core/dist/index.js'
 
 const token = process.env.X_BEARER_TOKEN
 const [inputsPath, outPath] = process.argv.slice(2)
@@ -65,11 +67,16 @@ function shape(v, depth = 0) {
 const usageBefore = await call('/2/usage/tweets')
 log({ step: 'usage-before', http: usageBefore.http, error: usageBefore.error, shape: shape(usageBefore.body) })
 
-// Names from X OpenAPI 2.175 (fixtures/schema/x-api-subset.json): post.fields, note_post, referenced_posts,
-// includes.posts. The older tweet.fields / note_tweet names may still work; the test records what the API accepts.
-const FIELDS =
-  'post.fields=article,article_title,note_post,conversation_id,created_at,entities,attachments,display_text_range' +
-  '&expansions=referenced_posts,in_reply_to_user_id'
+// The tool's own query (packages/core/src/sources.ts), so the results answer what the tool will actually get.
+const FIELDS = new URLSearchParams(X_API_QUERY).toString()
+// Same query without the author expansion, for the billing comparison on O1.
+const FIELDS_NO_AUTHOR = new URLSearchParams({
+  ...X_API_QUERY,
+  expansions: X_API_QUERY.expansions
+    .split(',')
+    .filter((e) => e !== 'author_id')
+    .join(','),
+}).toString()
 const inputs = JSON.parse(readFileSync(inputsPath, 'utf8')).filter((i) => !i.url.includes('/i/article/'))
 
 for (const input of inputs) {
@@ -89,21 +96,32 @@ for (const input of inputs) {
     textChars: d?.text?.length,
     notePostChars: d?.note_post?.text?.length ?? d?.note_tweet?.text?.length,
     authorIdPresent: Boolean(d?.author_id),
+    // Which keys come back, to settle the 9 unverified fixture shapes (no text stored).
+    dataKeys: d ? Object.keys(d).sort() : undefined,
+    includesKeys: bare.body?.includes ? Object.keys(bare.body.includes).sort() : undefined,
+    usersReturned: bare.users,
+    articleTitleShape: shape(d?.article_title),
+    attachmentKeys: d?.attachments ? Object.keys(d.attachments).sort() : undefined,
     referencedPosts: d?.referenced_posts?.map((r) => r.type),
     articleShape: shape(d?.article),
     articleTextHash: typeof d?.article?.plain_text === 'string' ? sha(d.article.plain_text) : undefined,
     estUsd,
   })
   if (input.id === 'O1') {
-    const withUser = await call(`/2/tweets/${id}?${FIELDS},author_id`)
-    log({ step: 'lookup-with-author', id: input.id, http: withUser.http, users: withUser.users, estUsd })
+    const noUser = await call(`/2/tweets/${id}?${FIELDS_NO_AUTHOR}`)
+    log({
+      step: 'lookup-without-author',
+      id: input.id,
+      http: noUser.http,
+      users: noUser.users,
+      authorIdPresent: Boolean(noUser.body?.data?.author_id),
+      estUsd,
+    })
   }
   const handle = /x\.com\/([A-Za-z0-9_]{1,15})\/status\//.exec(input.url)?.[1]
   if (input.kind === 'thread' && d?.conversation_id && handle) {
     const q = encodeURIComponent(`conversation_id:${d.conversation_id} from:${handle}`)
-    const t = await call(
-      `/2/tweets/search/all?query=${q}&max_results=100&post.fields=conversation_id,created_at&expansions=referenced_posts`,
-    )
+    const t = await call(`/2/tweets/search/all?query=${q}&max_results=100&${FIELDS}`)
     log({
       step: 'thread-search-all',
       id: input.id,
@@ -111,6 +129,7 @@ for (const input of inputs) {
       error: t.error,
       skipped: t.skipped,
       returned: Array.isArray(t.body?.data) ? t.body.data.length : 0,
+      selfReplyKeys: Array.isArray(t.body?.data) ? Object.keys(t.body.data[0] ?? {}).sort() : undefined,
       nextToken: Boolean(t.body?.meta?.next_token),
       apiErrors: t.body?.errors?.map((e) => e.title),
       estUsd,
