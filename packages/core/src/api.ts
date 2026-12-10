@@ -15,6 +15,7 @@ const UrlEntity = z.object({
   end: z.number().int(),
   url: z.string().optional(),
   expanded_url: z.string().nullish(),
+  display_url: z.string().nullish(),
 })
 
 const Entities = z.object({ urls: z.array(UrlEntity).nullish() }).nullish()

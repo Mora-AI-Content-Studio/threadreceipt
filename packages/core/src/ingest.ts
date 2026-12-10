@@ -155,8 +155,8 @@ async function fetchAndAssemble(
   if ((focal.post.edit_history_post_ids?.length ?? 0) > 1) hints.push('edited')
   if (scope === 'post') {
     const selfReply = Boolean(focal.post.author_id) && focal.post.in_reply_to_user_id === focal.post.author_id
-    const inThread = (focal.post.conversation_id && focal.post.conversation_id !== focal.post.id) || selfReply
-    if (inThread) hints.push('in_thread')
+    // Only the author's reply to themselves is part of their thread; a reply to someone else is not.
+    if (selfReply) hints.push('in_thread')
     return done([focalItem], reasons, kindOf([focalItem]))
   }
 

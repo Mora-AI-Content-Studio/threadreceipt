@@ -2,7 +2,8 @@ import type { Hint, Reason, Status } from './reasons.ts'
 
 export type Scope = 'post' | 'thread'
 
-export type Block = { type: 'paragraph'; text: string }
+/** Source text. `code` holds an article's code block, verbatim; its language label comes from X. */
+export type Block = { type: 'paragraph'; text: string } | { type: 'code'; language: string | null; text: string }
 
 export type Author = { id: string; name: string | null; handle: string | null }
 

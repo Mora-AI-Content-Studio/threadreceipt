@@ -1039,6 +1039,39 @@ const cases: Case[] = [
     recording: { lookups: { [id(39)]: ok(repostNew, { users: [ada, ben], posts: [original] }) } },
     expect: { status: 'partial', reasons: ['repost_not_expanded'], items: [id(39)] },
   },
+  {
+    id: 'A04',
+    split: 'dev',
+    covers: 'article with the live shape (2026-12-10): plain_text, cover and media, code blocks apart from the text',
+    url: url(ada, id(51)),
+    shapeVerified: true,
+    recording: {
+      lookups: {
+        [id(51)]: one({
+          ...post({ id: id(51), author: ada, createdAt: T, text: 'https://t.co/art4' }),
+          article_title: { title: 'Prompts I use' },
+          article: {
+            title: 'Prompts I use',
+            preview_text: 'Here is the prompt you can copy.',
+            plain_text: 'Here is the prompt you can copy:\n\nRun it once a day.',
+            cover_media: '3_100',
+            media_entities: ['3_101', '7_102'],
+            entities: {
+              code: [
+                { code: '', content: 'Review the diff and list risks.', language: 'text' },
+                { code: '', content: '', language: 'bash' },
+              ],
+            },
+          },
+        }),
+      },
+    },
+    expect: {
+      status: 'partial',
+      reasons: ['media_not_included', 'article_structure_unavailable', 'article_text_unverified'],
+      items: [id(51)],
+    },
+  },
 ]
 
 const out = join(here, 'recordings')

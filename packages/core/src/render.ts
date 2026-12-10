@@ -26,14 +26,22 @@ function visible(text: string): string {
   return text.replace(BIDI, codePoint).replace(HIDDEN, codePoint)
 }
 
+function quoteLines(text: string): string {
+  return visible(normalizeNewlines(text))
+    .split('\n')
+    .map((line) => (line.length ? `> ${line}` : '>'))
+    .join('\n')
+}
+
 function quote(blocks: Block[]): string {
   return blocks
-    .map((b) =>
-      visible(normalizeNewlines(b.text))
-        .split('\n')
-        .map((line) => (line.length ? `> ${line}` : '>'))
-        .join('\n'),
-    )
+    .map((b) => {
+      if (b.type === 'paragraph') return quoteLines(b.text)
+      // A fence longer than any run of backticks in the code, so the code can't close it early.
+      const longest = Math.max(0, ...Array.from(b.text.matchAll(/`+/g), (m) => m[0].length))
+      const fence = '`'.repeat(Math.max(3, longest + 1))
+      return quoteLines(`${fence}${b.language ?? ''}\n${b.text}\n${fence}`)
+    })
     .join('\n>\n')
 }
 

@@ -19,3 +19,25 @@ Real public posts through the official X API. Raw responses are in `artifacts/li
 | D1 | founder's example (article) | post | partial | article_structure_unavailable, article_text_unverified | 1 | 1 | same |
 | A2 | article reader link (/i/article/) | post | unavailable | article_link_needs_post_url | 0 | 0 | same |
 | E1 | post that does not exist | post | unavailable | not_found | 0 | 1 | same |
+
+## After the review fixes (replayed from the saved raw responses, no new X calls)
+
+```
+A1 partial [media_not_included, article_structure_unavailable, article_text_unverified] hints=- code=0/0ch http://CLAUDE.md:0
+A2 unavailable [article_link_needs_post_url] hints=- code=0/0ch http://CLAUDE.md:0
+A3 partial [media_not_included, article_structure_unavailable, article_text_unverified] hints=- code=5/1703ch http://CLAUDE.md:0
+D1 partial [media_not_included, article_structure_unavailable, article_text_unverified] hints=- code=7/12600ch http://CLAUDE.md:0
+E1 unavailable [not_found] hints=- code=0/0ch http://CLAUDE.md:0
+L1 complete [] hints=- code=0/0ch http://CLAUDE.md:0
+M1 partial [media_not_included, thread_tail_unverified] hints=- code=0/0ch http://CLAUDE.md:0
+M2 partial [media_not_included, thread_tail_unverified] hints=- code=0/0ch http://CLAUDE.md:0
+O1 partial [media_not_included] hints=- code=0/0ch http://CLAUDE.md:0
+P1 complete [] hints=- code=0/0ch http://CLAUDE.md:0
+Q1 partial [text_truncated, repost_not_expanded] hints=- code=0/0ch http://CLAUDE.md:0
+Q2 complete [] hints=- code=0/0ch http://CLAUDE.md:0
+R1 complete [] hints=- code=0/0ch http://CLAUDE.md:0
+T1 partial [media_not_included, thread_tail_unverified] hints=- code=0/0ch http://CLAUDE.md:0
+T2 partial [media_not_included, thread_tail_unverified] hints=- code=0/0ch http://CLAUDE.md:0
+```
+
+A fresh Opus reviewer read every raw response (2026-12-10): **0 false completes**. Its findings (article code blocks and media not reported, auto-linked words gaining http://, the in-thread hint on a reply to someone else) are fixed above. All 15 results replay identically from the saved responses.

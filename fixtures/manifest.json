@@ -955,6 +955,25 @@
         ]
       },
       "recording": "recordings/P17.json"
+    },
+    {
+      "id": "A04",
+      "split": "dev",
+      "covers": "article with the live shape (2026-12-10): plain_text, cover and media, code blocks apart from the text",
+      "url": "https://x.com/ada_example/status/2060000000000000051",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "media_not_included",
+          "article_structure_unavailable",
+          "article_text_unverified"
+        ],
+        "items": [
+          "2060000000000000051"
+        ]
+      },
+      "recording": "recordings/A04.json"
     }
   ]
 }
