@@ -11,12 +11,20 @@ export type Recording = z.infer<typeof Recording>
  * fixtures. Imports are capped at `unknown` by the core (reason `import_unverified`); fixtures stand in for live
  * responses in tests. A request the recording doesn't hold returns status 0, which the core reports as `not_in_recording`.
  */
+/** A raw single-post response (`{ data: { id }, includes? }`, as saved from GET /2/tweets/:id) becomes a recording. */
+function asRecording(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || 'lookups' in value) return value
+  const data = (value as { data?: unknown }).data
+  const id = data && typeof data === 'object' ? (data as { id?: unknown }).id : undefined
+  return typeof id === 'string' ? { lookups: { [id]: { status: 200, body: value } } } : value
+}
+
 export function recordedSource(
   recording: unknown,
   options: { trust?: 'fixture' | 'import'; label?: string } = {},
 ): XSource {
   const trust = options.trust ?? 'import'
-  const parsed = Recording.safeParse(recording)
+  const parsed = Recording.safeParse(asRecording(recording))
   if (!parsed.success) {
     throw new InputError(
       `Not a valid recording: ${parsed.error.issues[0]?.path.join('.') || 'root'} ${parsed.error.issues[0]?.message ?? ''}`,

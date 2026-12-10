@@ -45,6 +45,7 @@ describe('render invariants on every fixture', () => {
         /^- [a-z_]+: /,
         /^Note: /,
         /^Source text from X follows\./,
+        /^Pasted text follows\./,
         /^\*No text was returned/,
       ]
       for (const line of body.split(/\r\n|\r|\n|\u2028|\u2029|\u0085/).filter((l) => l.length)) {

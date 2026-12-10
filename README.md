@@ -18,7 +18,8 @@ endpoints.
 
 ## Command line
 
-Requires Node 22.12 or later and an X API bearer token.
+The CLI runs on Node 22.12 or later; development (tests, evals, fixture scripts) needs Node 22.18 or later. Converting
+real posts needs an X API bearer token. The package isn't published, so run it from a built clone:
 
 ```bash
 pnpm install && pnpm build
@@ -28,8 +29,9 @@ node packages/core/dist/cli.js https://x.com/user/status/123 --thread --json -o 
 ```
 
 Exit codes: 0 complete, 3 partial, not verified or pasted, 4 unavailable, 2 bad input, 1 internal error.
-`--reasons` lists every reason code. `--import file.json` reads a saved API response instead of calling X; imported
-results are never marked complete.
+`--reasons` lists every reason code. `--import file.json` reads a saved response instead of calling X: either the raw
+JSON from `GET /2/tweets/:id`, or a recording (`{ "lookups": { "<id>": { "status": 200, "body": ... } },
+"conversation": ... }`) that can include a thread search. Imported results are never marked complete.
 
 ## Agent skill
 

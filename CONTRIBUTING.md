@@ -2,12 +2,12 @@
 
 ## Setup
 
-Node 22.12 or later and pnpm 10.
+Node 22.18 or later (scripts run `.ts` files directly) and pnpm 10. The published CLI itself needs only 22.12.
 
 ```bash
 pnpm install
-pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline
-pnpm build && pnpm e2e
+pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline   # typecheck builds the core first
+pnpm e2e                                                         # builds everything, then runs Playwright
 ```
 
 ## How changes are made
