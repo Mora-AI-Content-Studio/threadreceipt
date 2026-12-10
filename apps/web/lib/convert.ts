@@ -8,7 +8,7 @@ import e01 from '../../../fixtures/recordings/E01.json'
 import i01 from '../../../fixtures/recordings/I01.json'
 import p02 from '../../../fixtures/recordings/P02.json'
 import p05 from '../../../fixtures/recordings/P05.json'
-import t03 from '../../../fixtures/recordings/T03.json'
+import t31 from '../../../fixtures/recordings/T31.json'
 
 export type Sample = { id: string; label: string; url: string; thread: boolean; recording: unknown }
 
@@ -29,11 +29,11 @@ export const SAMPLES: Sample[] = [
     recording: p02,
   },
   {
-    id: 'T03',
+    id: 'T31',
     label: 'Thread with a gap',
-    url: 'https://x.com/ada_example/status/2060000000000000010',
+    url: 'https://x.com/ada_example/status/2060000000000000015',
     thread: true,
-    recording: t03,
+    recording: t31,
   },
   {
     id: 'I01',

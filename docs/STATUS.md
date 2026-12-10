@@ -1,6 +1,16 @@
 # Status
 
-## Current gate: 3, local slice done (core, CLI, skill, web); waiting on founder decisions and the keyed X API test
+## Current goal: launch-ready (`docs/GOAL.md`)
+
+**Thread rewrite (ticket 02), 2026-12-10.** Thread assembly is one pass over the author's reply graph, with up to
+two parent lookups (ADR 0002 amendment). The three findings below are fixtures that pass (T22 to T25). A property
+test over 500 generated reply graphs checks the result against the truth; it found one more false complete, older
+than the rewrite (a numbered thread whose unnumbered extra reply search missed). **Change for the founder to see:
+thread scope no longer shows Complete**; the closest result is Not verified with `thread_replies_unverified`. Single
+posts are unchanged. Reversible (ticket 07). The 15 saved live responses replay to the same results as
+`audit/live-audit.md`. Eval: 65 cases, 0 false completes.
+
+## Earlier gate: 3, local slice done (core, CLI, skill, web)
 
 Gate 1 result (2026-12-09): **build, narrowly, plus one upstream fix to x-md**. See `docs/discovery-decision.md`
 and the CEO review in `docs/reviews/2026-12-09-ceo-review.md`. Launch viability stays unresolved until the capped
@@ -193,7 +203,7 @@ Goal: `docs/GOAL.md`. Done without a token:
 Blocked on the founder: `X_BEARER_TOKEN` (the $2 test, live audit, live preview), adding the token and
 `LIVE_CONVERSION`/`LIVE_BUDGET_USD` to the Vercel project env, licence, the shared-store decision for the budget.
 
-### Thread assembly: open findings for a person (repair limit reached)
+### Thread assembly: open findings for a person (resolved 2026-12-10 by the one-pass rewrite, see below)
 
 A read-only Opus review of a1da01a found no defect in the T19 fix. It found three older issues; thread assembly has
 had three repair rounds, so these are recorded, not patched. Probes:

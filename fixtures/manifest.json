@@ -160,12 +160,14 @@
       "id": "T01",
       "scope": "thread",
       "split": "dev",
-      "covers": "thread from root, contiguous",
+      "covers": "thread from root, contiguous and numbered 4/4: not complete, search can miss an unnumbered reply",
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
-        "status": "complete",
-        "reasons": [],
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
         "items": [
           "2060000000000000010",
           "2060000000000000011",
@@ -183,8 +185,10 @@
       "url": "https://x.com/ada_example/status/2060000000000000012",
       "shapeVerified": true,
       "expect": {
-        "status": "complete",
-        "reasons": [],
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
         "items": [
           "2060000000000000010",
           "2060000000000000011",
@@ -202,15 +206,14 @@
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_post_unplaced",
           "thread_tail_unverified"
         ],
         "items": [
           "2060000000000000010",
-          "2060000000000000011",
-          "2060000000000000013"
+          "2060000000000000011"
         ]
       },
       "recording": "recordings/T03.json"
@@ -262,8 +265,10 @@
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
-        "status": "complete",
-        "reasons": [],
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
         "items": [
           "2060000000000000010",
           "2060000000000000011",
@@ -672,16 +677,14 @@
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
+        "status": "unknown",
         "reasons": [
-          "thread_gap",
+          "thread_post_unplaced",
           "thread_tail_unverified"
         ],
         "items": [
           "2060000000000000010",
-          "2060000000000000011",
-          "2060000000000000013",
-          "2060000000000000015"
+          "2060000000000000011"
         ]
       },
       "recording": "recordings/T11.json"
@@ -694,8 +697,10 @@
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
-        "status": "complete",
-        "reasons": [],
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
         "items": [
           "2060000000000000010",
           "2060000000000000011",
@@ -807,10 +812,7 @@
           "thread_tail_unverified"
         ],
         "items": [
-          "2060000000000000010",
-          "2060000000000000011",
-          "2060000000000000012",
-          "2060000000000000013",
+          "2060000000000000036",
           "2060000000000000035"
         ]
       },
@@ -830,10 +832,6 @@
           "thread_tail_unverified"
         ],
         "items": [
-          "2060000000000000010",
-          "2060000000000000011",
-          "2060000000000000012",
-          "2060000000000000013",
           "2060000000000000037"
         ]
       },
@@ -850,6 +848,7 @@
         "status": "partial",
         "reasons": [
           "thread_gap",
+          "thread_continuation_unverified",
           "thread_tail_unverified"
         ],
         "items": [
@@ -889,7 +888,8 @@
       "expect": {
         "status": "unknown",
         "reasons": [
-          "thread_post_unplaced"
+          "thread_post_unplaced",
+          "thread_replies_unverified"
         ],
         "items": [
           "2060000000000000043",
@@ -907,8 +907,10 @@
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
-        "status": "complete",
-        "reasons": [],
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
         "items": [
           "2060000000000000010",
           "2060000000000000011",
@@ -928,7 +930,8 @@
       "expect": {
         "status": "unknown",
         "reasons": [
-          "thread_continuation_unverified"
+          "thread_continuation_unverified",
+          "thread_replies_unverified"
         ],
         "items": [
           "2060000000000000010",
@@ -938,6 +941,208 @@
         ]
       },
       "recording": "recordings/T21.json"
+    },
+    {
+      "id": "T22",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a self-reply with no replied_to above a numbered link is never complete",
+      "url": "https://x.com/ada_example/status/2060000000000000053",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_replies_unverified"
+        ],
+        "items": [
+          "2060000000000000052",
+          "2060000000000000053"
+        ]
+      },
+      "recording": "recordings/T22.json"
+    },
+    {
+      "id": "T23",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "side-chain link whose missing parent a lookup finds",
+      "url": "https://x.com/ada_example/status/2060000000000000045",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
+        "items": [
+          "2060000000000000043",
+          "2060000000000000044",
+          "2060000000000000045"
+        ]
+      },
+      "recording": "recordings/T23.json"
+    },
+    {
+      "id": "T24",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "side-chain link whose missing parent no lookup finds: the root is not shown",
+      "url": "https://x.com/ada_example/status/2060000000000000045",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000045"
+        ]
+      },
+      "recording": "recordings/T24.json"
+    },
+    {
+      "id": "T25",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a main-thread link with an orphan whose parent is missing does not place the orphan",
+      "url": "https://x.com/ada_example/status/2060000000000000012",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_post_unplaced",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012"
+        ]
+      },
+      "recording": "recordings/T25.json"
+    },
+    {
+      "id": "T26",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a lookup finds the post search missed, so the gap closes",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T26.json"
+    },
+    {
+      "id": "T27",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "a parent lookup that returns another author or conversation does not resolve the gap",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_post_unplaced",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011"
+        ]
+      },
+      "recording": "recordings/T27.json"
+    },
+    {
+      "id": "T28",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a parent lookup from another conversation does not resolve the gap",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_post_unplaced",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011"
+        ]
+      },
+      "recording": "recordings/T28.json"
+    },
+    {
+      "id": "T29",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a post repeated across search pages is not a branch",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_replies_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T29.json"
+    },
+    {
+      "id": "T30",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a parent lookup that leads into a cycle still shows the linked post",
+      "url": "https://x.com/ada_example/status/2060000000000000035",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000036",
+          "2060000000000000035"
+        ]
+      },
+      "recording": "recordings/T30.json"
+    },
+    {
+      "id": "T31",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "a link below a post search missed shows the gap where it is (the site's thread-with-a-gap sample)",
+      "url": "https://x.com/ada_example/status/2060000000000000015",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000013",
+          "2060000000000000015"
+        ]
+      },
+      "recording": "recordings/T31.json"
     },
     {
       "id": "P17",

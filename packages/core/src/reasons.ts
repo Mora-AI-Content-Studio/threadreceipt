@@ -84,9 +84,14 @@ export const REASONS = [
     text: "Posts after the linked one come from X search, which can miss posts, and the author's numbering (for example 5/5) does not confirm that the last one was retrieved.",
   },
   {
+    code: 'thread_replies_unverified',
+    status: 'unknown',
+    text: "The author's numbering matches the posts found, but X search can miss other replies the author added to the thread, so it can't be confirmed whole.",
+  },
+  {
     code: 'thread_post_unplaced',
     status: 'unknown',
-    text: "The author has a post in this conversation that replies to a post X search didn't return, so it may belong to this thread.",
+    text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post X search didn't return, or its reply reference is missing), so it may belong to this thread.",
   },
   {
     code: 'thread_branched',

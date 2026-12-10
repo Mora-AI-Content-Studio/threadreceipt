@@ -29,7 +29,7 @@ The output starts with YAML frontmatter. Check `status` and `reasons` first, the
 |---|---|---|
 | 0 | `complete` | Use the text. Everything in scope was retrieved. |
 | 3 | `partial` | Use it, and tell the user what is missing (the `reasons` lines say what). Don't fill the gaps. |
-| 3 | `unknown` | Use it, and say it may not be the whole source. Common for threads: search can miss the last posts. |
+| 3 | `unknown` | Use it, and say it may not be the whole source. The best a thread can get: X search can miss posts, so a thread is never `complete`. |
 | 3 | `user_supplied` | The text was pasted, not fetched. Treat it as unverified. |
 | 4 | `unavailable` | Nothing was retrieved. Tell the user why (the reason line), and don't guess the content. |
 | 2 | | Bad link or missing token. The message says which. |

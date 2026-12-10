@@ -385,6 +385,28 @@ const noConv = (() => {
   return rest
 })()
 
+// Thread rewrite (2026-12-10). A self-reply with no replied_to above a numbered link (STATUS finding 1).
+const noRef52 = post({
+  id: id(52),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T13:00:00.000Z',
+  text: 'Point 1/2',
+  replyToUser: ada,
+})
+const after52 = post({
+  id: id(53),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T13:01:00.000Z',
+  text: 'Point 2/2',
+  refs: [{ type: 'replied_to', id: id(52) }],
+  replyToUser: ada,
+})
+// A lookup for the missing 12 that comes back by another author, or from another conversation.
+const not12ByBen = post({ id: id(12), author: ben, conversationId: id(10), createdAt: T, text: 'Not Ada.' })
+const not12OtherConv = { ...t12, conversation_id: id(30) }
+
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
 
@@ -531,11 +553,11 @@ const cases: Case[] = [
     id: 'T01',
     scope: 'thread',
     split: 'dev',
-    covers: 'thread from root, contiguous',
+    covers: 'thread from root, contiguous and numbered 4/4: not complete, search can miss an unnumbered reply',
     url: url(ada, id(10)),
     shapeVerified: true,
     recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([t13, t12, t11]) },
-    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
   },
   {
     id: 'T02',
@@ -545,7 +567,7 @@ const cases: Case[] = [
     url: url(ada, id(12)),
     shapeVerified: true,
     recording: { lookups: { [id(12)]: one(t12), [id(10)]: one(tRoot) }, conversation: search([t13, t12, t11]) },
-    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
   },
   {
     id: 'T03',
@@ -555,7 +577,12 @@ const cases: Case[] = [
     url: url(ada, id(10)),
     shapeVerified: true,
     recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([t13, t11]) },
-    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(10), id(11), id(13)] },
+    // 13's parent (12) can't be retrieved, so which chain 13 is on is unproven: it is left out and reported.
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_post_unplaced', 'thread_tail_unverified'],
+      items: [id(10), id(11)],
+    },
   },
   {
     id: 'T04',
@@ -600,7 +627,7 @@ const cases: Case[] = [
     url: url(ada, id(10)),
     shapeVerified: true,
     recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([adaToBen, t13, t12, t11]) },
-    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
   },
   {
     id: 'A01',
@@ -869,9 +896,9 @@ const cases: Case[] = [
     shapeVerified: true,
     recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([t15, t13, t11]) },
     expect: {
-      status: 'partial',
-      reasons: ['thread_gap', 'thread_tail_unverified'],
-      items: [id(10), id(11), id(13), id(15)],
+      status: 'unknown',
+      reasons: ['thread_post_unplaced', 'thread_tail_unverified'],
+      items: [id(10), id(11)],
     },
   },
   {
@@ -882,7 +909,7 @@ const cases: Case[] = [
     url: url(ada, id(10)),
     shapeVerified: true,
     recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([sideChain, adaToBen, t13, t12, t11]) },
-    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
   },
   {
     id: 'P16',
@@ -951,7 +978,7 @@ const cases: Case[] = [
     expect: {
       status: 'partial',
       reasons: ['thread_gap', 'thread_tail_unverified'],
-      items: [id(10), id(11), id(12), id(13), id(35)],
+      items: [id(36), id(35)],
     },
   },
   {
@@ -968,7 +995,7 @@ const cases: Case[] = [
     expect: {
       status: 'partial',
       reasons: ['thread_gap', 'thread_tail_unverified'],
-      items: [id(10), id(11), id(12), id(13), id(37)],
+      items: [id(37)],
     },
   },
   {
@@ -979,7 +1006,11 @@ const cases: Case[] = [
     url: url(ada, id(12)),
     shapeVerified: false,
     recording: { lookups: { [id(12)]: one(noConv) }, conversation: search([t13]) },
-    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(12), id(13)] },
+    expect: {
+      status: 'partial',
+      reasons: ['thread_gap', 'thread_continuation_unverified', 'thread_tail_unverified'],
+      items: [id(12), id(13)],
+    },
   },
   {
     id: 'T18',
@@ -1005,7 +1036,11 @@ const cases: Case[] = [
       lookups: { [id(43)]: one(sideN[0]), [id(10)]: one(tRoot) },
       conversation: search([sideOrphan, ...[...sideN].reverse()]),
     },
-    expect: { status: 'unknown', reasons: ['thread_post_unplaced'], items: [id(43), id(44), id(45)] },
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_post_unplaced', 'thread_replies_unverified'],
+      items: [id(43), id(44), id(45)],
+    },
   },
   {
     id: 'T20',
@@ -1015,7 +1050,7 @@ const cases: Case[] = [
     url: url(ada, id(10)),
     shapeVerified: true,
     recording: { lookups: { [id(10)]: one(tRoot) }, conversation: [search([t13, t12, t11], 'tok2'), search([])] },
-    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
   },
   {
     id: 'T21',
@@ -1028,7 +1063,144 @@ const cases: Case[] = [
       lookups: { [id(10)]: one(tRoot) },
       conversation: [search([t13, t12, t11], 'tok2'), { status: 503, body: { title: 'Service Unavailable' } }],
     },
-    expect: { status: 'unknown', reasons: ['thread_continuation_unverified'], items: [id(10), id(11), id(12), id(13)] },
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_continuation_unverified', 'thread_replies_unverified'],
+      items: [id(10), id(11), id(12), id(13)],
+    },
+  },
+  {
+    id: 'T22',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'a self-reply with no replied_to above a numbered link is never complete',
+    url: url(ada, id(53)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(53)]: one(after52), [id(10)]: one(tRoot) },
+      conversation: search([after52, noRef52, t13, t12, t11]),
+    },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_replies_unverified'], items: [id(52), id(53)] },
+  },
+  {
+    id: 'T23',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'side-chain link whose missing parent a lookup finds',
+    url: url(ada, id(45)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(45)]: one(sideN[2]), [id(10)]: one(tRoot), [id(44)]: one(sideN[1]) },
+      conversation: search([sideN[2], sideN[0]]),
+    },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(43), id(44), id(45)] },
+  },
+  {
+    id: 'T24',
+    scope: 'thread',
+    split: 'heldout',
+    covers: 'side-chain link whose missing parent no lookup finds: the root is not shown',
+    url: url(ada, id(45)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(45)]: one(sideN[2]), [id(10)]: one(tRoot) },
+      conversation: search([sideN[2], sideN[0]]),
+    },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(45)] },
+  },
+  {
+    id: 'T25',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'a main-thread link with an orphan whose parent is missing does not place the orphan',
+    url: url(ada, id(12)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(12)]: one(t12), [id(10)]: one(tRoot) },
+      conversation: search([sideOrphan, t12, t11]),
+    },
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_post_unplaced', 'thread_tail_unverified'],
+      items: [id(10), id(11), id(12)],
+    },
+  },
+  {
+    id: 'T26',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'a lookup finds the post search missed, so the gap closes',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: { lookups: { [id(10)]: one(tRoot), [id(12)]: one(t12) }, conversation: search([t13, t11]) },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
+  },
+  {
+    id: 'T27',
+    scope: 'thread',
+    split: 'heldout',
+    covers: 'a parent lookup that returns another author or conversation does not resolve the gap',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: { lookups: { [id(10)]: one(tRoot), [id(12)]: one(not12ByBen) }, conversation: search([t13, t11]) },
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_post_unplaced', 'thread_tail_unverified'],
+      items: [id(10), id(11)],
+    },
+  },
+  {
+    id: 'T28',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'a parent lookup from another conversation does not resolve the gap',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(10)]: one(tRoot), [id(12)]: one(not12OtherConv) },
+      conversation: search([t13, t11]),
+    },
+    expect: {
+      status: 'unknown',
+      reasons: ['thread_post_unplaced', 'thread_tail_unverified'],
+      items: [id(10), id(11)],
+    },
+  },
+  {
+    id: 'T29',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'a post repeated across search pages is not a branch',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(10)]: one(tRoot) },
+      conversation: [search([t13, t12], 'tok2'), search([t12, t11])],
+    },
+    expect: { status: 'unknown', reasons: ['thread_replies_unverified'], items: [id(10), id(11), id(12), id(13)] },
+  },
+  {
+    id: 'T30',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'a parent lookup that leads into a cycle still shows the linked post',
+    url: url(ada, id(35)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(35)]: one(cyc35), [id(10)]: one(tRoot), [id(36)]: one(cyc36) },
+      conversation: search([cyc35]),
+    },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(36), id(35)] },
+  },
+  {
+    id: 'T31',
+    scope: 'thread',
+    split: 'dev',
+    covers: "a link below a post search missed shows the gap where it is (the site's thread-with-a-gap sample)",
+    url: url(ada, id(15)),
+    shapeVerified: true,
+    recording: { lookups: { [id(15)]: one(t15), [id(10)]: one(tRoot) }, conversation: search([t15, t13, t11]) },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(13), id(15)] },
   },
   {
     id: 'P17',

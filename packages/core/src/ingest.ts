@@ -2,7 +2,7 @@
 //
 //   url ─▶ parseXUrl ─▶ source.lookup(id) ─▶ classify ─┬─▶ unavailable (reason)
 //                                                     └─▶ focal post ─▶ [thread scope] lookup(root) + conversation()
-//                                                                        ─▶ self-reply chain ─▶ items + reasons
+//                                                                        ─▶ reply graph (+ parent lookups) ─▶ items + reasons
 //   reasons ─▶ statusFor() ─▶ IngestResult
 import { type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
 import { InputError } from './errors.ts'
@@ -69,6 +69,9 @@ const END_MARKER = /(\d{1,3})\s*\/\s*(\d{1,3})\s*$/u
 
 /** Search pages per thread: the first page plus up to three follow-ups. */
 export const MAX_SEARCH_PAGES = 4
+
+/** Lookups of a missing parent per thread, spent only when search missed one: the linked post's chain first. */
+export const MAX_PARENT_LOOKUPS = 2
 
 export async function ingest(input: IngestInput, options: IngestOptions = {}): Promise<IngestResult> {
   const scope = options.scope ?? 'post'
@@ -160,33 +163,45 @@ async function fetchAndAssemble(
     return done([focalItem], reasons, kindOf([focalItem]))
   }
 
-  // Thread scope: the author's self-reply chain.
+  // Thread scope: one pass over the author's reply graph (design: .scratch/launch-ready/thread-design.md).
+  //
+  //   nodes = linked post F + the author's root R + the author's posts from search (deduplicated by id)
+  //   edge(p) = head (not a reply, or a reply to someone else) | resolved (parent held) | missing (parent not held)
+  //             | unknown (a reply to the author with no reference)
+  //   walk up from F through resolved edges (looking up a missing parent, at most MAX_PARENT_LOOKUPS in all) to its
+  //   top; the thread is the top and its descendants. An unresolved top is a gap. A post outside it whose own top is
+  //   unresolved might belong to it, so it is reported as unplaced, never shown. Nothing is placed by guesswork.
   const author = focal.post.author_id
   const handle = focalItem.author.handle ?? urlHandle
-  const rootId = focal.post.conversation_id ?? focal.post.id
+  const convId = focal.post.conversation_id ?? null
+  const rootId = convId ?? focal.post.id
   if (!author || !handle || !HANDLE.test(handle) || !ID.test(rootId)) {
     reasons.push('thread_continuation_unverified')
     return done([focalItem], reasons, kindOf([focalItem]))
   }
+  // Without conversation_id the search can only use the linked post's id, which may not be the conversation.
+  if (!convId) reasons.push('thread_continuation_unverified')
 
-  let root: ApiPost | null = focal.post.id === rootId ? focal.post : null
-  if (!root) {
+  const nodes = new Map<string, ApiPost>([[focal.post.id, focal.post]])
+  const tried = new Set<string>([focal.post.id])
+  if (rootId !== focal.post.id) {
+    tried.add(rootId)
     const r = await lookup(rootId)
     if (r.ok) {
-      root = r.post
       users.push(...r.users)
       included.push(...r.posts)
+      if (r.post.author_id === author) nodes.set(r.post.id, r.post)
     }
   }
-  const ownRoot = root && root.author_id === author ? root : null
-  const isSelfReply = (p: ApiPost) => p.in_reply_to_user_id === author && repliedTo(p) !== null
 
   requests++
   const convRes = await xs.conversation(rootId, handle)
   const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
   // Full-archive search can return a next_token followed by an empty page, so a token alone doesn't mean more
   // posts: follow it, up to MAX_SEARCH_PAGES pages in all. A later page that fails leaves the rest unchecked.
+  let truncated = false
   if (conv?.success) {
+    const pages = [conv.data]
     let token = conv.data.meta?.next_token
     for (let page = 1; token && page < MAX_SEARCH_PAGES; page++) {
       requests++
@@ -197,165 +212,159 @@ async function fetchAndAssemble(
         token = undefined
         break
       }
-      conv.data.data = [...(conv.data.data ?? []), ...(more.data.data ?? [])]
-      conv.data.includes = {
-        users: [...(conv.data.includes?.users ?? []), ...(more.data.includes?.users ?? [])],
-        posts: [
-          ...(conv.data.includes?.posts ?? conv.data.includes?.tweets ?? []),
-          ...(more.data.includes?.posts ?? more.data.includes?.tweets ?? []),
-        ],
-      }
+      pages.push(more.data)
       token = more.data.meta?.next_token
     }
-    conv.data.meta = { ...conv.data.meta, next_token: token }
-  }
-  if (!conv?.success) {
+    truncated = Boolean(token)
+    for (const pg of pages) {
+      users.push(...(pg.includes?.users ?? []))
+      included.push(...(pg.includes?.posts ?? pg.includes?.tweets ?? []))
+      for (const p of pg.data ?? []) {
+        if (p.author_id !== author || nodes.has(p.id)) continue
+        if (convId && p.conversation_id && p.conversation_id !== convId) continue
+        nodes.set(p.id, p)
+      }
+    }
+    if (truncated) reasons.push('thread_truncated_by_limit')
+  } else {
     reasons.push('thread_continuation_unverified')
-    // Without search, only what is certain: the root only if the linked post replies to it directly. A self-reply
-    // to any other post is a known gap; which chain it belongs to can't be told.
-    const parent = repliedTo(focal.post)
-    const repliesToRoot = Boolean(ownRoot && ownRoot.id !== focal.post.id && parent === ownRoot.id)
-    const items: Item[] = repliesToRoot && ownRoot ? [toItem(ownRoot, users, included, reasons)] : []
-    const gap = isSelfReply(focal.post) && parent && !repliesToRoot ? parent : null
-    if (gap || (!root && focal.post.id !== rootId)) reasons.push('thread_gap')
-    items.push(gap ? { ...focalItem, missingParentId: gap } : focalItem)
-    return done(items, reasons, kindOf(items))
   }
-  users.push(...(conv.data.includes?.users ?? []))
-  included.push(...(conv.data.includes?.posts ?? conv.data.includes?.tweets ?? []))
-  if (conv.data.meta?.next_token) reasons.push('thread_truncated_by_limit')
 
-  // Candidates: the author's posts in this conversation that reply to the author (self-replies).
-  const byId = new Map<string, ApiPost>()
-  for (const p of [...(conv.data.data ?? []), focal.post]) {
-    if (p.author_id === author && p.id !== rootId) byId.set(p.id, p)
+  type Edge =
+    | { kind: 'head' }
+    | { kind: 'resolved'; parent: string }
+    | { kind: 'missing'; parent: string }
+    | { kind: 'unknown' }
+  const edgeOf = (p: ApiPost): Edge => {
+    const parent = repliedTo(p)
+    const to = p.in_reply_to_user_id
+    if (!parent && !to) return { kind: 'head' }
+    // A reply to someone else starts the author's chain under that reply (a side chain, or a thread under another
+    // author's post). The other account's posts are never emitted.
+    if (to && to !== author) return { kind: 'head' }
+    if (!parent) return { kind: 'unknown' }
+    return nodes.has(parent) ? { kind: 'resolved', parent } : { kind: 'missing', parent }
   }
-  const selfReplies = [...byId.values()].filter(isSelfReply)
-  const byTime = (a: ApiPost, b: ApiPost) =>
-    (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)
 
-  // Where the thread starts: walk up from the linked post through the author's self-replies. If that reaches the
-  // author's own root, the thread is the root's chain. If it stops at the author's reply to someone else (a side
-  // chain, or a thread under another author's root), the thread starts there. Other authors' posts are never emitted.
-  let top = focal.post
-  let startGap: string | null = null
-  let cycle = false
-  // A reply to the author with no replied_to reference: its parent, and so the start, is unknown.
-  const startUnknown = focal.post.in_reply_to_user_id === author && !repliedTo(focal.post)
-  if (startUnknown) reasons.push('thread_gap')
+  // A missing parent is looked up once. It counts only if it is the author's, in this conversation.
+  let lookupsLeft = MAX_PARENT_LOOKUPS
+  const resolveParent = async (q: string) => {
+    if (tried.has(q) || lookupsLeft === 0 || !ID.test(q)) return
+    tried.add(q)
+    lookupsLeft--
+    const r = await lookup(q)
+    if (!r.ok || r.post.author_id !== author) return
+    if (convId && r.post.conversation_id !== convId) return
+    users.push(...r.users)
+    included.push(...r.posts)
+    nodes.set(r.post.id, r.post)
+  }
+
+  // Walk up from the linked post. A cycle is broken at the edge that closes it; the start is the last new post.
+  let start = focal.post
+  let startEdge: Edge
+  let broken: string | null = null
   {
-    const seen = new Set<string>([top.id])
+    const seen = new Set<string>([focal.post.id])
     for (;;) {
-      const parentId = repliedTo(top)
-      if (!isSelfReply(top) || !parentId) break
-      if (ownRoot && parentId === ownRoot.id) {
-        top = ownRoot
+      let e = edgeOf(start)
+      if (e.kind === 'missing') {
+        await resolveParent(e.parent)
+        e = edgeOf(start)
+      }
+      if (e.kind === 'resolved' && seen.has(e.parent)) {
+        broken = start.id
+        startEdge = e
         break
       }
-      const parent = byId.get(parentId)
-      if (!parent) {
-        startGap = parentId
+      if (e.kind !== 'resolved') {
+        startEdge = e
         break
       }
-      if (seen.has(parent.id)) {
-        // The replies form a cycle, so the real start is missing.
-        reasons.push('thread_gap')
-        cycle = true
-        break
-      }
-      seen.add(parent.id)
-      top = parent
+      seen.add(e.parent)
+      start = nodes.get(e.parent) as ApiPost
     }
   }
-  let start: ApiPost | null
-  if (ownRoot && ownRoot.id === focal.post.id && startGap) {
-    // No conversation_id, so the linked post stood in as the root, but it replies to a post we don't have.
-    start = focal.post
-  } else if (ownRoot && (top.id === ownRoot.id || startGap || cycle || startUnknown)) {
-    // The linked post belongs under the author's root (or can't be placed); a missing parent is found as a gap
-    // below. Known limit: if the missing parent was the first post of a side chain, this shows the root's chain.
-    start = ownRoot
-    startGap = null
-  } else if (!root && startGap) {
-    // The root couldn't be retrieved and the chain runs into it: the start is missing.
-    start = null
-  } else {
-    start = top
+
+  const byTime = (a: ApiPost, b: ApiPost) =>
+    (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)
+  const childrenOf = () => {
+    const children = new Map<string, ApiPost[]>()
+    for (const p of [...nodes.values()].sort(byTime)) {
+      if (p.id === broken) continue
+      const e = edgeOf(p)
+      if (e.kind === 'resolved') children.set(e.parent, [...(children.get(e.parent) ?? []), p])
+    }
+    return children
+  }
+  const reachable = (children: Map<string, ApiPost[]>) => {
+    const out = new Set<string>()
+    const stack = [start]
+    while (stack.length) {
+      const p = stack.pop() as ApiPost
+      if (out.has(p.id)) continue
+      out.add(p.id)
+      stack.push(...(children.get(p.id) ?? []))
+    }
+    return out
+  }
+  // Remaining lookups go to posts outside the thread whose parent is missing, oldest first: search most often
+  // misses a middle post, and finding it can join the rest to the thread.
+  while (lookupsLeft > 0) {
+    const inThread = reachable(childrenOf())
+    const orphan = [...nodes.values()]
+      .filter((p) => !inThread.has(p.id))
+      .sort(byTime)
+      .map(edgeOf)
+      .find((e): e is Extract<Edge, { kind: 'missing' }> => e.kind === 'missing' && !tried.has(e.parent))
+    if (!orphan) break
+    await resolveParent(orphan.parent)
   }
 
+  const children = childrenOf()
   const items: Item[] = []
   const placed = new Set<string>()
-  let last: ApiPost | null = null
-  const place = (p: ApiPost, missingParentId: string | null = null) => {
+  let last: ApiPost = start
+  const visit = (p: ApiPost, missingParentId: string | null) => {
     const item = p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)
     items.push(missingParentId ? { ...item, missingParentId } : item)
     placed.add(p.id)
     last = p
+    const next = (children.get(p.id) ?? []).filter((c) => !placed.has(c.id))
+    if (next.length > 1) reasons.push('thread_branched')
+    for (const c of next) if (!placed.has(c.id)) visit(c, null)
   }
-  // Self-replies by parent, oldest first, built once so assembly stays linear in the number of posts.
-  const children = new Map<string, ApiPost[]>()
-  for (const p of [...selfReplies].sort(byTime)) {
-    const parent = repliedTo(p)
-    if (parent) children.set(parent, [...(children.get(parent) ?? []), p])
-  }
-  // Follow the earliest self-reply at each step from a post already placed.
-  const walkFrom = (id: string) => {
-    let cursor = id
-    for (;;) {
-      const next = children.get(cursor)?.find((p) => !placed.has(p.id))
-      if (!next) return
-      place(next)
-      cursor = next.id
-    }
-  }
+  // The start's own edge: a head starts the thread; anything else means posts above it are missing.
+  if (startEdge.kind !== 'head') reasons.push('thread_gap')
+  visit(start, startEdge.kind === 'missing' ? startEdge.parent : null)
 
-  if (start) {
-    if (startGap) reasons.push('thread_gap')
-    place(start, startGap)
-    walkFrom(start.id)
-  } else {
-    reasons.push('thread_gap')
-  }
-
-  // Self-replies not reached yet, oldest first. A placed parent means the author branched. A parent that was
-  // retrieved (or is the retrieved root) but isn't in this thread puts the post on another chain, out of scope. A
-  // parent that wasn't retrieved at all is a gap.
-  const otherChain = new Set<string>()
-  const sideStart = start !== null && start.id !== rootId
-  for (const p of [...selfReplies].sort(byTime)) {
+  // Posts left out: one whose chain tops out at a head is on another chain (out of scope). One whose chain tops out
+  // at a missing or unknown parent, or a cycle, could belong to this thread: say so.
+  for (const p of nodes.values()) {
     if (placed.has(p.id)) continue
-    const parent = repliedTo(p)
-    if (!parent) continue
-    if (placed.has(parent)) {
-      reasons.push('thread_branched')
-      place(p)
-    } else if (otherChain.has(parent) || byId.has(parent) || (parent === rootId && (root !== null || sideStart))) {
-      otherChain.add(p.id)
-      continue
-    } else if (sideStart) {
-      // On a side chain, a post whose parent wasn't retrieved can't be tied to this chain or ruled out of it: leave
-      // it out, but say so (it may be a missing part of this thread).
-      reasons.push('thread_post_unplaced')
-      otherChain.add(p.id)
-      continue
-    } else {
-      reasons.push('thread_gap')
-      place(p, parent)
+    let top = p
+    const seen = new Set<string>([p.id])
+    let e = edgeOf(top)
+    while (e.kind === 'resolved' && !seen.has(e.parent)) {
+      seen.add(e.parent)
+      top = nodes.get(e.parent) as ApiPost
+      e = edgeOf(top)
     }
-    walkFrom(p.id)
-  }
-  if (!placed.has(focal.post.id)) {
-    reasons.push('thread_gap')
-    place(focal.post)
+    if (e.kind !== 'head') {
+      reasons.push('thread_post_unplaced')
+      break
+    }
   }
 
-  // The tail (posts after the last one found) can't be proven from search. Only the author's n/n marker closes it.
-  if (!reasons.includes('thread_truncated_by_limit')) {
-    const lastPost = last as ApiPost | null
-    const lastText = lastPost ? (lastPost.note_post?.text ?? lastPost.text).trim() : ''
+  // Search can miss any post that nothing else points to, so a thread built from search is never complete. The
+  // author's n/n marker on the last post, matching the count, rules out a missing tail but not a missed reply the
+  // author added elsewhere in the thread (found by the property test, seed 13).
+  if (conv?.success && !truncated) {
+    const lastPost = last as ApiPost
+    const lastText = (lastPost.note_post?.text ?? lastPost.text).trim()
     const m = END_MARKER.exec(lastText)
     const closed = m && m[1] === m[2] && Number(m[2]) === items.length
-    if (!closed) reasons.push('thread_tail_unverified')
+    reasons.push(closed ? 'thread_replies_unverified' : 'thread_tail_unverified')
   }
   return done(items, reasons, kindOf(items))
 }

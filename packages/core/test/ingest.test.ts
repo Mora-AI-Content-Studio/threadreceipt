@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ingest, MAX_SEARCH_PAGES, REASONS, recordedSource, STATUSES, xApiSource } from '../src/index.ts'
+import {
+  ingest,
+  MAX_PARENT_LOOKUPS,
+  MAX_SEARCH_PAGES,
+  REASONS,
+  recordedSource,
+  STATUSES,
+  xApiSource,
+} from '../src/index.ts'
 import { fixturesDir, loadRecording, manifest, NOW, runCase as run } from './helpers.ts'
 
 describe('ingest against the fixture manifest', () => {
@@ -93,12 +101,12 @@ describe('ingest invariants', () => {
     expect(result.provenance.requests).toBe(1)
   })
 
-  it('a thread makes at most two lookups plus MAX_SEARCH_PAGES search pages', async () => {
+  it('a thread makes at most two lookups, MAX_PARENT_LOOKUPS parent lookups and MAX_SEARCH_PAGES pages', async () => {
     let most = 0
     for (const c of manifest.cases.filter((x) => x.scope === 'thread')) {
       const result = await run(c)
       most = Math.max(most, result.provenance.requests)
-      expect(result.provenance.requests).toBeLessThanOrEqual(2 + MAX_SEARCH_PAGES)
+      expect(result.provenance.requests).toBeLessThanOrEqual(2 + MAX_PARENT_LOOKUPS + MAX_SEARCH_PAGES)
     }
     // T05 (the root linked, so one lookup) follows every search page to the limit.
     expect(most).toBeGreaterThanOrEqual(1 + MAX_SEARCH_PAGES)

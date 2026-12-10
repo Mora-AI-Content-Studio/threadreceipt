@@ -1,5 +1,5 @@
 # Rewrite thread assembly as one pass over the reply graph
-Status: ready-for-agent
+Status: claimed
 Type: task
 
 Replace the walk-and-patch rules in `packages/core/src/ingest.ts` with one pass: build the author's reply graph once,

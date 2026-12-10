@@ -84,3 +84,22 @@ and the CLI's `--help` prints the list. (Eng review A3.)
   linked post replies to it directly. A reply to the author with no `replied_to`, a cycle, or a missing
   `conversation_id` gives `thread_gap`. Known limit: when a side chain's first post is missing, the root's chain is
   shown with a gap marker (partial), because telling the two apart would need a fourth request.
+
+## Amendment: thread assembly as one graph pass; threads are never complete (2026-12-10)
+
+Founder approved a rewrite past the repair limit (`.scratch/launch-ready/`, ticket 02); design and its Opus review
+in `.scratch/launch-ready/thread-design.md`.
+
+- **Scope.** The thread is the linked post's top (walking up through resolved self-replies) and everything below it
+  through resolved self-replies, branches included (`thread_branched`). A post outside it is never shown. One whose
+  own chain ends at a missing or unknown parent, or a cycle, could belong, so it gives `thread_post_unplaced`
+  (unknown). One whose chain ends at a head (the root, or the author's reply to someone else) is on another chain.
+- **Gaps.** An unresolved edge above the linked post gives `thread_gap` (partial), with a "not retrieved" marker
+  when the missing parent's id is known. Nothing is placed after a gap by guesswork.
+- **Parent lookups.** Up to `MAX_PARENT_LOOKUPS` (2) lookups of a missing parent, the linked post's chain first. A
+  result counts only if it has the requested id, the author's id and the conversation's id.
+- **Never complete from search.** Search can miss a post nothing else points to, such as an unnumbered reply the
+  author added elsewhere in the thread (found by the property test, seed 13; the old code gave the same false
+  complete). The author's `n/n` on the last post now gives `thread_replies_unverified` (unknown) instead of
+  `complete`; without it, `thread_tail_unverified` as before. Thread scope therefore never shows Complete. Post
+  scope is unchanged. Reversible if a stronger signal appears (ticket 07: per-post reply counts).
