@@ -131,3 +131,18 @@ describe('live gate, review fixes', () => {
     expect(calls).toBe(0)
   })
 })
+
+describe('live gate, budget refused part-way', () => {
+  it('reports budget-used, not an X rate limit', async () => {
+    // Pass the gate on one conversion's worst case, then spend from another caller so the next lookup is refused.
+    const e = env({ LIVE_BUDGET_USD: String(CONVERSION_WORST_USD), LIVE_PER_IP_PER_MIN: '100' })
+    const gate = liveGate('11.0.0.1', e)
+    if (!gate.ok) throw new Error(gate.reason)
+    mode = 'unreadable'
+    const other = liveGate('11.0.0.2', e)
+    if (!other.ok) throw new Error(other.reason)
+    for (let i = 0; i < 8; i++) await other.source.lookup('2060000000000000001')
+    const r = await convertUrl(LINK, false, NOW, () => gate)
+    expect(r).toEqual({ kind: 'budget-used', url: LINK })
+  })
+})

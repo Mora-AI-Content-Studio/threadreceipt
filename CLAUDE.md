@@ -42,6 +42,8 @@ pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy comm
 - `pnpm build`; `pnpm e2e` builds first, then runs Playwright (one worker, `next start` on port 3417). If the
   pinned Chromium isn't cached, set `PW_CHROMIUM_PATH` to a cached headless shell instead of downloading one.
   Screenshots go to `artifacts/screens/web/`.
+- Vercel: project `threadreceipt` (root `apps/web`). Deploy only with `vercel deploy --target preview`; without
+  `--target` the CLI can deploy to production, which removes deployment protection from `threadreceipt.vercel.app`.
 - Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
 
 ## Agent skills

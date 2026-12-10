@@ -13,7 +13,9 @@
 // prepaid balance with auto-recharge off, which the founder keeps at or under what remains of the $10 cap.
 import { billedUsd, type RawResponse, worstCaseUsd, type XSource, xApiSource } from 'threadreceipt'
 
-export type LiveGate = { ok: true; source: XSource } | { ok: false; reason: 'off' | 'budget' | 'rate' }
+export type LiveGate =
+  | { ok: true; source: XSource; budgetHit: () => boolean }
+  | { ok: false; reason: 'off' | 'budget' | 'rate' }
 
 type Env = Record<string, string | undefined>
 const MINUTE = 60_000
@@ -22,7 +24,11 @@ export const SITE_SEARCH_PAGE = 25
 /** The most one conversion can cost: the linked post, the thread's root, one search page. */
 export const CONVERSION_WORST_USD = 2 * worstCaseUsd(1) + worstCaseUsd(SITE_SEARCH_PAGE)
 
-const state = { spentUsd: 0, reservedUsd: 0, hits: new Map<string, number[]>() }
+type LiveState = { spentUsd: number; reservedUsd: number; hits: Map<string, number[]> }
+// One state per process: Next can bundle this module twice (page and /api/mcp), and both must draw on one budget.
+const holder = globalThis as typeof globalThis & { __threadreceiptLive?: LiveState }
+holder.__threadreceiptLive ??= { spentUsd: 0, reservedUsd: 0, hits: new Map() }
+const state = holder.__threadreceiptLive
 
 function num(v: string | undefined, fallback: number): number {
   const n = Number(v)
@@ -61,9 +67,13 @@ export function liveGate(ip: string, env: Env = process.env, now = Date.now()): 
     // A configuration error (such as a wrong base URL) is not the visitor's to see: treat live as off.
     return { ok: false, reason: 'off' }
   }
+  let hit = false
   const metered = async (worst: number, call: () => Promise<RawResponse>): Promise<RawResponse> => {
     // Reserve synchronously, before any await, so concurrent conversions can't all pass the same check.
-    if (!(state.spentUsd + state.reservedUsd + worst <= budget)) return { status: 429, body: { title: 'Budget' } }
+    if (!(state.spentUsd + state.reservedUsd + worst <= budget)) {
+      hit = true
+      return { status: 429, body: { title: 'Budget' } }
+    }
     state.reservedUsd += worst
     let res: RawResponse = { status: 599, body: null }
     try {
@@ -77,6 +87,7 @@ export function liveGate(ip: string, env: Env = process.env, now = Date.now()): 
   }
   return {
     ok: true,
+    budgetHit: () => hit,
     source: {
       label: base.label,
       trust: base.trust,

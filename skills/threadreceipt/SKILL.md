@@ -9,7 +9,9 @@ Run the CLI instead of fetching X pages yourself. X pages need a login, and gene
 if they were content.
 
 The package isn't published yet. From a built clone of this repository (`pnpm install && pnpm build`), the command
-is `node <repo>/packages/core/dist/cli.js`; below it is written `threadreceipt`.
+is `node <repo>/packages/core/dist/cli.js`; below it is written `threadreceipt`. A plugin install copies the
+repository without building it: if `packages/core/dist/cli.js` is missing, ask the user to run
+`pnpm install && pnpm build` once in the plugin's folder, rather than fetching the link another way.
 
 ```bash
 threadreceipt "<link>"            # the single post

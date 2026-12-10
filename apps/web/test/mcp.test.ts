@@ -1,6 +1,7 @@
 // The remote MCP endpoint, called the way an MCP client calls it (JSON-RPC over Streamable HTTP).
 import { describe, expect, it } from 'vitest'
 import { POST } from '../app/api/mcp/route'
+import { convertUrl } from '../lib/convert'
 
 const HEADERS = {
   'content-type': 'application/json',
@@ -58,5 +59,17 @@ describe('MCP endpoint', () => {
     )
     expect(body.result.isError).toBe(true)
     expect(body.result.content[0].text).toMatch(/CLI with your own X API key/)
+  })
+  it('returns the same JSON as the site for the same link, apart from the fetch time', async () => {
+    const url = 'https://x.com/ada_example/status/2060000000000000005'
+    const { body } = await rpc('tools/call', { name: 'read_post', arguments: { url, format: 'json' } }, 5)
+    const site = await convertUrl(url, false)
+    if (site.kind !== 'result') throw new Error(site.kind)
+    const strip = (j: string) => {
+      const o = JSON.parse(j)
+      delete o.provenance.fetchedAt
+      return o
+    }
+    expect(strip(body.result.content[0].text)).toEqual(strip(site.json))
   })
 })

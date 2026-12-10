@@ -17,6 +17,12 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { billedUsd, worstCaseUsd, X_API_QUERY } from '../../packages/core/dist/index.js'
 
 const token = process.env.X_BEARER_TOKEN
+// Rehearsal only: XAPI_TEST_BASE may point at a local mock (http://127.0.0.1:<port>); anything else is refused.
+const BASE = process.env.XAPI_TEST_BASE ?? 'https://api.x.com'
+if (BASE !== 'https://api.x.com' && !/^http:\/\/127\.0\.0\.1:\d+$/.test(BASE)) {
+  console.error('XAPI_TEST_BASE must be a local mock (http://127.0.0.1:<port>); nothing was called.')
+  process.exit(2)
+}
 const [inputsPath, outPath] = process.argv.slice(2)
 if (!token) {
   console.error('X_BEARER_TOKEN is not set; nothing was called.')
@@ -45,7 +51,7 @@ async function call(path) {
   if (estUsd + worst > BUDGET_USD) return { skipped: 'budget' }
   const started = performance.now()
   try {
-    const res = await fetch(`https://api.x.com${path}`, {
+    const res = await fetch(`${BASE}${path}`, {
       headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'social-ingest-audit/0.1' },
       signal: AbortSignal.timeout(20_000),
       redirect: 'error',

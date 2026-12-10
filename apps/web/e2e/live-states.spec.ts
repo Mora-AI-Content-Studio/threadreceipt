@@ -1,4 +1,5 @@
 // Live-mode states the gate returns before any request to X (see playwright.config.ts for the servers' env).
+import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
 const SHOTS = '../../artifacts/screens/web'
@@ -31,3 +32,50 @@ test('samples still convert in live mode, labelled synthetic', async ({ page }) 
   await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
   await expect(page.getByText('Live from X', { exact: true })).toHaveCount(0)
 })
+
+const LIVE = 'http://127.0.0.1:3420/'
+
+test('a live result is marked Live from X, with its status', async ({ page }) => {
+  await page.goto(LIVE)
+  await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000001')
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByText('Live from X', { exact: true })).toBeVisible()
+  await expect(page.getByText('Synthetic sample', { exact: true })).toHaveCount(0)
+  await expect(page.getByText(/retrieved_from: x-api/).first()).toBeVisible()
+  await shot(page, 'live-result')
+})
+
+test('when X fails, the live result says nothing could be retrieved', async ({ page }) => {
+  await page.goto(LIVE)
+  await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Unavailable' }).first()).toBeVisible()
+  await shot(page, 'live-error')
+})
+
+const axe = async (page: Page) =>
+  (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+  )
+
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`${scheme} theme`, () => {
+    test.use({ colorScheme: scheme })
+    for (const [name, origin] of [
+      ['budget-used', 'http://127.0.0.1:3418/'],
+      ['rate-limited', 'http://127.0.0.1:3419/'],
+      ['live-result', LIVE],
+    ] as const) {
+      test(`${name} has no WCAG violations`, async ({ page }) => {
+        await page.goto(origin)
+        await page
+          .getByLabel('X post link')
+          .fill(name === 'live-result' ? 'https://x.com/ada_example/status/2060000000000000001' : LINK)
+        await page.getByRole('button', { name: 'Convert' }).click()
+        await expect(page.getByRole('region', { name: 'Result' })).toHaveAttribute('aria-busy', 'false')
+        await expect.poll(() => axe(page), { timeout: 5_000 }).toEqual([])
+        if (scheme === 'dark') await shot(page, `${name}-dark`)
+      })
+    }
+  })
+}

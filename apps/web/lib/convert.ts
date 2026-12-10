@@ -78,7 +78,9 @@ export type ConvertState =
   | { kind: 'error'; url: string }
 
 /** How a non-sample link reaches X. Provided by the server action (lib/live.ts); absent means live is off. */
-export type LiveProvider = () => { ok: true; source: XSource } | { ok: false; reason: 'off' | 'budget' | 'rate' }
+export type LiveProvider = () =>
+  | { ok: true; source: XSource; budgetHit?: () => boolean }
+  | { ok: false; reason: 'off' | 'budget' | 'rate' }
 
 export async function convertUrl(
   rawUrl: string,
@@ -118,6 +120,8 @@ export async function convertUrl(
           return { kind: 'live-off', url, id: identity.id }
         }
         result = await ingest({ url }, { ...options, source: gate.source })
+        // The budget ran out part-way: say so, rather than let a refused call read as X's rate limit.
+        if (gate.budgetHit?.()) return { kind: 'budget-used', url }
       }
     }
     return {
