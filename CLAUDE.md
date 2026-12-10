@@ -46,6 +46,34 @@ pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy comm
   `--target` the CLI can deploy to production, which removes deployment protection from `threadreceipt.vercel.app`.
 - Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
 
+## Architecture
+
+One pipeline, `ingest()` then `render()`, sits behind three transports: the CLI, the web server action and `/api/mcp`.
+No transport holds conversion logic.
+
+- **Sources** (`packages/core/src/sources.ts`): an `XSource` returns raw official X API responses and never
+  normalises them. `xApiSource` calls X live. `recordedSource` replays a recording, with `trust: 'fixture'` for tests
+  or `'import'` for a user's file. The core caps imports at `unknown`. A request the recording doesn't hold comes
+  back as status 0, which the core reports as `not_in_recording`.
+- **Core** (`ingest.ts`, `posts.ts`): classifies each HTTP result, assembles items, and walks thread search pages up
+  to `MAX_SEARCH_PAGES`. It then derives `status` from the reasons it collected. A doubtful case leans to partial or
+  unknown and never to complete.
+- **Reasons** (`reasons.ts`) is the only list of statuses, reasons and hints. Render, CLI help and site copy all
+  derive from it. Status rules are in ADR 0002.
+- **Render** (`render.ts`) is the only renderer. JSON is the `IngestResult` itself. The Markdown contract runs
+  frontmatter, then a status block, then each post's text as a blockquote, so post text can't forge headings or
+  status lines.
+- **Web** (`apps/web`) imports `threadreceipt` from the built `dist`, so build the core before typechecking or
+  running the web app. `lib/convert.ts` picks a source: samples come from fixture recordings, other links go through
+  `lib/live.ts`. That module guards live calls with a kill switch, a per-IP limit and a USD budget that reserves the
+  worst case first (ADR 0004). `app/actions.ts` and `app/api/mcp/route.ts` both go through `convertUrl` and
+  `liveGate`. `test/parity.test.ts` checks that the site and the CLI return the same items and text for every
+  sample.
+- **Fixtures**: `fixtures/author.ts` writes the recordings and `manifest.json` (expected status, reasons and items, in
+  dev and held-out splits). `fixtures/gold/` is checked by `render.test.ts` and the eval. `fixtures.test.ts` checks
+  the shape against the X OpenAPI schema, and `eval-offline.ts` scores the manifest against the committed baseline
+  (ADR 0006).
+
 ## Agent skills
 
 ### Issue tracker

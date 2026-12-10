@@ -223,8 +223,11 @@ marks every unresolved edge, and derives the chain and its reasons from that gra
    process's memory, so on Vercel it limits a burst, not the total. Decide: add a shared store (Upstash Redis via the
    Vercel Marketplace, a new account), or keep the X prepaid balance as the cap (load at most what remains of $10,
    auto-recharge off). Until then the preview stays behind Vercel deployment protection.
-2. **Spend report:** a screenshot of the X console's Usage or Billing → Credits page. The API's usage endpoint counts
-   posts read (1,693 this month, project-wide), not dollars.
+2. **Spend report:** a screenshot of the X console's Usage or Billing → Credits page (per-app cost for
+   `threadreceipt`). The API gives only the balance: `GET /2/usage/credits` on 2026-12-10 returned prepaid $24.49,
+   free $0, shared with the Mora AI app, so it can't show what threadreceipt spent. That balance is above the $10 cap:
+   the in-code caps ($2 per test script run, $8 preview budget) and Vercel protection hold spend down, but the account
+   itself could be charged up to $24.49. The usage endpoint counts posts read (1,693 this month, project-wide).
 3. **Licence** (MIT like open-ad-audit?), **trademark (USPTO, EUIPO) and X-handle checks** for "threadreceipt",
    "Mora AI" as the plugin author, **rotating the pasted keys**, and **npm publish** (until then a plugin install
    needs `pnpm install && pnpm build`).
