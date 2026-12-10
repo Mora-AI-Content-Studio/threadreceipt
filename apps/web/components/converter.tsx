@@ -103,7 +103,11 @@ export function Converter({ samples, reasonText }: { samples: SampleOption[]; re
         <p className={styles.hint}>Samples are made-up posts that show each status the tool can report.</p>
       </div>
 
-      <section className={styles.result} aria-label="Result" aria-busy={pending}>
+      <section className={styles.result} aria-labelledby="result-heading" aria-busy={pending}>
+        {/* Keeps the heading outline h1 > h2 > h3 for screen-reader navigation; the region is visually obvious. */}
+        <h2 id="result-heading" className={styles.srOnly}>
+          Result
+        </h2>
         {pending ? (
           <Skeleton label="Converting" lines={6} />
         ) : (

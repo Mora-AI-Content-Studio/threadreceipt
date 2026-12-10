@@ -50,6 +50,11 @@ test('structure: one h1, landmarks, labelled result region', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   for (const role of ['banner', 'main', 'contentinfo'] as const) await expect(page.getByRole(role)).toHaveCount(1)
   await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+  // Heading levels never skip (h1, then h2, then the empty state's h3).
+  const levels = await page.evaluate(() =>
+    [...document.querySelectorAll('h1,h2,h3,h4')].map((h) => Number(h.tagName[1])),
+  )
+  for (let i = 1; i < levels.length; i++) expect((levels[i] ?? 0) - (levels[i - 1] ?? 0)).toBeLessThanOrEqual(1)
 })
 
 test('keyboard: focus order reaches every control and the focused one is visible', async ({ page }) => {
