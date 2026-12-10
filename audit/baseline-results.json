@@ -42,10 +42,10 @@
         "D1": 1.0
       },
       "falseCompleteCases": {
-        "A2": "HTTP 200 with a login page (Final URL .../i/jf/onboarding/web..., title 'X - The Everything App'). No content, no error status.",
+        "A2": "Stored record: HTTP 200, 1,107 chars, no shell markers matched (the marker list missed it). A separate unstored curl the same day showed a login page (Final URL .../i/jf/onboarding/web..., title 'X - The Everything App'). Evidence: observed once, not stored.",
         "E1": "HTTP 200 with X's 'This page doesn't exist' page."
       },
-      "note": "Every 200 also contained X login chrome mixed into the text. A caller that trusts HTTP 200 presents a login wall as the article in 2 of 9 cases."
+      "note": "Login-chrome markers matched on 8 of 9 stored responses (A2 not matched). A caller that trusts HTTP 200 would present the A2 login page and the E1 error page as content."
     },
     "xmd_mdfromx": {
       "evidence": "measured",
@@ -80,5 +80,12 @@
     "On a healthy day the keyless FxTwitter path (directly, or through x-md) returned near-complete body text for public posts, threads and articles (word recall against FxTwitter's own text, which is circular for x-md). Structure (headings, code, embeds) was not measured.",
     "The measurable gap is on failure paths: a generic reader (Jina) returns HTTP 200 login walls and error pages as content, and x-md degrades silently when FxTwitter fails (code evidence, not observed today).",
     "False-complete rate therefore has to be measured on failure fixtures (recorded or synthetic provider responses), not on live happy-path inputs. A single live run cannot measure x-md's degradation paths."
-  ]
+  ],
+  "requests_breakdown": {
+    "jina": 9,
+    "fxtwitter": 11,
+    "mdfromx_competitor_site": 9,
+    "total": 29,
+    "extra_unstored_jina_curl": 1
+  }
 }

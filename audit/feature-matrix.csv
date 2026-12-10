@@ -7,9 +7,9 @@ author thread reconstruction,heyjello,code,thread,threads older than 7 days retu
 author thread reconstruction,official X API,doc,thread,conversation_id search returns replies only; root needs a lookup; recent search 7 days on some tiers,https://docs.x.com/x-api/fundamentals/conversation-id (2026-12-09),n/a,adopt as provider
 X Article with structure,x-md,measured+code,article,non-MEDIA atomic blocks dropped; preview shown as body when blocks missing,x-md@2fc67fd lib/article-markdown.ts:87,yes: missing-block list,independently implement
 X Article with structure,mijomajic/x-to-md,code,article,unknown entity becomes [Unsupported embed] plus warning,x-to-md@655c0b0 src/lib/markdown.ts,partial,adopt idea (warning codes)
-X Article with structure,heyjello,code,article,plain_text only; headings and lists lost; code moved to end,x-to-markdown@953fabe src/markdown.ts:renderArticleMarkdown,yes,reject behaviour
+X Article with structure,heyjello,code,article,plain_text only; headings and lists lost; code moved to end,x-to-markdown@953fabe scripts/markdown.ts:renderArticleMarkdown,yes,reject behaviour
 X Article with structure,official X API,doc,article,article field typed only as object; body format unverified,https://docs.x.com/x-api/posts/get-post-by-id (2026-12-09),unknown until keyed test,pending X API test
-/i/article/ URL support,x-md; heyjello; tweet.md,code+measured,article,rejected (404) rather than resolved,x-md@2fc67fd lib/converter.ts:STATUS_PATH,yes,independently implement
+/i/article/ URL support,x-md; heyjello; tweet.md,code+measured,article,rejected (404) with no guidance,x-md@2fc67fd lib/converter.ts:STATUS_PATH,partial: official API has no article read endpoint; we explain how to get the post link,independently implement
 /i/article/ URL support,xtracticle,measured,article,FAQ tells the user to find the status link instead,https://xtracticle.com FAQ (2026-12-09),yes,n/a
 overall completeness status,runesleo/x-reader,code,all,PASS can rest on text length heuristics for articles,x-reader@0c7a128 x_reader/evidence.py:build_receipt,partial,adopt idea (reason codes)
 overall completeness status,x-md,code,all,free-text warnings; Markdown body carries none,x-md@2fc67fd lib/converter.ts:markdownResponse,yes,n/a

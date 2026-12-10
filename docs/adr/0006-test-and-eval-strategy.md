@@ -1,6 +1,6 @@
 # 0006. Tests and evals
 
-Status: accepted, 2026-12-09
+Status: accepted for the local fixture slice, 2026-12-09
 
 ## Context
 
@@ -25,6 +25,13 @@ not on the happy path. Live calls cost money and can't run in CI.
   regression.
 - **Live checks** (`eval:live`) are opt-in, need a key and a budget flag, and never run in CI.
 - Gold outputs change only with a written reason in the commit. Tests are never weakened to pass.
+
+## What fixtures can't show (cold review finding 9)
+
+Fixtures are authored by the same people who write the code, so zero false completes on them proves the rules are
+implemented, not that real results are honest. They can't reveal search-index gaps, field-name drift or real article
+shapes. A small live audit set, checked by a person against x.com, is planned once the founder approves keys and
+budget; until then every eval report says "fixtures only".
 
 ## Consequences
 

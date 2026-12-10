@@ -1,6 +1,6 @@
 # 0001. Official X API and import only
 
-Status: accepted, 2026-12-09 (founder decision, round 3)
+Status: accepted for the local fixture slice, 2026-12-09 (founder decision, round 3)
 
 ## Context
 

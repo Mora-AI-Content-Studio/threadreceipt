@@ -19,21 +19,22 @@ Launch viability is **unresolved** until the X API test shows what the `article`
 
 ## Why there is room for a new tool
 
-1. **The healthy path is solved, the failure path is not.** On 9 public inputs, keyless FxTwitter and x-md returned
-   near-complete body text for posts, threads and articles (measured, `audit/baseline-results.json`; structure
-   was not measured). What no tool does is tell the reader, in the output itself, whether what it got is whole.
+1. **The healthy path works, the failure path is not handled.** On 7 public inputs with text, keyless FxTwitter and
+   x-md returned near-complete body text for posts, threads and articles (measured word recall against FxTwitter's
+   own text, so circular for x-md; structure not measured; `audit/baseline-results.json`). What no tool does is tell the reader, in the output itself, whether what it got is whole.
 2. **Every audited tool can present a partial result as whole** (code and measured, `audit/repositories.md`):
    - x-md returns one post with no warning when the thread fetch fails, and shows an article's preview as its body
      when the blocks are missing (code).
    - Jina keyless returned HTTP 200 for a login page and for X's "page doesn't exist" page (measured, 2 of 9).
      daymade's skill check would accept that login page (code plus one keyless response; daymade itself sends a Jina key, untested).
    - heyjello flattens articles and silently turns old threads into one post (code).
-   - The best partial attempts are x-reader's four-valued receipt (no article or thread fetching) and mijomajic's
-     block warnings (no overall status, silent thread downgrade).
+   - The best partial attempts are x-reader's four-valued receipt (it reads articles only as Jina text and doesn't
+     fetch threads) and mijomajic's block warnings (no overall status, silent thread downgrade).
 3. **Free sites depend on an unpublished X interface.** x-md, Xtracticle and most free tools read X through
    FxTwitter, which uses guest tokens and X's internal GraphQL (code, `FxEmbed@0b30afb`). X's Terms of Service
    prohibit access "other than through the currently available, published interfaces" and "distributing products
-   or services that enable or encourage violation" (doc, x.com/en/tos, effective 2026-10-09). The founder chose the
+   or services that enable or encourage violation" (doc, x.com/en/tos, effective 2026-10-09). Applying those clauses
+   to FxTwitter and its users is our inference, not a legal finding. The founder chose the
    official API for this project's own code, which no open, structured, honest tool currently offers.
 
 ## The three paths compared
@@ -41,7 +42,8 @@ Launch viability is **unresolved** until the X API test shows what the `article`
 | Path | For | Against | Verdict |
 |---|---|---|---|
 | Contribute to x-md | MIT, active, merges outside PRs; its stated aim matches ours | Its core is FxTwitter, which the founder has ruled out for this project; a status field touches about 15 files plus generated SDK; hosted-first | Contribute the thread-outage fix; don't make x-md the vehicle |
-| Thin skill over existing tools | Smallest effort; openaeo shows a skill alone can build reputation | Over Jina it returns login walls as content (measured). X's official `skill.md` and MCP don't read articles or produce Markdown (doc). Over x-md it inherits FxTwitter. | Rejected as the core; kept as the distribution shape |
+| Thin skill over existing tools | Smallest effort; openaeo shows a skill alone can build reputation | Over Jina it returns login walls as content (one keyless observation). X's official xmcp exposes the API, including the `article` field, but returns raw JSON with no Markdown or status (code). Over x-md it inherits FxTwitter. | Rejected as the core; kept as the distribution shape |
+| Contribute to heyjello/x-to-markdown | MIT, same official-API source, about 830 lines | One author, 0 stars, dormant since 2026-09; no tests of fetch or render; a contribution wouldn't reach users or build reputation | Rejected; used as the like-for-like comparator |
 | Standalone core | Can make honest coverage the contract; official API plus import keeps it clean | Users need a paid X key (no free tier for new developers, doc); free FxTwitter sites are more convenient | Chosen, narrowly |
 
 ## What "better" means and how it is measured
@@ -70,6 +72,9 @@ design, not real-world frequency, and will be reported that way.
 | Cost and access friction for CLI users | Pay-per-use, no free tier for new developers (doc) | Local import path; clear cost line per conversion; skill explains setup |
 | Public site at scale | Pay-per-use is meant for "a limited number of end-users"; beyond that, Enterprise (doc) | Hard daily budget and kill switch; site states when the quota is used up |
 | Collecting users' keys on the site | Developer Policy bars requesting developer app information "to you directly" (doc) | The site never accepts keys; bring-your-own-key is CLI-only |
+| Site redistribution | Developer Policy limits content shared "via an API" to IDs (doc) | Site serves its own UI only: no public JSON endpoint, no URL swap, no cache (ADR 0004) |
+| Status rules can still mislead | Cold review findings 1-3 | Imports capped at unknown, thread tails unknown without the author's n/n marker, articles never complete in v1 (ADR 0002 amendments) |
+| Fixtures prove rules, not honesty in the wild | Cold review finding 9 | Live audit set checked by a person, after key and budget approval |
 | Benchmarking clause | Agreement III.C "No Monitoring or Measuring" (doc) | Publish evals of our tool on synthetic fixtures, not measurements of X's service |
 | Demand is unvalidated | No user interviews yet | Founder's weekly use is the first test; track repeat use after launch |
 | Free competitors stay more convenient | Measured site walks | Compete on trust and structure, not price |
@@ -87,6 +92,11 @@ See `docs/reviews/2026-12-09-ceo-review.md`.
   cache TTL under 24 hours with no public gallery, a daily budget, a kill switch and per-IP limits.
 - **D4.** X's official MCP (`xdevplatform/xmcp@63d3436`) generates tools from the OpenAPI spec and returns raw JSON,
   with no rendering or status (code). A thin skill over it would still need our core.
+
+## Cold review (2026-12-09)
+
+An independent Opus review (`docs/reviews/2026-12-09-cold-review.md`) found 2 critical and 4 high issues. All were
+accepted and fixed in ADRs 0002 to 0004 and the code; evidence labels were corrected in `audit/`.
 
 ## Next steps
 

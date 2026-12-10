@@ -27,7 +27,7 @@ Evidence labels: **doc** (README or docs claim), **code** (read at the SHA), **m
 
 | Repo | SHA | Licence | Finding |
 |---|---|---|---|
-| FxEmbed/FxEmbed (api.fxtwitter.com) | 0b30afb | MIT | Reads X through guest tokens and a hard-coded web bearer (`src/constants.ts`, `packages/atmosphere/src/providers/twitter/fetch.ts`), or pooled logged-in sessions (code, verified by the lead). No terms, no SLA (doc). Returns 200 with `thread: null` when thread data was unavailable (code). Nearly every free tool depends on it. |
+| FxEmbed/FxEmbed (api.fxtwitter.com) | 0b30afb | MIT | Reads X through guest tokens and a hard-coded web bearer (`src/constants.ts`, `packages/atmosphere/src/providers/twitter/fetch.ts`), or pooled logged-in sessions (code, verified by the lead). No terms, no SLA (doc). Cluster B read a 200 with `thread: null` when thread data was unavailable; the cold review could not confirm it (the twitter provider's `thread: null` paths return 404 or 401), so treat as unconfirmed. Nearly every free tool depends on it. |
 | jina-ai/reader | a9c8d46 | Apache-2.0 | No X handling in the OSS branch; hosted service differs (code). Keyless calls returned HTTP 200 for a login page and for X's "page doesn't exist" page (measured, 2 of 9 inputs). |
 | firecrawl/firecrawl | 5c5c35e | AGPL-3.0 (SDKs MIT) | No X extractor in OSS. Hosted routes X to paid licensed third-party data (code, doc). |
 | firecrawl/firecrawl-mcp-server | aac217a | MIT | 40+ tools; counter-example for MCP surface size. Uses `@modelcontextprotocol/server` 2.4.0. |

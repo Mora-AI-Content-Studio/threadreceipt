@@ -1,6 +1,7 @@
 # 0002. Document model and status
 
-Status: accepted, 2026-12-09
+Status: accepted for the local fixture slice, 2026-12-09; amended after the cold review (see the end). Launch depends
+on the capped X API test.
 
 ## Context
 
@@ -33,22 +34,43 @@ Status, in order of precedence:
 | `user_supplied` | Text came from the user, not from X | Pasted text. Never upgraded to complete |
 | `partial` | Something in scope is known to be missing | Unknown blocks, missing media text, thread gap, truncated text, structure unavailable |
 | `unknown` | Completeness can't be determined | For example, when thread search is unavailable to the key or a search page is cut off, so later posts can't be checked |
-| `complete` | Every expected element in scope is present | Source is the official API or its saved JSON, every check passed, no unknown blocks |
+| `complete` | Every expected element in scope is present | A live official-API response (or a test fixture standing in for one), every check passed. Never for imports, pasted text or articles in v1 |
 
 Every non-complete status carries machine-readable `reasons` (for example `thread_continuation_unverified`,
 `unknown_block`, `article_structure_unavailable`, `note_tweet_missing`, `not_found`, `protected`, `quota_exhausted`).
 
 The Markdown starts with YAML frontmatter holding the status, the reasons and the source. It is always the first bytes
-of the output, so no source text can come before it or imitate it. In plain post text, line-leading Markdown control
-sequences (`#`, `>`, code fences, list markers) are backslash-escaped, so a post can't add headings or fences to our
-document. Each post body follows a fixed attribution line. (Eng review A2.)
+of the output, so no source text can come before it or imitate it. Every line of source text is rendered inside a
+blockquote, with our attribution heading and permalink outside it, so a post can't add top-level headings,
+frontmatter or a fake attribution line. Bidi control characters are shown as `[U+202E]` rather than applied. The JSON
+keeps source text unmodified. (Eng review A2, replaced by cold review finding 7.)
 
 Reason codes are one exported `as const` list in the core. The site maps each to copy through an exhaustive switch,
 and the CLI's `--help` prints the list. (Eng review A3.)
 
 ## Consequences
 
-- A thread counts as complete only when full-archive search (`/2/tweets/search/all`, open to pay-per-use per the docs) returns a contiguous self-reply chain from the root with no `next_token`; that rests on X's search index, which is stated in the output's provenance.
+- See the amendments below for the thread rule.
 - `complete` is rare by design. The eval reports coverage next to false-complete rate so that
   "unknown everywhere" can't pass as success.
 - Adding a status or reason is a schema change; bump `schemaVersion` on any breaking change.
+
+## Amendments after the cold review (2026-12-09, `docs/reviews/2026-12-09-cold-review.md`)
+
+- **Default scope is one post.** A single lookup is authoritative, so a post can be `complete`. Thread scope is
+  opt-in. When a post is part of a thread, the hint `in_thread` says so without changing the status.
+- **Threads.** The chain is the author's self-replies (`in_reply_to_user_id` equals the author), walked from the root,
+  earliest reply first. A self-reply whose parent is missing gives `thread_gap` (partial). A second self-reply at
+  the same point gives `thread_branched` (unknown). A `next_token` gives `thread_truncated_by_limit` (partial).
+  Posts after the last one found can't be proven from search, so `thread_tail_unverified` (unknown) applies unless
+  the author's own `n/n` marker on the last post matches the number of posts retrieved. The author's replies to
+  other people are outside the thread.
+- **Quotes** are in scope: a quoted post that can't be retrieved gives `quoted_post_unavailable` (partial).
+- **Polls** aren't rendered and give `poll_not_included` (partial). Edited posts get the hint `edited`.
+- **Imports** are capped at `unknown` with `import_unverified`. Fixtures in tests use a `fixture` trust level that
+  stands in for live responses; that level isn't reachable from the CLI or the site.
+- **Articles** can't be `complete` in v1: plain text gives `article_structure_unavailable` (partial) and
+  `article_text_unverified` (unknown) until the keyed test sets a positive check.
+- **`/i/article/` links** carry no post ID and the official API has no article read endpoint, so they return
+  `unavailable` with `article_link_needs_post_url` and the steps to get the post link.
+- The long-post field is `note_post` (OpenAPI 2.175); its absence on a truncated text gives `text_truncated`.

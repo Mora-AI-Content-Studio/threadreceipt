@@ -47,7 +47,7 @@ Evidence: `audit/repositories.md` (21 repos at pinned SHAs, Xtracticle blocked),
   partial or unavailable) so the agent never reasons from a fragment it thinks is whole.
 - Surfaces: a free public website where anyone can convert a link (founder, 2026-12-09, following the mockup) and
   an open-source skill and CLI. Both run the same core. The site is built and tested locally; going live needs
-  founder approval for deploy, hosting cost and the keyless provider it depends on. Remote MCP is deferred.
+  founder approval for deploy, hosting cost and the official-API budget. Remote MCP is deferred.
 - Bring your own key: the CLI and skill read the user's keys from environment variables only. The public site never
   holds keys.
 - Test inputs: public X URLs found through web search, with no login and no cookies. Only metrics and hashes are
