@@ -18,7 +18,9 @@ async function rpc(method: string, params: unknown, id = 1) {
   )
   const text = await res.text()
   // The answer may come as JSON or as one server-sent event.
-  const json = text.trim().startsWith('{') ? text : (text.split('\n').find((l) => l.startsWith('data: ')) ?? '').slice(6)
+  const json = text.trim().startsWith('{')
+    ? text
+    : (text.split('\n').find((l) => l.startsWith('data: ')) ?? '').slice(6)
   return { status: res.status, body: JSON.parse(json) }
 }
 
