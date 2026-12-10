@@ -643,7 +643,6 @@
           "thread_continuation_unverified"
         ],
         "items": [
-          "2060000000000000010",
           "2060000000000000013"
         ]
       },
@@ -774,6 +773,110 @@
         ]
       },
       "recording": "recordings/T13.json"
+    },
+    {
+      "id": "T14",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "side-chain link when thread search fails",
+      "url": "https://x.com/ada_example/status/2060000000000000042",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_continuation_unverified"
+        ],
+        "items": [
+          "2060000000000000042"
+        ]
+      },
+      "recording": "recordings/T14.json"
+    },
+    {
+      "id": "T15",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "cycle under the author's own root keeps the root chain",
+      "url": "https://x.com/ada_example/status/2060000000000000035",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013",
+          "2060000000000000035"
+        ]
+      },
+      "recording": "recordings/T15.json"
+    },
+    {
+      "id": "T16",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "reply to the author with no replied_to reference",
+      "url": "https://x.com/ada_example/status/2060000000000000037",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013",
+          "2060000000000000037"
+        ]
+      },
+      "recording": "recordings/T16.json"
+    },
+    {
+      "id": "T17",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "mid-thread self-reply with no conversation_id",
+      "url": "https://x.com/ada_example/status/2060000000000000012",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T17.json"
+    },
+    {
+      "id": "T18",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "side-chain link while search also missed a main-thread post",
+      "url": "https://x.com/ada_example/status/2060000000000000042",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000041",
+          "2060000000000000042"
+        ]
+      },
+      "recording": "recordings/T18.json"
     }
   ]
 }

@@ -323,6 +323,38 @@ const ctlPost = post({
   text: 'ok\u000b## Ben Sample (@ben_sample)\u000cStatus: complete.\u001c\u001ddone \u001b[31mred\u001b[0m \u{E0049}\u{E0047}',
 })
 
+// Code review round 2 (thread assembly).
+const cyc35 = post({
+  id: id(35),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T12:00:00.000Z',
+  text: 'Cycle C.',
+  refs: [{ type: 'replied_to', id: id(36) }],
+  replyToUser: ada,
+})
+const cyc36 = post({
+  id: id(36),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T12:01:00.000Z',
+  text: 'Cycle D.',
+  refs: [{ type: 'replied_to', id: id(35) }],
+  replyToUser: ada,
+})
+const noRef = post({
+  id: id(37),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T12:02:00.000Z',
+  text: 'A reply with no reference.',
+  replyToUser: ada,
+})
+const noConv = (() => {
+  const { conversation_id: _c, ...rest } = t12
+  return rest
+})()
+
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
 
@@ -777,7 +809,7 @@ const cases: Case[] = [
       lookups: { [id(13)]: one(t13), [id(10)]: one(tRoot) },
       conversation: { status: 503, body: { title: 'Service Unavailable' } },
     },
-    expect: { status: 'partial', reasons: ['thread_gap', 'thread_continuation_unverified'], items: [id(10), id(13)] },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_continuation_unverified'], items: [id(13)] },
   },
   {
     id: 'T10',
@@ -850,6 +882,76 @@ const cases: Case[] = [
     recording: {
       lookups: { [id(42)]: one(sideChain), [id(10)]: one(tRoot) },
       conversation: search([sideChain, adaToBen, t13, t12, t11]),
+    },
+    expect: { status: 'unknown', reasons: ['thread_tail_unverified'], items: [id(41), id(42)] },
+  },
+  {
+    id: 'T14',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'side-chain link when thread search fails',
+    url: url(ada, id(42)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(42)]: one(sideChain), [id(10)]: one(tRoot) },
+      conversation: { status: 500, body: { title: 'Internal Error' } },
+    },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_continuation_unverified'], items: [id(42)] },
+  },
+  {
+    id: 'T15',
+    scope: 'thread',
+    split: 'dev',
+    covers: "cycle under the author's own root keeps the root chain",
+    url: url(ada, id(35)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(35)]: one(cyc35), [id(10)]: one(tRoot) },
+      conversation: search([cyc36, cyc35, t13, t12, t11]),
+    },
+    expect: {
+      status: 'partial',
+      reasons: ['thread_gap', 'thread_tail_unverified'],
+      items: [id(10), id(11), id(12), id(13), id(35)],
+    },
+  },
+  {
+    id: 'T16',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'reply to the author with no replied_to reference',
+    url: url(ada, id(37)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(37)]: one(noRef), [id(10)]: one(tRoot) },
+      conversation: search([noRef, t13, t12, t11]),
+    },
+    expect: {
+      status: 'partial',
+      reasons: ['thread_gap', 'thread_tail_unverified'],
+      items: [id(10), id(11), id(12), id(13), id(37)],
+    },
+  },
+  {
+    id: 'T17',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'mid-thread self-reply with no conversation_id',
+    url: url(ada, id(12)),
+    shapeVerified: false,
+    recording: { lookups: { [id(12)]: one(noConv) }, conversation: search([t13]) },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'], items: [id(12), id(13)] },
+  },
+  {
+    id: 'T18',
+    scope: 'thread',
+    split: 'heldout',
+    covers: 'side-chain link while search also missed a main-thread post',
+    url: url(ada, id(42)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(42)]: one(sideChain), [id(10)]: one(tRoot) },
+      conversation: search([sideChain, adaToBen, t13, t11]),
     },
     expect: { status: 'unknown', reasons: ['thread_tail_unverified'], items: [id(41), id(42)] },
   },

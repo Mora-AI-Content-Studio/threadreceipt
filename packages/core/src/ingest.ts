@@ -183,10 +183,12 @@ async function fetchAndAssemble(
   const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
   if (!conv?.success) {
     reasons.push('thread_continuation_unverified')
-    const items: Item[] = ownRoot && ownRoot.id !== focal.post.id ? [toItem(ownRoot, users, included, reasons)] : []
-    // The linked post replies to one of the author's posts that we don't have: that is a known gap.
+    // Without search, only what is certain: the root only if the linked post replies to it directly. A self-reply
+    // to any other post is a known gap; which chain it belongs to can't be told.
     const parent = repliedTo(focal.post)
-    const gap = isSelfReply(focal.post) && parent && parent !== ownRoot?.id ? parent : null
+    const repliesToRoot = Boolean(ownRoot && ownRoot.id !== focal.post.id && parent === ownRoot.id)
+    const items: Item[] = repliesToRoot && ownRoot ? [toItem(ownRoot, users, included, reasons)] : []
+    const gap = isSelfReply(focal.post) && parent && !repliesToRoot ? parent : null
     if (gap || (!root && focal.post.id !== rootId)) reasons.push('thread_gap')
     items.push(gap ? { ...focalItem, missingParentId: gap } : focalItem)
     return done(items, reasons, kindOf(items))
@@ -209,6 +211,10 @@ async function fetchAndAssemble(
   // chain, or a thread under another author's root), the thread starts there. Other authors' posts are never emitted.
   let top = focal.post
   let startGap: string | null = null
+  let cycle = false
+  // A reply to the author with no replied_to reference: its parent, and so the start, is unknown.
+  const startUnknown = focal.post.in_reply_to_user_id === author && !repliedTo(focal.post)
+  if (startUnknown) reasons.push('thread_gap')
   {
     const seen = new Set<string>([top.id])
     for (;;) {
@@ -226,6 +232,7 @@ async function fetchAndAssemble(
       if (seen.has(parent.id)) {
         // The replies form a cycle, so the real start is missing.
         reasons.push('thread_gap')
+        cycle = true
         break
       }
       seen.add(parent.id)
@@ -233,8 +240,12 @@ async function fetchAndAssemble(
     }
   }
   let start: ApiPost | null
-  if (ownRoot && (top.id === ownRoot.id || startGap)) {
-    // The linked post belongs under the author's root; a missing parent is found as a gap below.
+  if (ownRoot && ownRoot.id === focal.post.id && startGap) {
+    // No conversation_id, so the linked post stood in as the root, but it replies to a post we don't have.
+    start = focal.post
+  } else if (ownRoot && (top.id === ownRoot.id || startGap || cycle || startUnknown)) {
+    // The linked post belongs under the author's root (or can't be placed); a missing parent is found as a gap
+    // below. Known limit: if the missing parent was the first post of a side chain, this shows the root's chain.
     start = ownRoot
     startGap = null
   } else if (!root && startGap) {
@@ -282,6 +293,7 @@ async function fetchAndAssemble(
   // retrieved (or is the retrieved root) but isn't in this thread puts the post on another chain, out of scope. A
   // parent that wasn't retrieved at all is a gap.
   const otherChain = new Set<string>()
+  const sideStart = start !== null && start.id !== rootId
   for (const p of [...selfReplies].sort(byTime)) {
     if (placed.has(p.id)) continue
     const parent = repliedTo(p)
@@ -289,7 +301,13 @@ async function fetchAndAssemble(
     if (placed.has(parent)) {
       reasons.push('thread_branched')
       place(p)
-    } else if (otherChain.has(parent) || byId.has(parent) || (root && parent === rootId)) {
+    } else if (
+      otherChain.has(parent) ||
+      byId.has(parent) ||
+      (parent === rootId && (root !== null || sideStart)) ||
+      // When the thread starts on a side chain, a post whose parent is unknown can't be tied to it.
+      sideStart
+    ) {
       otherChain.add(p.id)
       continue
     } else {

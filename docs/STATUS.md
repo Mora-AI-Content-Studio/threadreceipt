@@ -130,14 +130,21 @@ Not done, and why:
   and the Arc checklist result are in `docs/design/page-plan.md`.
 - The capped X API test sends the core's exact query and has a worst-case budget guard.
 
+- `/code-review` (built-in, high) rerun on `packages/core/src/{ingest,posts,render}.ts`: 6 findings, all in the
+  new thread-start logic (wrong items or a dropped gap; none a false complete). 5 fixed test first (T14 to T18;
+  T09's expected items changed by the new rule). One is a documented limit (ADR 0002): a missing first post of a
+  side chain shows the root's chain with a gap, still `partial`. This was the second repair round on thread
+  assembly; a third finding there should go to a person, not another patch.
+- gstack `/design-review` (quick, headless): see below.
+
 Final commands, with exit codes:
 
 | Command | Exit | Result |
 |---|---|---|
 | `machine-lock pnpm typecheck` (builds the core first) | 0 | core and web |
 | `machine-lock pnpm lint` | 0 | 47 files |
-| `machine-lock pnpm test` | 0 | 254 tests, 6 files |
-| `node packages/core/scripts/eval-offline.ts` | 0 | 44/44 status, 0 false complete (0/16 marked complete, 0/28 incomplete), coverage 16/16; report in `docs/eval-report.md` |
+| `machine-lock pnpm test` | 0 | 279 tests, 6 files |
+| `node packages/core/scripts/eval-offline.ts` | 0 | 50/50 status, 0 false complete (0/16 marked complete, 0/34 incomplete), coverage 16/16; report in `docs/eval-report.md` |
 | `machine-lock pnpm e2e` (builds, then Playwright; `PW_CHROMIUM_PATH` set) | 0 | 60 passed, 4 skipped (clipboard and download on desktop only; keyboard on desktop; touch on phone) |
 
 Screenshots: 21 in `artifacts/screens/web/` (empty, complete, long text, partial, not verified, article, unavailable,
@@ -151,7 +158,7 @@ Not done, and why:
 - No screenshot of the loading state (too fast on synthetic data) or of the internal-error state (no way to trigger
   it from the UI). Both are implemented and covered by unit tests.
 - The second accent wasn't checked visually.
-- Live behaviour is unknown until the keyed X API test runs. 10 fixtures are flagged as unverified shapes.
+- Live behaviour is unknown until the keyed X API test runs. 11 fixtures are flagged as unverified shapes.
 
 ## Next action
 

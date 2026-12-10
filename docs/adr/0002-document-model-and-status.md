@@ -78,3 +78,9 @@ and the CLI's `--help` prints the list. (Eng review A3.)
   `text_missing`, `repost_not_expanded`). Quoted posts get the same checks as the linked post. Any text ending in
   `…` without `note_post` is `text_truncated`. A known missing parent after a failed search is `thread_gap`, not only
   `unknown`. Every line break is normalised before quoting, and display names are escaped.
+- **Thread start (code review round 2, 2026-12-09).** The thread is the linked post's own chain: walk up through
+  the author's self-replies; if that reaches the author's root, use the root's chain, otherwise start at the author's
+  reply to someone else. Posts on other chains are out of scope. When search fails, the root is shown only if the
+  linked post replies to it directly. A reply to the author with no `replied_to`, a cycle, or a missing
+  `conversation_id` gives `thread_gap`. Known limit: when a side chain's first post is missing, the root's chain is
+  shown with a gap marker (partial), because telling the two apart would need a fourth request.

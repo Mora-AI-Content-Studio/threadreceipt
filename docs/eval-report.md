@@ -1,15 +1,15 @@
-<!-- Copy of artifacts/evals/2026-12-10T03-45-55-964Z-4d8e850/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
+<!-- Copy of artifacts/evals/2026-12-10T03-57-24-659Z-c95c1de/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
 
-# Offline eval 2026-12-10T03-45-55-964Z-4d8e850
+# Offline eval 2026-12-10T03-57-24-659Z-c95c1de
 
 Fixtures only: synthetic, authored cases. This shows the status rules are implemented. It does not show that live
 results are honest (ADR 0006).
 
-- Cases: 44 (9 held out; 10 with unverified response shapes)
-- Status correct: 44/44; reasons exact: 44/44
-- Held-out status correct: 9/9
-- Items exact: 43/43; gold Markdown exact: 8/8
-- False complete: 0/16 of results marked complete, 0/28 of incomplete cases
+- Cases: 50 (10 held out; 11 with unverified response shapes)
+- Status correct: 50/50; reasons exact: 50/50
+- Held-out status correct: 10/10
+- Items exact: 49/49; gold Markdown exact: 8/8
+- False complete: 0/16 of results marked complete, 0/34 of incomplete cases
 - Coverage (complete when it should be): 16/16
 - Render p95: 0.021 ms (darwin, Node v26.7.0)
 - Regressions: none
@@ -60,3 +60,9 @@ results are honest (ADR 0006).
 | P16 | heldout | post with no author | partial | partial | ok |  |
 | I05 | dev | vertical tab, form feed, separators, escape and tag characters | complete | complete | ok | ok |
 | M02 | dev | link names a different account than the author | complete | complete | ok |  |
+| T13 | dev | linked post is on the author's side chain, not the main thread | unknown | unknown | ok |  |
+| T14 | dev | side-chain link when thread search fails | partial | partial | ok |  |
+| T15 | dev | cycle under the author's own root keeps the root chain | partial | partial | ok |  |
+| T16 | dev | reply to the author with no replied_to reference | partial | partial | ok |  |
+| T17 | dev | mid-thread self-reply with no conversation_id | partial | partial | ok |  |
+| T18 | heldout | side-chain link while search also missed a main-thread post | unknown | unknown | ok |  |
