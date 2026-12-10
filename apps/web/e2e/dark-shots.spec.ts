@@ -1,9 +1,12 @@
 // Dark-theme captures of every sample and page state (light captures come from page.spec.ts).
 import { expect, type Page, test } from '@playwright/test'
+import { settle } from './settle'
 
 const SHOTS = '../../artifacts/screens/web'
-const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}-dark.png`, fullPage: true })
+const shot = async (page: Page, name: string) => {
+  await settle(page)
+  await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}-dark.png`, fullPage: true })
+}
 
 test.use({ colorScheme: 'dark', reducedMotion: 'reduce' })
 test.beforeEach(async ({ page }) => {
@@ -41,4 +44,11 @@ test('live off', async ({ page }) => {
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByRole('heading', { name: 'Live conversion is off in this preview' })).toBeVisible()
   await shot(page, 'live-off')
+})
+
+test('json view', async ({ page }) => {
+  await page.getByRole('button', { name: 'Post with a quote', exact: true }).click()
+  await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'JSON', exact: true }).click()
+  await shot(page, 'json')
 })

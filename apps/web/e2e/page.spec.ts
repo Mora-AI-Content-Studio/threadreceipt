@@ -1,8 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
+import { settle } from './settle'
 
 const SHOTS = '../../artifacts/screens/web'
-const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png`, fullPage: true })
+const shot = async (page: Page, name: string) => {
+  await settle(page)
+  await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png`, fullPage: true })
+}
 
 async function pickSample(page: Page, label: string) {
   await page.getByRole('button', { name: label, exact: true }).click()
@@ -68,6 +71,7 @@ test('a real post link explains that live conversion is off', async ({ page }) =
   await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByRole('heading', { name: 'Live conversion is off in this preview' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'How to use the command-line tool' })).toBeVisible()
   await shot(page, 'live-off')
 })
 

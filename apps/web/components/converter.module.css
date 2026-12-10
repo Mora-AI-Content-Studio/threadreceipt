@@ -96,3 +96,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.link {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.retry {
+  margin-top: 12px;
+}

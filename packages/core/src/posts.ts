@@ -36,9 +36,9 @@ function expandLinks(
     if (u.start < 0 || u.end > chars.length || u.start >= u.end) continue
     // Only replace when the range really holds the short link, so a bad offset can't corrupt the text.
     if (chars.slice(u.start, u.end).join('') !== u.url) continue
-    // X turns a bare word like CLAUDE.md into a link to http://CLAUDE.md; show the word. Only for a bare host-like
-    // word (no path or query): "http://example.com/docs" may have been typed with its scheme, so it stays.
-    const bare = u.display_url && !/[/?#]/.test(u.display_url) && u.expanded_url === `http://${u.display_url}`
+    // X turns a bare word (CLAUDE.md, github.com/foo) into a link to http://<word>; show the word. X stores a link
+    // typed with http:// the same way, so that rare case loses its scheme: the API can't tell the two apart.
+    const bare = u.display_url && u.expanded_url === `http://${u.display_url}`
     const typed = bare && u.display_url ? u.display_url : u.expanded_url
     chars.splice(u.start, u.end - u.start, ...Array.from(typed))
   }

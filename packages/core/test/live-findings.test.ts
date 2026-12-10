@@ -61,25 +61,36 @@ describe('live audit findings', () => {
     expect(md).not.toContain('none')
   })
 
-  it('a link typed with http:// and a path keeps its scheme', async () => {
+  it('a bare word with a path, auto-linked by X, shows as typed', async () => {
     const r = await run({
       ...base,
       id: '2060000000000000084',
       conversation_id: '2060000000000000084',
-      text: 'Docs: https://t.co/d',
+      text: 'Code: https://t.co/d',
       entities: {
         urls: [
           {
             start: 6,
             end: 20,
             url: 'https://t.co/d',
-            expanded_url: 'http://example.com/docs',
-            display_url: 'example.com/docs',
+            expanded_url: 'http://github.com/foo',
+            display_url: 'github.com/foo',
           },
         ],
       },
     })
-    expect(r.items[0]?.blocks[0]?.text).toBe('Docs: http://example.com/docs')
+    expect(r.items[0]?.blocks[0]?.text).toBe('Code: github.com/foo')
+  })
+
+  it('zero-width characters that can hide text are shown; the emoji joiner stays', async () => {
+    const r = await run({
+      ...base,
+      id: '2060000000000000085',
+      conversation_id: '2060000000000000085',
+      text: 'a\u200bb\u2060c\ufeffd 👩\u200d💻',
+    })
+    const md = render(r, 'markdown')
+    expect(md).toContain('> a[U+200B]b[U+2060]c[U+FEFF]d 👩\u200d💻')
   })
 
   it('an ordinary link still expands to its full URL', async () => {

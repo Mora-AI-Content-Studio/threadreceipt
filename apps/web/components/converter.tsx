@@ -119,7 +119,14 @@ export function Converter({
         {pending ? (
           <Skeleton label="Converting" lines={6} />
         ) : (
-          <ResultView state={state} view={view} setView={setView} reasonText={reasonText} live={live} />
+          <ResultView
+            state={state}
+            view={view}
+            setView={setView}
+            reasonText={reasonText}
+            live={live}
+            onRetry={() => submit(url, thread)}
+          />
         )}
       </section>
     </div>
@@ -132,13 +139,20 @@ function ResultView({
   setView,
   reasonText,
   live,
+  onRetry,
 }: {
   state: ConvertState
   view: 'markdown' | 'json'
   setView: (v: 'markdown' | 'json') => void
   reasonText: ReasonText
   live: boolean
+  onRetry: () => void
 }) {
+  const cliLink = (
+    <a className={styles.link} href="https://github.com/Mora-AI-Content-Studio/threadreceipt#command-line">
+      How to use the command-line tool
+    </a>
+  )
   if (state.kind === 'idle' || state.kind === 'input-error') {
     return (
       <EmptyState
@@ -158,6 +172,7 @@ function ResultView({
         icon={<Link2Off size={24} strokeWidth={1.75} />}
         title="Live conversion is off in this preview"
         description={`Post ${state.id} is a valid link, but this preview converts synthetic samples only. The command-line tool converts real posts with your own X API key.`}
+        action={cliLink}
       />
     )
   }
@@ -167,6 +182,7 @@ function ResultView({
         icon={<Gauge size={24} strokeWidth={1.75} />}
         title="This site's free conversions are used up"
         description="This site has a small, fixed budget for X API calls, and it has been spent. The samples still work, and the command-line tool converts with your own X API key."
+        action={cliLink}
       />
     )
   }
@@ -189,6 +205,9 @@ function ResultView({
 
   const { result, markdown, json, sample } = state
   const look = STATUS_VIEW[result.status]
+  // X failed or limited the request: nothing was retrieved this time, but trying again may work.
+  const transient =
+    result.status === 'unavailable' && result.reasons.some((r) => r === 'upstream_error' || r === 'rate_limited')
   const base = fileBase(result)
   return (
     <div className={styles.output}>
@@ -204,12 +223,19 @@ function ResultView({
       </div>
 
       {look.alert ? (
-        <Alert tone={look.alert} title={look.title}>
+        <Alert tone={look.alert} title={transient ? "X didn't answer, so nothing was retrieved" : look.title}>
           <ul className={styles.reasons}>
             {result.reasons.map((code) => (
               <li key={code}>{reasonText[code] ?? code}</li>
             ))}
           </ul>
+          {transient ? (
+            <div className={styles.retry}>
+              <Button variant="secondary" size="sm" onClick={onRetry}>
+                Try again
+              </Button>
+            </div>
+          ) : null}
         </Alert>
       ) : null}
 

@@ -1,10 +1,13 @@
 // Live-mode states the gate returns before any request to X (see playwright.config.ts for the servers' env).
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { settle } from './settle'
 
 const SHOTS = '../../artifacts/screens/web'
-const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png`, fullPage: true })
+const shot = async (page: Page, name: string) => {
+  await settle(page)
+  await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png`, fullPage: true })
+}
 const LINK = 'https://x.com/someone/status/1234567890'
 
 // Captures show the settled page (Arc's reduced-motion branch).
@@ -53,6 +56,8 @@ test('when X fails, the live result says nothing could be retrieved', async ({ p
   await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Unavailable' }).first()).toBeVisible()
+  await expect(page.getByText("X didn't answer, so nothing was retrieved").first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   await shot(page, 'live-error')
 })
 

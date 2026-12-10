@@ -14,9 +14,10 @@ import type { Block, IngestResult, Item } from './types.ts'
 const BIDI = /[؜‎‏‪-‮⁦-⁩]/gu
 
 // Control characters (terminal escapes and the like, except newline and tab) and invisible tag characters, which
-// can carry hidden text to a model, are shown too.
+// can carry hidden text to a model, are shown too, as are zero-width spaces and joiners that hide text (U+200B,
+// U+200C, U+2060, U+FEFF). U+200D and variation selectors stay: emoji need them.
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this matches
-const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u{E0000}-\u{E007F}]/gu
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u200c\u2060\ufeff\u{E0000}-\u{E007F}]/gu
 
 function codePoint(c: string): string {
   return `[U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}]`

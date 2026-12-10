@@ -27,3 +27,21 @@ No critical. Every finding fixed, test first:
 | low | Enable script wrote the token to a temp file; parsed only double quotes | Token piped over stdin, quotes, CR and `export` handled, spaces or comments refused |
 | low | Live audit script had no spend cap | $2 cap with the shared worst-case model |
 | low | `in_thread` hint needs `in_reply_to_user_id` | Accepted: a hint only |
+
+## Second round
+
+**Fresh Opus re-review of be9a063:** no critical or high open; all five earlier findings fixed. Two follow-ups, fixed:
+auto-linked bare words with a path (`github.com/foo`) now show as typed (X stores a typed `http://` link the same way,
+so that rare case loses its scheme; the API can't tell them apart), and zero-width characters that can hide text
+(U+200B, U+200C, U+2060, U+FEFF) are shown as `[U+XXXX]`; the emoji joiner stays. `bash -x` would print the token in
+the enable script: opt-in only, noted.
+
+**Second fresh design review (Opus):** no P0; three P1, fixed and re-captured:
+
+| # | Finding | Resolution |
+|---|---|---|
+| P1 | A loading ring and overlapping ".md/.json" labels left on buttons after a convert | Capture timing: captures now wait until no button is busy and each shows one label (`e2e/settle.ts`); the wait never timed out, so nothing is stuck in the page |
+| P1 | Live-off and budget-used point to the CLI with no way to reach it | Both now link "How to use the command-line tool" (README section); e2e checks the link |
+| P1 | A temporary X error looks like a deleted post, with no retry | Title "X didn't answer, so nothing was retrieved" and a Try again button (e2e checks both) |
+| P2 | No phone or dark JSON capture | Added |
+| P2 | Checkbox inset, badge dots, "Post" summary on unavailable, copy-button placement, phone headline wrap, code weight | Deferred polish, listed here |
