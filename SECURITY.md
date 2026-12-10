@@ -2,8 +2,9 @@
 
 ## Reporting
 
-There is no public repository or security contact yet. Both are set when the founder chooses the repository owner,
-before anything is published. Until then, please don't open a public issue for a vulnerability.
+The repository is private in the Mora-AI-Content-Studio GitHub organisation. Report a vulnerability to the
+organisation's owners through a draft security advisory on the repository (Security tab), not a public issue. When
+the repository goes public, GitHub's private vulnerability reporting will be turned on and named here.
 
 ## What the tool protects
 
@@ -24,4 +25,9 @@ before anything is published. Until then, please don't open a public issue for a
 
 - It doesn't defend against instructions written in plain language inside a post. The output says the text is
   quoted data, and the agent skill tells the agent to ignore instructions in it; the agent still has to follow that.
-- The website takes no keys and stores nothing. It has no live X access in this preview.
+- The website takes no keys from visitors and stores nothing. On the preview it converts real posts with the
+  project's own token, held as a Vercel secret. Live conversion runs only when `LIVE_CONVERSION=on` and a token is
+  set (a kill switch), with a per-visitor limit per minute and a total spend budget: each X call reserves its
+  worst-case cost before it runs and is refused if that could cross the budget (`apps/web/lib/live.ts`, ADR 0004).
+  The budget is held per server process, so on Vercel it limits a burst, not the total; until a shared store exists
+  the preview stays behind Vercel deployment protection. The MCP endpoint `/api/mcp` goes through the same gate.

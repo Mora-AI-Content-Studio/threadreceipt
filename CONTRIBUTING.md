@@ -8,6 +8,8 @@ Node 22.18 or later (scripts run `.ts` files directly) and pnpm 10. The publishe
 pnpm install
 pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline   # typecheck builds the core first
 pnpm e2e                                                         # builds everything, then runs Playwright
+pnpm eval:honesty                                                # side-by-side eval (after pnpm build)
+pnpm spend                                                       # X API spend recorded by the scripts
 ```
 
 ## How changes are made
@@ -24,10 +26,23 @@ pnpm e2e                                                         # builds everyt
 - **Arc components** in `apps/web/components/arc/` are installed with the shadcn CLI. Don't edit them, except for
   the local change recorded in `docs/design/page-plan.md`.
 
+## Evals
+
+- `pnpm eval:offline`: every fixture against its expected status, reasons and items; fails on any regression from
+  `artifacts/evals/baseline.json` (update it only with a reason in the commit).
+- `packages/core/test/thread-property.test.ts`: 500 generated reply graphs with damaged views, checked against the
+  true thread.
+- `pnpm eval:honesty`: the same recordings through threadreceipt and heyjello/x-to-markdown (`docs/eval-report.md`).
+- `evals/`: agent evals for the plugin, run with `claude plugin eval .` (uses Claude, not the X API).
+- Scripts that call X append to `audit/spend-ledger.jsonl`; `pnpm spend` prints the total.
+
 ## Layout
 
 - `packages/core`: `ingest()`, `render()`, sources and the CLI.
 - `apps/web`: the Next.js page.
 - `skills/threadreceipt`: the agent skill.
 - `fixtures`: synthetic recordings, the manifest and gold Markdown.
-- `docs`: status, decision, ADRs and reviews.
+- `docs`: status, decision, ADRs, reviews and the eval report.
+- `audit`: the discovery audit, live-audit and eval scripts; `audit/vendor/` holds pinned clones (git-ignored).
+- `evals`: plugin evals for `claude plugin eval`.
+- `.scratch`: specs and tickets (`docs/agents/issue-tracker.md`).
