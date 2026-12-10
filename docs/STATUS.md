@@ -21,6 +21,16 @@
 - Live calls approved: keyless r.jina.ai and the FxTwitter public API (about 20 requests), plus free-tier Jina and
   Firecrawl keys if the founder adds them to `.env.local`. No X API spend.
 
+## Founder decisions (2026-12-09, round 3, after the primary-source findings)
+
+- Public site: probably the official X API with a server-side key and a hard daily budget, to be confirmed after the
+  competitor site walks.
+- Capped official X API test approved: hard cap $2, public test URLs only, key in `.env.local` as `X_BEARER_TOKEN`.
+- CLI and skill: official API plus local import only. No unofficial-provider adapter in this repo; the adapter
+  interface stays open.
+- Live-call accounting: about 20 keyless calls were approved. Used: 20 in the baseline (Jina 9, FxTwitter 11), 1
+  extra Jina call, and an unrecorded number of FxTwitter calls by the sweep agent. No further keyless calls.
+
 ## Decisions made by the lead (round 2, founder delegated)
 
 - Primary job: when Claude Code meets an X link, return the source as Markdown with an honest status (whole,

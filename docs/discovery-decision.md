@@ -72,6 +72,20 @@ design, not real-world frequency, and will be reported that way.
 | Demand is unvalidated | No user interviews yet | Founder's weekly use is the first test; track repeat use after launch |
 | Free competitors stay more convenient | Measured site walks | Compete on trust and structure, not price |
 
+## Amendments from the CEO review (2026-12-09)
+
+See `docs/reviews/2026-12-09-ceo-review.md`.
+
+- **D1.** If the X API test shows articles come back as plain text only, articles ship as text with status
+  "structure unavailable from this source". Article structure would then be worse than free FxTwitter-based tools;
+  the wedge stays honesty and compliance.
+- **D2.** Local import in v1 means (a) a saved official-API JSON response and (b) pasted text, which is always
+  marked `user_supplied` and can never be `complete`. Saved page HTML is deferred.
+- **D3.** Before any site deploy: X display requirements (unmodified text, author name, @handle, permalink), a
+  cache TTL under 24 hours with no public gallery, a daily budget, a kill switch and per-IP limits.
+- **D4.** X's official MCP (`xdevplatform/xmcp@63d3436`) generates tools from the OpenAPI spec and returns raw JSON,
+  with no rendering or status (code). A thin skill over it would still need our core.
+
 ## Next steps
 
 1. Founder: review this memo, add `X_BEARER_TOKEN` for the $2 test, decide licence, owner, name and Arc Pro use.

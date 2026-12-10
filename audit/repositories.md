@@ -31,6 +31,7 @@ Evidence labels: **doc** (README or docs claim), **code** (read at the SHA), **m
 | jina-ai/reader | a9c8d46 | Apache-2.0 | No X handling in the OSS branch; hosted service differs (code). Keyless calls returned HTTP 200 for a login page and for X's "page doesn't exist" page (measured, 2 of 9 inputs). |
 | firecrawl/firecrawl | 5c5c35e | AGPL-3.0 (SDKs MIT) | No X extractor in OSS. Hosted routes X to paid licensed third-party data (code, doc). |
 | firecrawl/firecrawl-mcp-server | aac217a | MIT | 40+ tools; counter-example for MCP surface size. Uses `@modelcontextprotocol/server` 2.4.0. |
+| xdevplatform/xmcp (X's official MCP) | 63d3436 | none in tree | FastMCP server that generates its tools from `https://api.x.com/2/openapi.json` (`server.py:create_mcp`, `load_openapi_spec`); returns raw API JSON. No Markdown, no article rendering, no status (code). Users pay per read. |
 | vercel-labs/mcp-handler | 31cd3d7 | Apache-2.0 per package.json, no LICENSE file | Stateless MCP over `@modelcontextprotocol/server` ^2.0.0; web-standard handler, usable outside Next. |
 | vercel-labs/mcp-for-next.js | b282880 | MIT | Whole server is one route file. Reference only. |
 
