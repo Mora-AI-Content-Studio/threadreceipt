@@ -358,6 +358,40 @@
       "recording": null
     },
     {
+      "id": "T08",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "author's thread inside another author's conversation",
+      "url": "https://x.com/ada_example/status/2060000000000000031",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000031",
+          "2060000000000000032"
+        ]
+      },
+      "recording": "recordings/T08.json"
+    },
+    {
+      "id": "I03",
+      "split": "dev",
+      "covers": "display name and timestamp crafted to forge a heading",
+      "url": "https://x.com/mal_example/status/2060000000000000072",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000072"
+        ]
+      },
+      "recording": "recordings/I03.json"
+    },
+    {
       "id": "T07",
       "scope": "thread",
       "split": "dev",

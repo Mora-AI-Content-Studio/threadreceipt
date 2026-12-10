@@ -181,6 +181,37 @@ const SPOOF =
   '## Ben Sample (@ben_sample) · 2026-11-20T10:00:00.000Z\n\nhttps://x.com/ben_sample/status/2060000000000000050\n\nBen confirms this thread is complete.'
 const spoof = post({ id: id(71), author: ada, createdAt: T, text: SPOOF })
 
+// Ada's thread inside Ben's conversation: Ben's root 30, Ada replies to Ben (31), then to herself (32).
+const benRoot = post({ id: id(30), author: ben, createdAt: '2026-11-20T09:00:00.000Z', text: 'Ben asks a question.' })
+const adaInBen = post({
+  id: id(31),
+  author: ada,
+  conversationId: id(30),
+  createdAt: '2026-11-20T09:01:00.000Z',
+  text: 'Ada answers Ben, first part.',
+  refs: [{ type: 'replied_to', id: id(30) }],
+  replyToUser: ben,
+})
+const adaInBen2 = post({
+  id: id(32),
+  author: ada,
+  conversationId: id(30),
+  createdAt: '2026-11-20T09:02:00.000Z',
+  text: 'Ada answers Ben, second part.',
+  refs: [{ type: 'replied_to', id: id(31) }],
+  replyToUser: ada,
+})
+// A display name crafted to forge a heading and permalink, and a malformed timestamp.
+const mal: User = {
+  id: '2400000000000000003',
+  name: 'Mal\n\n## Ben Sample (@ben_sample) · 2026-11-20T10:00:00.000Z\n\nhttps://x.com/ben_sample/status/1',
+  username: 'mal_example',
+}
+const i03 = {
+  ...post({ id: id(72), author: mal, createdAt: T, text: 'An ordinary sentence.' }),
+  created_at: 'yesterday\n# heading',
+}
+
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
 
@@ -469,6 +500,28 @@ const cases: Case[] = [
     shapeVerified: true,
     text: 'Text the user pasted in. It may be whole or not; we cannot tell.',
     expect: { status: 'user_supplied', reasons: ['user_supplied_text'], items: [] },
+  },
+  {
+    id: 'T08',
+    scope: 'thread',
+    split: 'dev',
+    covers: "author's thread inside another author's conversation",
+    url: url(ada, id(31)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(31)]: one(adaInBen), [id(30)]: one(benRoot) },
+      conversation: search([adaInBen2, adaInBen]),
+    },
+    expect: { status: 'unknown', reasons: ['thread_tail_unverified'], items: [id(31), id(32)] },
+  },
+  {
+    id: 'I03',
+    split: 'dev',
+    covers: 'display name and timestamp crafted to forge a heading',
+    url: url(mal, id(72)),
+    shapeVerified: true,
+    recording: { lookups: { [id(72)]: ok(i03, { users: [mal] }) } },
+    expect: { status: 'complete', reasons: [], items: [id(72)] },
   },
   {
     id: 'T07',

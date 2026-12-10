@@ -28,5 +28,27 @@ shows it's worth building. It is independent of Mora: no Mora code, keys, data o
 
 ## Commands
 
-None yet. Gate 2 adds typecheck, lint, test, eval:offline, build and e2e, and lists them here.
-Heavy commands go through `~/.claude/bin/machine-lock` (see `~/.claude/CLAUDE.md`).
+pnpm 10, Node 22.12+. Heavy commands go through `~/.claude/bin/machine-lock` (see `~/.claude/CLAUDE.md`).
+
+- `pnpm typecheck`: tsc in every package.
+- `pnpm lint`: Biome on TS/JS. Markdown is excluded so gold files and docs are never reflowed.
+- `pnpm test`: Vitest, all packages. One file: `pnpm vitest run packages/core/test/render.test.ts`.
+- `pnpm eval:offline`: scores every fixture, writes `artifacts/evals/<run-id>/`, exits 1 on regression.
+  `--update-baseline` only with a written reason in the commit.
+- `pnpm build`, `pnpm e2e` (web, once `apps/web` exists).
+- Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are local Markdown files under `.scratch/<feature>/` (no remote yet). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` plus `docs/adr/`, both created when first needed. See `docs/agents/domain.md`.

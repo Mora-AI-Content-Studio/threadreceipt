@@ -84,6 +84,23 @@ describe('cli', () => {
     expect(readFileSync(victim, 'utf8')).toBe('keep me')
   })
 
+  it('runs when invoked through a symlink in a path with a space', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'si cli '))
+    const link = join(dir, 'renamed-bin.ts')
+    symlinkSync(CLI, link)
+    const r = await new Promise<{ code: number | null; out: string }>((done) => {
+      const child = spawn(process.execPath, [link, P01, '--import', rec('P01')], {
+        env: { PATH: process.env.PATH ?? '' },
+      })
+      let out = ''
+      child.stdout.on('data', (d) => (out += d))
+      child.on('close', (code) => done({ code, out }))
+      child.stdin.end()
+    })
+    expect(r.out).toContain('status: unknown')
+    expect(r.code).toBe(3)
+  })
+
   it('rejects a malformed import with exit 2', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'si-cli-'))
     const bad = join(dir, 'bad.json')

@@ -2,6 +2,14 @@
 // zod, unknown fields ignored, never trusted beyond these shapes.
 import { z } from 'zod'
 
+// Values that end up outside the quoted source text (permalinks, headings) are validated strictly.
+const Id = z.string().regex(/^\d{1,20}$/)
+// A timestamp that isn't ISO 8601 is dropped rather than rendered.
+const Timestamp = z
+  .string()
+  .optional()
+  .transform((v) => (v && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(v) ? v : undefined))
+
 const UrlEntity = z.object({
   start: z.number().int(),
   end: z.number().int(),
@@ -12,15 +20,13 @@ const UrlEntity = z.object({
 const Entities = z.object({ urls: z.array(UrlEntity).nullish() }).nullish()
 
 export const ApiPost = z.object({
-  id: z.string(),
+  id: Id,
   text: z.string(),
-  author_id: z.string().optional(),
-  conversation_id: z.string().optional(),
-  created_at: z.string().optional(),
-  in_reply_to_user_id: z.string().optional(),
-  referenced_posts: z
-    .array(z.object({ type: z.enum(['retweeted', 'quoted', 'replied_to']), id: z.string() }))
-    .nullish(),
+  author_id: Id.optional(),
+  conversation_id: Id.optional(),
+  created_at: Timestamp,
+  in_reply_to_user_id: Id.optional(),
+  referenced_posts: z.array(z.object({ type: z.enum(['retweeted', 'quoted', 'replied_to']), id: Id })).nullish(),
   note_post: z.object({ text: z.string(), entities: Entities }).nullish(),
   entities: Entities,
   attachments: z.object({ poll_ids: z.array(z.string()).nullish() }).nullish(),
@@ -30,7 +36,7 @@ export const ApiPost = z.object({
 })
 export type ApiPost = z.infer<typeof ApiPost>
 
-const ApiUser = z.object({ id: z.string(), name: z.string().optional(), username: z.string().optional() })
+const ApiUser = z.object({ id: Id, name: z.string().optional(), username: z.string().optional() })
 export type ApiUser = z.infer<typeof ApiUser>
 
 const Problem = z.object({

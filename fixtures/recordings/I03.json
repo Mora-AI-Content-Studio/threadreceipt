@@ -1,0 +1,28 @@
+{
+  "lookups": {
+    "2060000000000000072": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000072",
+          "text": "An ordinary sentence.",
+          "author_id": "2400000000000000003",
+          "conversation_id": "2060000000000000072",
+          "created_at": "yesterday\n# heading",
+          "edit_history_post_ids": [
+            "2060000000000000072"
+          ]
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000003",
+              "name": "Mal\n\n## Ben Sample (@ben_sample) · 2026-11-20T10:00:00.000Z\n\nhttps://x.com/ben_sample/status/1",
+              "username": "mal_example"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

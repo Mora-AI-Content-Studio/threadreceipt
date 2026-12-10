@@ -1,20 +1,20 @@
 {
-  "runId": "2026-12-10T03-00-15-019Z-0d66052",
-  "commit": "0d66052",
+  "runId": "2026-12-10T03-04-04-684Z-e5929b0",
+  "commit": "e5929b0",
   "metrics": {
-    "cases": 26,
+    "cases": 28,
     "heldout": 5,
     "shapeUnverified": 6,
-    "statusAccuracy": 26,
-    "reasonAccuracy": 26,
-    "itemsExact": 26,
-    "itemsChecked": 26,
-    "goldExact": 5,
-    "goldChecked": 5,
+    "statusAccuracy": 28,
+    "reasonAccuracy": 28,
+    "itemsExact": 28,
+    "itemsChecked": 28,
+    "goldExact": 6,
+    "goldChecked": 6,
     "falseComplete": 0,
-    "falseCompleteOfMarkedComplete": "0/9",
-    "falseCompleteOfIncomplete": "0/17",
-    "coverage": "9/9",
+    "falseCompleteOfMarkedComplete": "0/10",
+    "falseCompleteOfIncomplete": "0/18",
+    "coverage": "10/10",
     "heldoutStatusAccuracy": "5/5"
   }
 }

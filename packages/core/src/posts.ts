@@ -10,7 +10,10 @@ const TRUNCATED_MIN_LENGTH = 275
 
 export function authorOf(post: ApiPost, users: readonly ApiUser[]): Author {
   const user = users.find((u) => u.id === post.author_id)
-  return { id: post.author_id ?? '', name: user?.name ?? null, handle: user?.username ?? null }
+  // Names are free text: collapse to one line so they can't start a new Markdown block. Handles must be real handles.
+  const name = user?.name?.replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ').trim() || null
+  const handle = user?.username && /^[A-Za-z0-9_]{1,15}$/.test(user.username) ? user.username : null
+  return { id: post.author_id ?? '', name, handle }
 }
 
 /** Replace t.co links with their expanded URL. Entity offsets count Unicode code points. */

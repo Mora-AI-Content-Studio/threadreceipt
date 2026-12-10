@@ -11,7 +11,7 @@ async function result(id: string) {
 }
 
 describe('render markdown matches hand-written gold', () => {
-  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02']) {
+  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03']) {
     it(id, async () => {
       const gold = readFileSync(join(fixturesDir, `gold/${id}.md`), 'utf8')
       expect(render(await result(id), 'markdown')).toBe(gold)
@@ -32,6 +32,29 @@ describe('render invariants on every fixture', () => {
       const body = md.slice(front.length)
       expect(body).not.toMatch(/^---$/m)
       expect(body).not.toMatch(/^# /m)
+      // Every top-level line has one of our fixed shapes, and there is exactly one heading per item.
+      const TOP = [
+        /^> /,
+        /^>$/,
+        /^## .+$/,
+        /^https:\/\/x\.com\/(?:[A-Za-z0-9_]{1,15}|i\/web)\/status\/\d{1,20}$/,
+        /^\*Not retrieved: https:\/\/x\.com\/i\/web\/status\/\d{1,20} \(part of this thread\)\.\*$/,
+        /^Quoted post: .+ · https:\/\/x\.com\/(?:[A-Za-z0-9_]{1,15}|i\/web)\/status\/\d{1,20}$/,
+        /^Article title:$/,
+        /^Status: [a-z_]+\.$/,
+        /^- [a-z_]+: /,
+        /^Note: /,
+        /^Source text from X follows\./,
+        /^\*No text was returned/,
+      ]
+      for (const line of body.split('\n').filter((l) => l.length)) {
+        expect(
+          TOP.some((re) => re.test(line)),
+          `unexpected top-level line: ${line}`,
+        ).toBe(true)
+      }
+      const headings = body.split('\n').filter((l) => l.startsWith('## ')).length
+      expect(headings).toBe(r.items.length + (r.suppliedText ? 1 : 0))
       // Every line of source text is inside a blockquote: no source line can stand at the top level.
       for (const item of r.items) {
         for (const block of item.blocks) {

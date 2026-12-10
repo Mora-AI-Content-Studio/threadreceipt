@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // CLI transport. Owns argv, environment, stdin, file writes and exit codes; all conversion happens in the core.
+import { realpathSync } from 'node:fs'
 import { lstat, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { InputError } from './errors.ts'
 import { ingest } from './ingest.ts'
@@ -122,9 +124,22 @@ function parse(argv: string[]) {
   })
 }
 
-const invokedDirectly = import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('/social-ingest')
-if (invokedDirectly) {
-  main(process.argv.slice(2), process.env).then((code) => {
-    process.exitCode = code
-  })
+function invokedDirectly(): boolean {
+  const entry = process.argv[1]
+  if (!entry) return false
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+if (invokedDirectly()) {
+  main(process.argv.slice(2), process.env).then(
+    (code) => {
+      process.exitCode = code
+    },
+    () => {
+      process.exitCode = INTERNAL
+    },
+  )
 }

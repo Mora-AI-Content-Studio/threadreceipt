@@ -1,6 +1,6 @@
 # Status
 
-## Current gate: 2, architecture (Gate 1 decision drafted, awaiting founder review)
+## Current gate: 2, local core slice done; web slice next
 
 Gate 1 result (2026-12-09): **build, narrowly, plus one upstream fix to x-md**. See `docs/discovery-decision.md`
 and the CEO review in `docs/reviews/2026-12-09-ceo-review.md`. Launch viability stays unresolved until the capped
@@ -54,7 +54,41 @@ Evidence: `audit/repositories.md` (21 repos at pinned SHAs, Xtracticle blocked),
   stored.
 - `/plan-eng-review` runs at the start of Phase 2, against an evidence-backed architecture.
 
+## Gate 2 log: core slice (2026-12-09)
+
+Architecture: `audit/architecture-comparison.md` part 2, ADRs 0001-0006, eng review (self-review, labelled) and an
+independent Opus cold review (`docs/reviews/2026-12-09-cold-review.md`, 2 critical and 4 high findings, all
+accepted and fixed in the ADRs and code).
+
+Built: `packages/core` (`ingest()`, `render()`, two sources, CLI) and 28 synthetic fixtures validated against the
+X OpenAPI 2.175 schema. Commands run, with exit codes:
+
+| Command | Exit | Result |
+|---|---|---|
+| `machine-lock pnpm -r run typecheck` | 0 | |
+| `machine-lock pnpm biome check .` | 0 | 34 files |
+| `machine-lock pnpm vitest run` | 0 | 165 tests, 5 files |
+| `node packages/core/scripts/eval-offline.ts` | 0 | 28/28 status, 0 false complete (both denominators), no regressions |
+| `machine-lock pnpm -r run build` | 0 | compiled CLI runs from `dist/` |
+
+Limits of this evidence:
+- Fixtures only, written by the same team as the code. They show the rules are implemented, not that live results
+  are honest. Coverage is 10/10 only because the synthetic threads end with an `n/n` marker.
+- **With the thread-tail rule, `--thread` will return `unknown` for most real threads** (any thread whose last post
+  isn't numbered `n/n`). That is the honest answer given search can miss posts, but it may feel weak in use. A
+  founder call once live results exist: keep it, or accept a looser signal.
+- Article shapes and every error shape not taken from the OpenAPI spec are unverified (6 fixtures flagged).
+
+Advisor fixes in the same slice: a thread inside another author's conversation no longer emits that author's root
+(T08); author names, handles, ids and timestamps are validated or collapsed so they can't forge Markdown lines
+(I03, plus a top-level-line invariant); the CLI runs through symlinks and paths with spaces.
+
 ## Next action
 
-Phase 2: architecture alternatives (`audit/architecture-comparison.md` part 2), ADRs in `docs/adr/`, then
-`/plan-eng-review`. In parallel, when the founder adds `X_BEARER_TOKEN`: run `audit/scripts/xapi-test.mjs` (cap $2).
+Phase 3: Arc design system (`get_skill`, `/arc-pro` design-system generation, references, component inventory),
+then the full-page plan, then `apps/web` (fixture-only demo with a visible "Synthetic sample" label), a parity test
+(core, CLI, route), e2e and screenshots. In parallel, when the founder adds `X_BEARER_TOKEN`: run
+`audit/scripts/xapi-test.mjs` (cap $2).
+
+Waiting on the founder: `X_BEARER_TOKEN` for the $2 test; whether to draft the x-md upstream PR; repo owner,
+licence, name ("threadmark" is taken), Arc Pro in the public app.

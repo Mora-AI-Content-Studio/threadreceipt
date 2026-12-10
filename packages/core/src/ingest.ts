@@ -176,7 +176,8 @@ async function fetchAndAssemble(
   const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
   if (!conv?.success) {
     reasons.push('thread_continuation_unverified')
-    const items = root && root.id !== focal.post.id ? [toItem(root, users, included, reasons), focalItem] : [focalItem]
+    const ownRoot = root && root.author_id === author && root.id !== focal.post.id
+    const items = ownRoot && root ? [toItem(root, users, included, reasons), focalItem] : [focalItem]
     if (!root) reasons.push('thread_gap')
     return done(items, reasons, kindOf(items))
   }
@@ -191,16 +192,38 @@ async function fetchAndAssemble(
   }
   const selfReplies = [...byId.values()].filter((p) => p.in_reply_to_user_id === author && repliedTo(p))
 
-  // Walk the chain from the root, taking the earliest self-reply at each step.
+  // Where the author's thread starts. Usually the conversation root. When the root is someone else's post, the
+  // thread starts at the author's own post that replied to someone else; the other author's posts are never emitted.
+  let start: ApiPost | null = null
+  let startGap: string | null = null
+  if (root && root.author_id === author) {
+    start = root
+  } else if (root) {
+    let cur = focal.post
+    for (;;) {
+      const parentId = repliedTo(cur)
+      if (cur.in_reply_to_user_id !== author || !parentId) break
+      const parent = byId.get(parentId)
+      if (!parent) {
+        startGap = parentId
+        break
+      }
+      cur = parent
+    }
+    start = cur
+  }
+
+  // Walk the chain from the start, taking the earliest self-reply at each step.
   const chain: ApiPost[] = []
   const placed = new Set<string>()
-  if (root) {
-    chain.push(root)
-    placed.add(root.id)
+  if (start) {
+    chain.push(start)
+    placed.add(start.id)
   } else {
     reasons.push('thread_gap')
   }
-  let cursor = rootId
+  if (startGap) reasons.push('thread_gap')
+  let cursor = start?.id ?? rootId
   for (;;) {
     const next = selfReplies
       .filter((p) => repliedTo(p) === cursor && !placed.has(p.id))
@@ -216,6 +239,7 @@ async function fetchAndAssemble(
     .filter((p) => !placed.has(p.id))
     .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id))
   const items: Item[] = chain.map((p) => (p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)))
+  if (startGap && items[0]) items[0] = { ...items[0], missingParentId: startGap }
   for (const p of orphans) {
     const parent = repliedTo(p)
     if (parent && !placed.has(parent)) {
