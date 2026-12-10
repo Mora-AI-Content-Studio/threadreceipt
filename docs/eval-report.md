@@ -1,17 +1,17 @@
-<!-- Copy of artifacts/evals/2026-12-10T03-57-24-659Z-c95c1de/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
+<!-- Copy of artifacts/evals/2026-12-10T07-33-48-466Z-462b440/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
 
-# Offline eval 2026-12-10T03-57-24-659Z-c95c1de
+# Offline eval 2026-12-10T07-33-48-466Z-462b440
 
 Fixtures only: synthetic, authored cases. This shows the status rules are implemented. It does not show that live
 results are honest (ADR 0006).
 
-- Cases: 50 (10 held out; 11 with unverified response shapes)
-- Status correct: 50/50; reasons exact: 50/50
+- Cases: 51 (10 held out; 11 with unverified response shapes)
+- Status correct: 51/51; reasons exact: 51/51
 - Held-out status correct: 10/10
-- Items exact: 49/49; gold Markdown exact: 8/8
-- False complete: 0/16 of results marked complete, 0/34 of incomplete cases
+- Items exact: 50/50; gold Markdown exact: 8/8
+- False complete: 0/16 of results marked complete, 0/35 of incomplete cases
 - Coverage (complete when it should be): 16/16
-- Render p95: 0.021 ms (darwin, Node v26.7.0)
+- Render p95: 0.033 ms (darwin, Node v26.7.0)
 - Regressions: none
 
 | Case | Split | Covers | Expected | Got | Reasons | Gold |
@@ -66,3 +66,4 @@ results are honest (ADR 0006).
 | T16 | dev | reply to the author with no replied_to reference | partial | partial | ok |  |
 | T17 | dev | mid-thread self-reply with no conversation_id | partial | partial | ok |  |
 | T18 | heldout | side-chain link while search also missed a main-thread post | unknown | unknown | ok |  |
+| T19 | dev | numbered side chain plus a self-reply to a post search missed | unknown | unknown | ok |  |

@@ -78,10 +78,10 @@ describe('live gate', () => {
 
   it('charges an unreadable response at its worst case and refuses a conversion that could cross the total', async () => {
     mode = 'unreadable'
-    const e = env({ LIVE_BUDGET_USD: '1', LIVE_PER_IP_PER_MIN: '100' })
+    const e = env({ LIVE_BUDGET_USD: '1.8', LIVE_PER_IP_PER_MIN: '100' })
     await convertUrl(LINK, false, NOW, () => liveGate('4.4.4.4', e))
-    expect(liveSpend().spentUsd).toBeCloseTo(0.165, 6)
-    // 0.165 spent + 0.855 worst case for the next conversion > 1: refused before any call.
+    expect(liveSpend().spentUsd).toBeCloseTo(0.195, 6)
+    // 0.195 spent + 1.665 worst case for the next conversion > 1.8: refused before any call.
     const before = calls
     expect(await convertUrl(LINK, false, NOW, () => liveGate('4.4.4.4', e))).toEqual({ kind: 'budget-used', url: LINK })
     expect(calls).toBe(before)
@@ -99,11 +99,11 @@ describe('live gate', () => {
     const e = env({ LIVE_BUDGET_USD: String(budget), LIVE_PER_IP_PER_MIN: '100' })
     mode = 'unreadable'
     const runs = await Promise.all(
-      Array.from({ length: 8 }, () => convertUrl(LINK, false, NOW, () => liveGate('8.8.8.8', e))),
+      Array.from({ length: 12 }, () => convertUrl(LINK, false, NOW, () => liveGate('8.8.8.8', e))),
     )
-    expect(runs.length).toBe(8)
-    // Each lookup reserves 0.165 before it starts: at most floor(0.955 / 0.165) = 5 reach X.
-    expect(calls).toBeLessThanOrEqual(5)
+    expect(runs.length).toBe(12)
+    // Each lookup reserves 0.195 before it starts: at most floor(1.765 / 0.195) = 9 reach X.
+    expect(calls).toBeLessThanOrEqual(9)
     expect(liveSpend().spentUsd).toBeLessThanOrEqual(budget)
   })
 
@@ -113,6 +113,21 @@ describe('live gate', () => {
       liveGate('5.5.5.5', e),
     )
     expect(r.kind).toBe('result')
+    expect(calls).toBe(0)
+  })
+})
+
+describe('live gate, review fixes', () => {
+  it('a configuration error turns live off instead of reaching the visitor', () => {
+    expect(liveGate('9.9.9.9', env({ X_API_BASE_URL: 'https://evil.example' }))).toEqual({ ok: false, reason: 'off' })
+  })
+
+  it('a sample link in other letter case still finds the sample and makes no call', async () => {
+    const r = await convertUrl('https://x.com/Ada_Example/status/2060000000000000005', false, NOW, () =>
+      liveGate('10.0.0.1', env()),
+    )
+    if (r.kind !== 'result') throw new Error(r.kind)
+    expect(r.sample).not.toBeNull()
     expect(calls).toBe(0)
   })
 })

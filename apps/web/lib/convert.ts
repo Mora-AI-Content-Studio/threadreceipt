@@ -101,7 +101,11 @@ export async function convertUrl(
       // presented as another account's post.
       sample = SAMPLES.find((s) => {
         const own = parseXUrl(s.url)
-        return own.id === identity.id && (identity.handle === null || identity.handle === own.handle)
+        // Handles are case-insensitive on X, so Ada_Example still finds the sample (and never costs a live call).
+        return (
+          own.id === identity.id &&
+          (identity.handle === null || identity.handle.toLowerCase() === own.handle?.toLowerCase())
+        )
       })
       if (sample) {
         const source = recordedSource(sample.recording, { trust: 'fixture', label: 'synthetic-sample' })

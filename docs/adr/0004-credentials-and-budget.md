@@ -41,5 +41,5 @@ Founder decision: a hard $10 total for X spend, the $2 test included. The site c
 `LIVE_CONVERSION=on`, `X_BEARER_TOKEN` is set and `LIVE_BUDGET_USD` leaves room (`apps/web/lib/live.ts`). Each call
 reserves its worst-case cost (`worstCaseUsd`, the same model as the audit script) before it starts and is settled at
 the billed cost, or at the worst case if it fails. The site's thread search uses a 25-post page, so one conversion
-costs at most about $0.86. The budget is held in server memory, so it limits a burst on one instance but is not the
+costs at most about $1.67 (worst case: each result can bring two referenced posts and their authors). The budget is held in server memory, so it limits a burst on one instance but is not the
 ceiling: the ceiling is the X account's prepaid balance with auto-recharge off, kept at or under what remains of $10.

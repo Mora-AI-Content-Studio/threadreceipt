@@ -310,6 +310,28 @@ const sideChain = post({
   refs: [{ type: 'replied_to', id: id(41) }],
   replyToUser: ada,
 })
+// Opus review: a numbered side chain (43 to 45) under Ada's reply to Ben, plus a self-reply (47) whose parent (46)
+// search didn't return. 47 may belong to this chain, so the result can't be complete.
+const sideN = [43, 44, 45].map((n, i) =>
+  post({
+    id: id(n),
+    author: ada,
+    conversationId: id(10),
+    createdAt: `2026-11-20T11:1${i}:00.000Z`,
+    text: `Side note ${i + 1}/3`,
+    refs: [{ type: 'replied_to', id: i === 0 ? benReply : id(n - 1) }],
+    replyToUser: i === 0 ? ben : ada,
+  }),
+)
+const sideOrphan = post({
+  id: id(47),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T11:20:00.000Z',
+  text: 'A correction to an earlier note.',
+  refs: [{ type: 'replied_to', id: id(46) }],
+  replyToUser: ada,
+})
 const noAuthor = (() => {
   const { author_id: _a, ...rest } = post({ id: id(16), author: ada, createdAt: T, text: 'Who wrote this?' })
   return rest
@@ -953,7 +975,20 @@ const cases: Case[] = [
       lookups: { [id(42)]: one(sideChain), [id(10)]: one(tRoot) },
       conversation: search([sideChain, adaToBen, t13, t11]),
     },
-    expect: { status: 'unknown', reasons: ['thread_tail_unverified'], items: [id(41), id(42)] },
+    expect: { status: 'unknown', reasons: ['thread_tail_unverified', 'thread_post_unplaced'], items: [id(41), id(42)] },
+  },
+  {
+    id: 'T19',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'numbered side chain plus a self-reply to a post search missed',
+    url: url(ada, id(43)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(43)]: one(sideN[0]), [id(10)]: one(tRoot) },
+      conversation: search([sideOrphan, ...[...sideN].reverse()]),
+    },
+    expect: { status: 'unknown', reasons: ['thread_post_unplaced'], items: [id(43), id(44), id(45)] },
   },
 ]
 

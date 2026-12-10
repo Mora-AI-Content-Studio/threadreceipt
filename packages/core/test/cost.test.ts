@@ -3,9 +3,9 @@ import { billedUsd, worstCaseUsd, xApiSource } from '../src/index.ts'
 
 describe('cost model', () => {
   it('worst case covers every post and author a request could return, plus expansions', () => {
-    expect(worstCaseUsd(1)).toBeCloseTo(0.165, 6)
-    expect(worstCaseUsd(25)).toBeCloseTo(0.525, 6)
-    expect(worstCaseUsd(100)).toBeCloseTo(1.65, 6)
+    expect(worstCaseUsd(1)).toBeCloseTo(0.195, 6)
+    expect(worstCaseUsd(25)).toBeCloseTo(1.275, 6)
+    expect(worstCaseUsd(100)).toBeCloseTo(4.65, 6)
   })
 
   it('bills returned posts and users; an unreadable body is null so callers charge the worst case', () => {
@@ -13,6 +13,7 @@ describe('cost model', () => {
     expect(billedUsd({ data: [{}, {}, {}] })).toBeCloseTo(0.015, 6)
     expect(billedUsd(null)).toBeNull()
     expect(billedUsd('not json')).toBeNull()
+    expect(billedUsd({ data: { length: 'x' }, includes: { users: { length: 'many' } } })).toBeNull()
   })
 
   it('search page size is clamped to 10..100', async () => {

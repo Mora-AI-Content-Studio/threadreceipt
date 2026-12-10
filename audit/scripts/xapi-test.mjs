@@ -28,8 +28,8 @@ if (!inputsPath || !outPath) {
 }
 
 // Conservative estimate: $0.005 per returned post, $0.010 per returned user (audit/primary-sources.md section 1).
-// Thread searches use max_results=25 (the tool uses 100): the test threads have 12 and 5 posts, and 25 keeps the
-// worst case of each search at $0.53, so both fit under the cap.
+// Thread searches use max_results=15 (the CLI uses 100, the site 25): the test threads have 12 and 5 posts, and 15
+// keeps the worst case of each search at $0.83, so both fit under the cap with the lookups.
 const BUDGET_USD = 2
 let estUsd = 0
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -143,7 +143,7 @@ for (const input of inputs) {
   const handle = /x\.com\/([A-Za-z0-9_]{1,15})\/status\//.exec(input.url)?.[1]
   if (input.kind === 'thread' && d?.conversation_id && handle) {
     const q = encodeURIComponent(`conversation_id:${d.conversation_id} from:${handle}`)
-    const t = await call(`/2/tweets/search/all?query=${q}&max_results=25&${FIELDS}`)
+    const t = await call(`/2/tweets/search/all?query=${q}&max_results=15&${FIELDS}`)
     log({
       step: 'thread-search-all',
       id: input.id,

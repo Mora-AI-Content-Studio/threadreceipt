@@ -64,7 +64,7 @@ export const REASONS = [
   {
     code: 'thread_truncated_by_limit',
     status: 'partial',
-    text: 'The thread is longer than one search page of 100 posts, so later posts were not retrieved.',
+    text: 'The thread is longer than one search page, so later posts were not retrieved.',
   },
   {
     code: 'article_structure_unavailable',
@@ -82,6 +82,11 @@ export const REASONS = [
     code: 'thread_tail_unverified',
     status: 'unknown',
     text: 'Posts after the linked one come from X search, which can miss posts, and the author did not number the last post (for example 5/5).',
+  },
+  {
+    code: 'thread_post_unplaced',
+    status: 'unknown',
+    text: "The author has a post in this conversation that replies to a post X search didn't return, so it may belong to this thread.",
   },
   {
     code: 'thread_branched',

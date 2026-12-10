@@ -17,7 +17,7 @@ export type LiveGate = { ok: true; source: XSource } | { ok: false; reason: 'off
 
 type Env = Record<string, string | undefined>
 const MINUTE = 60_000
-/** Smaller than the CLI's 100 so one thread search can cost at most worstCaseUsd(25), about $0.53. */
+/** Smaller than the CLI's 100 so one thread search can cost at most worstCaseUsd(25), about $1.28. */
 export const SITE_SEARCH_PAGE = 25
 /** The most one conversion can cost: the linked post, the thread's root, one search page. */
 export const CONVERSION_WORST_USD = 2 * worstCaseUsd(1) + worstCaseUsd(SITE_SEARCH_PAGE)
@@ -34,6 +34,10 @@ export function liveGate(ip: string, env: Env = process.env, now = Date.now()): 
   if (env.LIVE_CONVERSION !== 'on' || !token) return { ok: false, reason: 'off' }
 
   const perMinute = num(env.LIVE_PER_IP_PER_MIN, 5)
+  if (state.hits.size > 10_000) {
+    // Forget addresses with no request in the last minute, so the map can't grow without bound.
+    for (const [k, v] of state.hits) if (!v.some((t) => now - t < MINUTE)) state.hits.delete(k)
+  }
   const recent = (state.hits.get(ip) ?? []).filter((t) => now - t < MINUTE)
   if (recent.length >= perMinute) {
     state.hits.set(ip, recent)
@@ -42,24 +46,32 @@ export function liveGate(ip: string, env: Env = process.env, now = Date.now()): 
 
   const budget = num(env.LIVE_BUDGET_USD, 0)
   // Fail closed: a conversion that could cross the budget doesn't start.
-  if (state.spentUsd + state.reservedUsd + CONVERSION_WORST_USD > budget) return { ok: false, reason: 'budget' }
+  // Written as !(a <= b) so a NaN anywhere refuses rather than allows.
+  if (!(state.spentUsd + state.reservedUsd + CONVERSION_WORST_USD <= budget)) return { ok: false, reason: 'budget' }
 
   recent.push(now)
   state.hits.set(ip, recent)
-  const base = xApiSource(token, {
-    searchPageSize: SITE_SEARCH_PAGE,
-    ...(env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {}),
-  })
+  let base: XSource
+  try {
+    base = xApiSource(token, {
+      searchPageSize: SITE_SEARCH_PAGE,
+      ...(env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {}),
+    })
+  } catch {
+    // A configuration error (such as a wrong base URL) is not the visitor's to see: treat live as off.
+    return { ok: false, reason: 'off' }
+  }
   const metered = async (worst: number, call: () => Promise<RawResponse>): Promise<RawResponse> => {
     // Reserve synchronously, before any await, so concurrent conversions can't all pass the same check.
-    if (state.spentUsd + state.reservedUsd + worst > budget) return { status: 429, body: { title: 'Budget' } }
+    if (!(state.spentUsd + state.reservedUsd + worst <= budget)) return { status: 429, body: { title: 'Budget' } }
     state.reservedUsd += worst
     let res: RawResponse = { status: 599, body: null }
     try {
       res = await call()
     } finally {
       state.reservedUsd -= worst
-      state.spentUsd += res.status === 200 ? (billedUsd(res.body) ?? worst) : worst
+      const billed = res.status === 200 ? billedUsd(res.body) : null
+      state.spentUsd += billed !== null && Number.isFinite(billed) ? billed : worst
     }
     return res
   }

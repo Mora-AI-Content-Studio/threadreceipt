@@ -301,13 +301,13 @@ async function fetchAndAssemble(
     if (placed.has(parent)) {
       reasons.push('thread_branched')
       place(p)
-    } else if (
-      otherChain.has(parent) ||
-      byId.has(parent) ||
-      (parent === rootId && (root !== null || sideStart)) ||
-      // When the thread starts on a side chain, a post whose parent is unknown can't be tied to it.
-      sideStart
-    ) {
+    } else if (otherChain.has(parent) || byId.has(parent) || (parent === rootId && (root !== null || sideStart))) {
+      otherChain.add(p.id)
+      continue
+    } else if (sideStart) {
+      // On a side chain, a post whose parent wasn't retrieved can't be tied to this chain or ruled out of it: leave
+      // it out, but say so (it may be a missing part of this thread).
+      reasons.push('thread_post_unplaced')
       otherChain.add(p.id)
       continue
     } else {

@@ -869,7 +869,8 @@
       "expect": {
         "status": "unknown",
         "reasons": [
-          "thread_tail_unverified"
+          "thread_tail_unverified",
+          "thread_post_unplaced"
         ],
         "items": [
           "2060000000000000041",
@@ -877,6 +878,26 @@
         ]
       },
       "recording": "recordings/T18.json"
+    },
+    {
+      "id": "T19",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "numbered side chain plus a self-reply to a post search missed",
+      "url": "https://x.com/ada_example/status/2060000000000000043",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_post_unplaced"
+        ],
+        "items": [
+          "2060000000000000043",
+          "2060000000000000044",
+          "2060000000000000045"
+        ]
+      },
+      "recording": "recordings/T19.json"
     }
   ]
 }

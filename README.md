@@ -55,7 +55,7 @@ live X access, so it converts synthetic samples and explains that for any other 
 
 ## How it was checked
 
-`pnpm test` (279 tests), `pnpm eval:offline` (50 synthetic cases, 0 false completes) and `pnpm e2e` (60 Playwright
+`pnpm test` (299 tests), `pnpm eval:offline` (51 synthetic cases, 0 false completes) and `pnpm e2e` (66 Playwright
 checks at desktop and phone sizes, including WCAG 2.2 AA with axe in both themes). The cases are synthetic and
 written by the same team as the code, so they show the rules are implemented, not how often real results are
 complete. See `docs/STATUS.md`.
