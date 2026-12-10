@@ -5,7 +5,7 @@ const SHOTS = '../../artifacts/screens/web'
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}-dark.png`, fullPage: true })
 
-test.use({ colorScheme: 'dark' })
+test.use({ colorScheme: 'dark', reducedMotion: 'reduce' })
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -32,7 +32,7 @@ for (const [label, name] of [
 test('input error', async ({ page }) => {
   await page.getByLabel('X post link').fill('https://example.com/a/status/1')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
+  await expect(page.getByText('Only x.com and twitter.com links are supported.').last()).toBeVisible()
   await shot(page, 'input-error')
 })
 

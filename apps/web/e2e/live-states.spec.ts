@@ -7,6 +7,9 @@ const shot = (page: Page, name: string) =>
   page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png`, fullPage: true })
 const LINK = 'https://x.com/someone/status/1234567890'
 
+// Captures show the settled page (Arc's reduced-motion branch).
+test.use({ reducedMotion: 'reduce' })
+
 async function convert(page: Page, origin: string) {
   await page.goto(origin)
   await page.getByLabel('X post link').fill(LINK)

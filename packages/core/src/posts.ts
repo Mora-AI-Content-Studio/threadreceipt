@@ -36,8 +36,10 @@ function expandLinks(
     if (u.start < 0 || u.end > chars.length || u.start >= u.end) continue
     // Only replace when the range really holds the short link, so a bad offset can't corrupt the text.
     if (chars.slice(u.start, u.end).join('') !== u.url) continue
-    // X turns a bare word like CLAUDE.md into a link to http://CLAUDE.md. The author typed the word, so show that.
-    const typed = u.display_url && u.expanded_url === `http://${u.display_url}` ? u.display_url : u.expanded_url
+    // X turns a bare word like CLAUDE.md into a link to http://CLAUDE.md; show the word. Only for a bare host-like
+    // word (no path or query): "http://example.com/docs" may have been typed with its scheme, so it stays.
+    const bare = u.display_url && !/[/?#]/.test(u.display_url) && u.expanded_url === `http://${u.display_url}`
+    const typed = bare && u.display_url ? u.display_url : u.expanded_url
     chars.splice(u.start, u.end - u.start, ...Array.from(typed))
   }
   return chars.join('')
@@ -74,19 +76,17 @@ function contentChecks(post: ApiPost, users: readonly ApiUser[], reasons: Reason
 }
 
 /**
- * An article's code blocks come in article.entities.code, apart from plain_text, and the API doesn't say where they
- * sat. They are the author's words, so keep them, verbatim, after the text (article_structure_unavailable says so).
+ * An article's code blocks and tables come in article.entities.code, apart from plain_text, and the API doesn't say
+ * where they sat. `content` is the author's own Markdown for the block (already fenced, or a table), so it is kept
+ * verbatim, after the text; article_structure_unavailable says where it went.
  */
-function articleCode(article: Record<string, unknown>): Block[] {
+function articleMarkdown(article: Record<string, unknown>): Block[] {
   const entities = article.entities
   const code = entities && typeof entities === 'object' ? (entities as { code?: unknown }).code : undefined
   if (!Array.isArray(code)) return []
   return code.flatMap((c): Block[] => {
-    if (!c || typeof c !== 'object') return []
-    const { content, language } = c as { content?: unknown; language?: unknown }
-    if (typeof content !== 'string' || !content.trim()) return []
-    const lang = typeof language === 'string' && /^[A-Za-z0-9_+#.-]{1,20}$/.test(language) ? language : null
-    return [{ type: 'code', language: lang, text: normalizeNewlines(content) }]
+    const content = c && typeof c === 'object' ? (c as { content?: unknown }).content : undefined
+    return typeof content === 'string' && content.trim() ? [{ type: 'markdown', text: normalizeNewlines(content) }] : []
   })
 }
 
@@ -100,7 +100,7 @@ function articleBlocks(post: ApiPost, reasons: Reason[]): { title: string | null
   if (listed(article.cover_media) || listed(article.media_entities)) reasons.push('media_not_included')
   if (plain.trim()) {
     reasons.push('article_structure_unavailable', 'article_text_unverified')
-    return { title, blocks: [...paragraphs(plain), ...articleCode(article)] }
+    return { title, blocks: [...paragraphs(plain), ...articleMarkdown(article)] }
   }
   reasons.push('article_body_missing')
   return { title, blocks: [] }

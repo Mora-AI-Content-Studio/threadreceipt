@@ -94,7 +94,7 @@ export function Converter({
             checked={thread}
             onCheckedChange={(next) => setThread(next === true)}
           />
-          <Button type="submit" loading={pending} disabled={!url.trim()}>
+          <Button type="submit" loading={pending}>
             Convert
           </Button>
         </div>

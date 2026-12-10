@@ -29,8 +29,8 @@ export default function Page() {
       <footer className={styles.footer}>
         <p>
           {live
-            ? 'Posts are read through the official X API and nothing is stored. Post text is shown as quoted data. Not affiliated with X.'
-            : 'This preview converts synthetic samples only and stores nothing. Post text is shown as quoted data. Not affiliated with X.'}
+            ? 'Posts are read through the official X API and nothing is stored. Post text is quoted word for word. Not affiliated with X.'
+            : 'This preview converts synthetic samples only and stores nothing. Post text is quoted word for word. Not affiliated with X.'}
         </p>
       </footer>
     </div>

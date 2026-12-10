@@ -146,3 +146,23 @@ describe('live gate, budget refused part-way', () => {
     expect(r).toEqual({ kind: 'budget-used', url: LINK })
   })
 })
+
+describe('live gate, search pages', () => {
+  it('passes the next-page token through to X', async () => {
+    const seen: (string | null)[] = []
+    const e = env({ LIVE_PER_IP_PER_MIN: '100' })
+    const original = globalThis.fetch
+    globalThis.fetch = (async (u: URL) => {
+      seen.push(new URL(u).searchParams.get('next_token'))
+      return new Response('{"meta":{"result_count":0}}', { status: 200 })
+    }) as unknown as typeof fetch
+    try {
+      const gate = liveGate('12.0.0.1', e)
+      if (!gate.ok) throw new Error(gate.reason)
+      await gate.source.conversation('2060000000000000010', 'ada_example', 'page-two')
+    } finally {
+      globalThis.fetch = original
+    }
+    expect(seen).toEqual(['page-two'])
+  })
+})

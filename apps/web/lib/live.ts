@@ -95,8 +95,8 @@ export function liveGate(ip: string, env: Env = process.env, now = Date.now()): 
       label: base.label,
       trust: base.trust,
       lookup: (id) => metered(worstCaseUsd(1), () => base.lookup(id)),
-      conversation: (rootId, handle) =>
-        metered(worstCaseUsd(SITE_SEARCH_PAGE), () => base.conversation(rootId, handle)),
+      conversation: (rootId, handle, pageToken) =>
+        metered(worstCaseUsd(SITE_SEARCH_PAGE), () => base.conversation(rootId, handle, pageToken)),
     },
   }
 }

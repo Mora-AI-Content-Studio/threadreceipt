@@ -69,7 +69,7 @@ export const REASONS = [
   {
     code: 'article_structure_unavailable',
     status: 'partial',
-    text: 'The article came back as plain text: headings, lists and embeds are not shown, and any code blocks are placed after the text rather than where they appear.',
+    text: "The article came back as plain text: headings, lists and embeds are not shown, and the author's code blocks and tables are placed after the text rather than where they appear.",
   },
   { code: 'article_body_missing', status: 'partial', text: 'The post has an article, but its body was not returned.' },
   // Completeness can't be determined.

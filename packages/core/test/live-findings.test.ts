@@ -19,7 +19,10 @@ const run = async (post: Record<string, unknown>) =>
 const base = { author_id: ADA.id, created_at: '2026-11-20T10:00:00.000Z', edit_history_post_ids: ['x'] }
 
 describe('live audit findings', () => {
-  it("an article's code blocks are kept, after the text, and its media is reported", async () => {
+  it("an article's code blocks and tables are kept verbatim, after the text, and its media is reported", async () => {
+    // Real shape (live 2026-12-10): content is the author's Markdown, already fenced or a table; "none" as language.
+    const fenced = '```bash\n/goal ship it\n```'
+    const table = '| **Loop** | Pro |\n|---|---|\n| yes | no |'
     const r = await run({
       ...base,
       id: '2060000000000000080',
@@ -34,8 +37,9 @@ describe('live audit findings', () => {
         media_entities: ['3_2'],
         entities: {
           code: [
-            { code: '', content: 'Write a plan.\n```\nnot a fence escape', language: 'text' },
-            { code: '', content: '', language: 'bash' },
+            { code: '/goal ship it', content: fenced, language: 'bash' },
+            { code: '', content: table, language: 'none' },
+            { code: '', content: '  ', language: 'none' },
           ],
         },
       },
@@ -45,11 +49,37 @@ describe('live audit findings', () => {
     )
     expect(r.status).toBe('partial')
     const blocks = r.items[0]?.blocks ?? []
-    expect(blocks.at(-1)).toEqual({ type: 'code', language: 'text', text: 'Write a plan.\n```\nnot a fence escape' })
-    expect(blocks.filter((b) => b.type === 'code')).toHaveLength(1)
+    expect(blocks.slice(-2)).toEqual([
+      { type: 'markdown', text: fenced },
+      { type: 'markdown', text: table },
+    ])
     const md = render(r, 'markdown')
-    // Quoted, and fenced with more backticks than the content holds, so it can't close early.
-    expect(md).toContain('> ````text\n> Write a plan.\n> ```\n> not a fence escape\n> ````')
+    // Verbatim inside the quote: no second fence, no "none" label.
+    expect(md).toContain('> ```bash\n> /goal ship it\n> ```')
+    expect(md).toContain('> | **Loop** | Pro |')
+    expect(md).not.toContain('````')
+    expect(md).not.toContain('none')
+  })
+
+  it('a link typed with http:// and a path keeps its scheme', async () => {
+    const r = await run({
+      ...base,
+      id: '2060000000000000084',
+      conversation_id: '2060000000000000084',
+      text: 'Docs: https://t.co/d',
+      entities: {
+        urls: [
+          {
+            start: 6,
+            end: 20,
+            url: 'https://t.co/d',
+            expanded_url: 'http://example.com/docs',
+            display_url: 'example.com/docs',
+          },
+        ],
+      },
+    })
+    expect(r.items[0]?.blocks[0]?.text).toBe('Docs: http://example.com/docs')
   })
 
   it('an ordinary link still expands to its full URL', async () => {

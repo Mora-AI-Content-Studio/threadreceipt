@@ -34,15 +34,12 @@ function quoteLines(text: string): string {
 }
 
 function quote(blocks: Block[]): string {
-  return blocks
-    .map((b) => {
-      if (b.type === 'paragraph') return quoteLines(b.text)
-      // A fence longer than any run of backticks in the code, so the code can't close it early.
-      const longest = Math.max(0, ...Array.from(b.text.matchAll(/`+/g), (m) => m[0].length))
-      const fence = '`'.repeat(Math.max(3, longest + 1))
-      return quoteLines(`${fence}${b.language ?? ''}\n${b.text}\n${fence}`)
-    })
-    .join('\n>\n')
+  return (
+    blocks
+      // Paragraphs and the author's own Markdown blocks are both quoted line by line, so neither can leave the quote.
+      .map((b) => quoteLines(b.text))
+      .join('\n>\n')
+  )
 }
 
 // Display names are free text shown outside the blockquote. Escape Markdown and the characters our own byline uses

@@ -89,6 +89,8 @@ export async function convertUrl(
   live?: LiveProvider,
 ): Promise<ConvertState> {
   const url = rawUrl.trim()
+  if (!url)
+    return { kind: 'input-error', url: '', message: 'Paste an X post link, like https://x.com/name/status/123.' }
   if (url.length > MAX_URL_LENGTH) return { kind: 'input-error', url: '', message: 'That link is too long.' }
   try {
     const identity = parseXUrl(url)

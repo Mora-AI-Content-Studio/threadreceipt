@@ -10,6 +10,9 @@ async function pickSample(page: Page, label: string) {
   await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
 }
 
+// Captures show the settled page: Arc's reduced-motion branch renders each final state at once.
+test.use({ reducedMotion: 'reduce' })
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
@@ -17,8 +20,12 @@ test.beforeEach(async ({ page }) => {
 test('first visit shows the empty result and one primary action', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn an X post into Markdown your agent can trust')
   await expect(page.getByRole('heading', { name: 'Paste a link to see its Markdown' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Convert' })).toBeDisabled()
   await shot(page, 'empty')
+})
+
+test('Convert with an empty field says what to paste', async ({ page }) => {
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Paste an X post link, like')
 })
 
 const CASES = [
@@ -53,6 +60,7 @@ test('a non-X link shows a field error', async ({ page }) => {
   await expect(page.getByRole('main').getByRole('alert')).toContainText(
     'Only x.com and twitter.com links are supported.',
   )
+  await expect(page.getByText('Only x.com and twitter.com links are supported.').last()).toBeVisible()
   await shot(page, 'input-error')
 })
 

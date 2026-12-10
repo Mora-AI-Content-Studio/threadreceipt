@@ -4,7 +4,11 @@
 // and prints status and reasons. Reads X_BEARER_TOKEN from the environment and never prints it.
 // Usage: X_BEARER_TOKEN=... node audit/scripts/live-audit.mjs > audit/live-audit.md   (after pnpm build)
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { ingest, recordedSource, render, xApiSource } from '../../packages/core/dist/index.js'
+import { billedUsd, ingest, recordedSource, render, worstCaseUsd, xApiSource } from '../../packages/core/dist/index.js'
+
+// Spend cap for one run, in the same worst-case model the site and the $2 test use.
+const CAP_USD = 2
+let estUsd = 0
 
 const CASES = [
   ['O1', 'short post', 'https://x.com/XDevelopers/status/2102535041532186709', 'post'],
@@ -43,9 +47,17 @@ for (const [id, what, url, scope] of CASES) {
   const source = {
     label: live.label,
     trust: live.trust,
-    lookup: async (pid) => (rec.lookups[pid] = await live.lookup(pid)),
+    lookup: async (pid) => {
+      if (estUsd + worstCaseUsd(1) > CAP_USD) return { status: 429, body: { title: 'Audit cap' } }
+      const res = await live.lookup(pid)
+      estUsd += res.status === 200 ? (billedUsd(res.body) ?? worstCaseUsd(1)) : worstCaseUsd(1)
+      rec.lookups[pid] = res
+      return res
+    },
     conversation: async (r, h, t) => {
+      if (estUsd + worstCaseUsd(100) > CAP_USD) return { status: 429, body: { title: 'Audit cap' } }
       const res = await live.conversation(r, h, t)
+      estUsd += res.status === 200 ? (billedUsd(res.body) ?? worstCaseUsd(100)) : worstCaseUsd(100)
       rec.conversation.push(res)
       return res
     },
@@ -70,7 +82,9 @@ for (const [id, what, url, scope] of CASES) {
   await new Promise((r) => setTimeout(r, 1100)) // search/all allows one request per second
 }
 console.log(`# Live audit, ${new Date().toISOString().slice(0, 10)}\n`)
-console.log('Real public posts through the official X API. Raw responses are in `artifacts/live-raw/` (git-ignored).\n')
+console.log(
+  `Real public posts through the official X API, estimated spend $${estUsd.toFixed(3)} (cap $${CAP_USD}). Raw responses are in \`artifacts/live-raw/\` (git-ignored).\n`,
+)
 console.log('| Case | What | Scope | Status | Reasons | Items | Requests | Replay |')
 console.log('|---|---|---|---|---|---|---|---|')
 for (const r of rows)
