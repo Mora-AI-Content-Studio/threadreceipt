@@ -15,7 +15,9 @@ export function recordedSource(recording: unknown, options: { trust?: 'fixture' 
   const trust = options.trust ?? 'import'
   const parsed = Recording.safeParse(recording)
   if (!parsed.success) {
-    throw new InputError(`Not a valid recording: ${parsed.error.issues[0]?.path.join('.') || 'root'} ${parsed.error.issues[0]?.message ?? ''}`)
+    throw new InputError(
+      `Not a valid recording: ${parsed.error.issues[0]?.path.join('.') || 'root'} ${parsed.error.issues[0]?.message ?? ''}`,
+    )
   }
   const rec = parsed.data
   const missing: RawResponse = { status: 0, body: null }

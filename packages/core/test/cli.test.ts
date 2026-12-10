@@ -1,0 +1,133 @@
+// The CLI runs as a real process: arguments, environment, stdin, files and exit codes.
+import { spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { fixturesDir } from './helpers.ts'
+
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '../src/cli.ts')
+const SECRET = 'sentinel-token-must-never-appear-7f3a'
+
+function cli(args: string[], opts: { env?: Record<string, string>; input?: string } = {}) {
+  return new Promise<{ code: number | null; out: string; err: string }>((done) => {
+    const child = spawn(process.execPath, [CLI, ...args], { env: { PATH: process.env.PATH ?? '', ...opts.env } })
+    let out = ''
+    let err = ''
+    child.stdout.on('data', (d) => (out += d))
+    child.stderr.on('data', (d) => (err += d))
+    child.on('close', (code) => done({ code, out, err }))
+    child.stdin.end(opts.input ?? '')
+  })
+}
+
+const rec = (id: string) => join(fixturesDir, `recordings/${id}.json`)
+const P01 = 'https://x.com/ada_example/status/2060000000000000001'
+
+describe('cli', () => {
+  it('prints help and exits 0', async () => {
+    const r = await cli(['--help'])
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('Exit codes')
+  })
+
+  it('lists every reason from the core list', async () => {
+    const r = await cli(['--reasons'])
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('thread_tail_unverified\tunknown\t')
+  })
+
+  it('exits 2 with a clear message when no token and no import', async () => {
+    const r = await cli([P01])
+    expect(r.code).toBe(2)
+    expect(r.err).toContain('X_BEARER_TOKEN')
+  })
+
+  it('exits 2 on a non-X link', async () => {
+    const r = await cli(['https://example.com/a/status/1', '--import', rec('P01')])
+    expect(r.code).toBe(2)
+  })
+
+  it('an import is never complete: exit 3, status unknown', async () => {
+    const r = await cli([P01, '--import', rec('P01')])
+    expect(r.code).toBe(3)
+    expect(r.out).toContain('status: unknown')
+    expect(r.out).toContain('import_unverified')
+  })
+
+  it('exit 4 when the post is unavailable', async () => {
+    const r = await cli(['https://x.com/ada_example/status/2060000000000000090', '--import', rec('E01'), '--json'])
+    expect(r.code).toBe(4)
+    expect(JSON.parse(r.out).reasons).toEqual(['not_found'])
+  })
+
+  it('wraps pasted text from stdin as user_supplied', async () => {
+    const r = await cli(['--text'], { input: 'pasted words' })
+    expect(r.code).toBe(3)
+    expect(r.out).toContain('status: user_supplied')
+    expect(r.out).toContain('> pasted words')
+  })
+
+  it('writes to a file with -o and refuses a symlink target', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'si-cli-'))
+    const out = join(dir, 'out.md')
+    expect((await cli([P01, '--import', rec('P01'), '-o', out])).code).toBe(3)
+    expect(readFileSync(out, 'utf8')).toContain('schema_version: 1')
+    const victim = join(dir, 'victim.txt')
+    writeFileSync(victim, 'keep me')
+    const link = join(dir, 'link.md')
+    symlinkSync(victim, link)
+    const r = await cli([P01, '--import', rec('P01'), '-o', link])
+    expect(r.code).toBe(2)
+    expect(readFileSync(victim, 'utf8')).toBe('keep me')
+  })
+
+  it('rejects a malformed import with exit 2', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'si-cli-'))
+    const bad = join(dir, 'bad.json')
+    writeFileSync(bad, '{"lookups": 5}')
+    expect((await cli([P01, '--import', bad])).code).toBe(2)
+  })
+})
+
+describe('cli with a live-shaped mock API', () => {
+  let base = ''
+  const seen: string[] = []
+  const server = createServer((req, res) => {
+    seen.push(`${req.url} auth=${req.headers.authorization === `Bearer ${SECRET}` ? 'ok' : 'bad'}`)
+    if (req.url?.includes('/2/tweets/2060000000000000099')) {
+      res.writeHead(401, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ title: 'Unauthorized', detail: `echo ${req.headers.authorization}` }))
+      return
+    }
+    const body = readFileSync(rec('P01'), 'utf8')
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(JSON.parse(body).lookups['2060000000000000001'].body))
+  })
+  beforeAll(async () => {
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()))
+    const addr = server.address()
+    base = typeof addr === 'object' && addr ? `http://127.0.0.1:${addr.port}` : ''
+  })
+  afterAll(() => server.close())
+
+  it('a live single post is complete and sends the token only in the header', async () => {
+    const r = await cli([P01], { env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base } })
+    expect(r.code).toBe(0)
+    expect(r.out).toContain('status: complete')
+    expect(seen.at(-1)).toContain('auth=ok')
+    expect(seen.at(-1)).toContain('post.fields=')
+    expect(seen.at(-1)).not.toContain(SECRET)
+  })
+
+  it('never prints the token, even when the API echoes it back', async () => {
+    const r = await cli(['https://x.com/ada_example/status/2060000000000000099', '--json'], {
+      env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base },
+    })
+    expect(r.code).toBe(4)
+    expect(JSON.parse(r.out).reasons).toEqual(['auth_failed'])
+    expect(r.out + r.err).not.toContain(SECRET)
+  })
+})

@@ -50,7 +50,18 @@ function finish(partial: Omit<IngestResult, 'status' | 'reasons'>, reasons: Reas
   const unique = [...new Set(reasons)]
   const { schemaVersion, source, kind, scope, hints, items, suppliedText, provenance } = partial
   const status = statusFor(unique)
-  return { schemaVersion, source, kind, scope, status, reasons: unique, hints: [...new Set(hints)], items, suppliedText, provenance }
+  return {
+    schemaVersion,
+    source,
+    kind,
+    scope,
+    status,
+    reasons: unique,
+    hints: [...new Set(hints)],
+    items,
+    suppliedText,
+    provenance,
+  }
 }
 
 // The author's own end marker on the last post, for example "5/5". Only this can close a thread's tail.
@@ -65,7 +76,12 @@ export async function ingest(input: IngestInput, options: IngestOptions = {}): P
     return finish(
       {
         ...base(scope, now, 'user-text'),
-        source: { platform: 'x', requestedUrl: input.url ?? null, canonicalUrl: identity?.canonicalUrl ?? null, id: identity?.id ?? null },
+        source: {
+          platform: 'x',
+          requestedUrl: input.url ?? null,
+          canonicalUrl: identity?.canonicalUrl ?? null,
+          id: identity?.id ?? null,
+        },
         kind: 'text',
         items: [],
         suppliedText: paragraphs(input.text),
@@ -75,7 +91,12 @@ export async function ingest(input: IngestInput, options: IngestOptions = {}): P
   }
 
   const identity = parseXUrl(input.url)
-  const source = { platform: 'x' as const, requestedUrl: input.url, canonicalUrl: identity.canonicalUrl, id: identity.id }
+  const source = {
+    platform: 'x' as const,
+    requestedUrl: input.url,
+    canonicalUrl: identity.canonicalUrl,
+    id: identity.id,
+  }
   if (identity.kind === 'article-link') {
     return finish({ ...base(scope, now, options.source?.label ?? 'none'), source, kind: 'article', items: [] }, [
       'article_link_needs_post_url',

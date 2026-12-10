@@ -12,7 +12,10 @@ ajv.addSchema(schema, 'x')
 const lookupSchema = ajv.getSchema('x#/$defs/GetPostsByIdResponse')
 const searchSchema = ajv.getSchema('x#/$defs/SearchPostsAllResponse')
 
-type Rec = { lookups: Record<string, { status: number; body: unknown }>; conversation?: { status: number; body: unknown } }
+type Rec = {
+  lookups: Record<string, { status: number; body: unknown }>
+  conversation?: { status: number; body: unknown }
+}
 
 describe('fixture recordings match X OpenAPI', () => {
   it('loads both response schemas', () => {

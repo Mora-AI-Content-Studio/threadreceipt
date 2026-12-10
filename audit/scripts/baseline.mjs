@@ -1,12 +1,13 @@
 #!/usr/bin/env node
+
 // Gate 1 keyless baseline. Approved by the founder on 2026-12-09: anonymous r.jina.ai, the public FxTwitter API,
 // and competitor websites, on public X URLs only. Stores metrics and hashes, never post text.
 // Optional free-tier keys are read from the environment and never printed: JINA_API_KEY, FIRECRAWL_API_KEY.
 //
 // Usage: node audit/scripts/baseline.mjs audit/scripts/inputs.json > audit/baseline-raw.json
 
-import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 const MAX_REQUESTS = Number(process.env.BASELINE_MAX_REQUESTS ?? 30)
 const UA = 'social-ingest-audit/0.1 (open-source research)'
@@ -47,7 +48,7 @@ async function get(url, headers = {}) {
 // Word-level recall of `reference` inside `candidate`, so we can tell whether a reader returned the post body
 // without storing either text.
 function recall(reference, candidate) {
-  const words = (s) => (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
+  const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
   const ref = words(reference)
   if (ref.length === 0) return null
   const cand = new Set(words(candidate))
@@ -72,7 +73,11 @@ async function fx(input) {
 }
 
 function parseJson(r) {
-  try { return JSON.parse(r.text) } catch { return null }
+  try {
+    return JSON.parse(r.text)
+  } catch {
+    return null
+  }
 }
 
 function extractFxText(r) {
@@ -114,7 +119,8 @@ async function jina(input, referenceText) {
   const headers = { Accept: 'text/plain', 'X-Respond-With': 'markdown' }
   if (process.env.JINA_API_KEY) headers.Authorization = `Bearer ${process.env.JINA_API_KEY}`
   const r = await get(`https://r.jina.ai/${input.url}`, headers)
-  if (r.error || r.skipped) return { error: r.error, skipped: r.skipped, ms: r.ms, keyed: Boolean(process.env.JINA_API_KEY) }
+  if (r.error || r.skipped)
+    return { error: r.error, skipped: r.skipped, ms: r.ms, keyed: Boolean(process.env.JINA_API_KEY) }
   return {
     http: r.status,
     ms: r.ms,
@@ -162,7 +168,7 @@ for (const input of inputs) {
   process.stderr.write(`${input.id} done (${requests} requests)\n`)
 }
 process.stdout.write(
-  JSON.stringify(
+  `${JSON.stringify(
     {
       runAt: new Date().toISOString(),
       node: process.version,
@@ -173,5 +179,5 @@ process.stdout.write(
     },
     null,
     2,
-  ) + '\n',
+  )}\n`,
 )

@@ -1,11 +1,56 @@
 [
-  { "id": "A1", "kind": "article", "url": "https://x.com/addyosmani/status/2128026328871952420", "why": "X Article posted as a status" },
-  { "id": "A2", "kind": "article", "url": "https://x.com/i/article/2128540039353139200", "why": "Article permalink form (/i/article/), not a status URL" },
-  { "id": "A3", "kind": "article", "url": "https://x.com/ClaudeDevs/status/2074208949205881033", "why": "Official account article" },
-  { "id": "T1", "kind": "thread", "url": "https://x.com/bcherny/status/2017742741636321619", "why": "12-post author thread, opener URL" },
-  { "id": "T2", "kind": "thread", "url": "https://x.com/claudeai/status/1957885810075922627", "why": "5-post official thread" },
-  { "id": "L1", "kind": "post", "url": "https://x.com/karpathy/status/2015883857489522876", "why": "Long post (note_tweet, ~6.4k chars)" },
-  { "id": "O1", "kind": "post", "url": "https://x.com/XDevelopers/status/2102535041532186709", "why": "Short official post (control)" },
-  { "id": "D1", "kind": "unknown", "url": "https://x.com/maxxmalist/status/2130456123563991148", "why": "Founder's original example" },
-  { "id": "E1", "kind": "post", "url": "https://x.com/XDevelopers/status/1", "why": "Post ID that does not exist (unavailable case)" }
+  {
+    "id": "A1",
+    "kind": "article",
+    "url": "https://x.com/addyosmani/status/2128026328871952420",
+    "why": "X Article posted as a status"
+  },
+  {
+    "id": "A2",
+    "kind": "article",
+    "url": "https://x.com/i/article/2128540039353139200",
+    "why": "Article permalink form (/i/article/), not a status URL"
+  },
+  {
+    "id": "A3",
+    "kind": "article",
+    "url": "https://x.com/ClaudeDevs/status/2074208949205881033",
+    "why": "Official account article"
+  },
+  {
+    "id": "T1",
+    "kind": "thread",
+    "url": "https://x.com/bcherny/status/2017742741636321619",
+    "why": "12-post author thread, opener URL"
+  },
+  {
+    "id": "T2",
+    "kind": "thread",
+    "url": "https://x.com/claudeai/status/1957885810075922627",
+    "why": "5-post official thread"
+  },
+  {
+    "id": "L1",
+    "kind": "post",
+    "url": "https://x.com/karpathy/status/2015883857489522876",
+    "why": "Long post (note_tweet, ~6.4k chars)"
+  },
+  {
+    "id": "O1",
+    "kind": "post",
+    "url": "https://x.com/XDevelopers/status/2102535041532186709",
+    "why": "Short official post (control)"
+  },
+  {
+    "id": "D1",
+    "kind": "unknown",
+    "url": "https://x.com/maxxmalist/status/2130456123563991148",
+    "why": "Founder's original example"
+  },
+  {
+    "id": "E1",
+    "kind": "post",
+    "url": "https://x.com/XDevelopers/status/1",
+    "why": "Post ID that does not exist (unavailable case)"
+  }
 ]

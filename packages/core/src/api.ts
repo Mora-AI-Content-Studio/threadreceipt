@@ -33,7 +33,11 @@ export type ApiPost = z.infer<typeof ApiPost>
 const ApiUser = z.object({ id: z.string(), name: z.string().optional(), username: z.string().optional() })
 export type ApiUser = z.infer<typeof ApiUser>
 
-const Problem = z.object({ type: z.string().optional(), resource_id: z.string().optional(), title: z.string().optional() })
+const Problem = z.object({
+  type: z.string().optional(),
+  resource_id: z.string().optional(),
+  title: z.string().optional(),
+})
 
 const Includes = z
   .object({ users: z.array(ApiUser).nullish(), posts: z.array(ApiPost).nullish(), tweets: z.array(ApiPost).nullish() })

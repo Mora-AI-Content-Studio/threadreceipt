@@ -14,7 +14,10 @@ export function authorOf(post: ApiPost, users: readonly ApiUser[]): Author {
 }
 
 /** Replace t.co links with their expanded URL. Entity offsets count Unicode code points. */
-function expandLinks(text: string, urls: readonly { start: number; end: number; url?: string | undefined; expanded_url?: string | null | undefined }[]): string {
+function expandLinks(
+  text: string,
+  urls: readonly { start: number; end: number; url?: string | undefined; expanded_url?: string | null | undefined }[],
+): string {
   const chars = Array.from(text)
   const sorted = [...urls].sort((a, b) => b.start - a.start)
   for (const u of sorted) {
@@ -37,7 +40,8 @@ export function paragraphs(text: string): Block[] {
 
 function postText(post: ApiPost, reasons: Reason[]): string {
   if (post.note_post?.text) return expandLinks(post.note_post.text, post.note_post.entities?.urls ?? [])
-  if (TRUNCATION_MARK.test(post.text) && Array.from(post.text).length >= TRUNCATED_MIN_LENGTH) reasons.push('text_truncated')
+  if (TRUNCATION_MARK.test(post.text) && Array.from(post.text).length >= TRUNCATED_MIN_LENGTH)
+    reasons.push('text_truncated')
   return expandLinks(post.text, post.entities?.urls ?? [])
 }
 
@@ -71,7 +75,12 @@ export function toItem(
     const q = includedPosts.find((p) => p.id === quoteRef.id)
     if (q) {
       const qAuthor = authorOf(q, users)
-      quoted = { id: q.id, url: postUrl(q.id, qAuthor.handle), author: qAuthor, blocks: paragraphs(postText(q, reasons)) }
+      quoted = {
+        id: q.id,
+        url: postUrl(q.id, qAuthor.handle),
+        author: qAuthor,
+        blocks: paragraphs(postText(q, reasons)),
+      }
     } else {
       reasons.push('quoted_post_unavailable')
     }

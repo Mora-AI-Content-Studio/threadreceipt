@@ -5,11 +5,27 @@ export type Status = (typeof STATUSES)[number]
 
 export const REASONS = [
   // Nothing in scope was retrieved.
-  { code: 'not_found', status: 'unavailable', text: 'The post was not found. It may have been deleted, or the link may be wrong.' },
-  { code: 'not_authorized', status: 'unavailable', text: 'The post is from a protected account or is otherwise not visible to this key.' },
-  { code: 'resource_unavailable', status: 'unavailable', text: 'X reports the post as unavailable, for example withheld or from a suspended account.' },
+  {
+    code: 'not_found',
+    status: 'unavailable',
+    text: 'The post was not found. It may have been deleted, or the link may be wrong.',
+  },
+  {
+    code: 'not_authorized',
+    status: 'unavailable',
+    text: 'The post is from a protected account or is otherwise not visible to this key.',
+  },
+  {
+    code: 'resource_unavailable',
+    status: 'unavailable',
+    text: 'X reports the post as unavailable, for example withheld or from a suspended account.',
+  },
   { code: 'rate_limited', status: 'unavailable', text: 'The X rate limit was reached. Try again later.' },
-  { code: 'auth_failed', status: 'unavailable', text: 'The X API key was rejected or lacks access. Check X_BEARER_TOKEN.' },
+  {
+    code: 'auth_failed',
+    status: 'unavailable',
+    text: 'The X API key was rejected or lacks access. Check X_BEARER_TOKEN.',
+  },
   { code: 'quota_exhausted', status: 'unavailable', text: 'The X API credits for this key are used up.' },
   { code: 'upstream_error', status: 'unavailable', text: 'X returned an error, so nothing was retrieved.' },
   { code: 'not_in_recording', status: 'unavailable', text: 'The recording has no response for this post.' },
@@ -19,10 +35,22 @@ export const REASONS = [
     text: 'This is an article reader link with no post ID. Open the article on X, choose Share, then Copy link, and use that post link.',
   },
   // Pasted by the user.
-  { code: 'user_supplied_text', status: 'user_supplied', text: 'This text was pasted by the user and was not checked against X.' },
+  {
+    code: 'user_supplied_text',
+    status: 'user_supplied',
+    text: 'This text was pasted by the user and was not checked against X.',
+  },
   // Something in scope is known to be missing.
-  { code: 'text_truncated', status: 'partial', text: 'The post text ends in a truncation mark and the full text was not returned.' },
-  { code: 'quoted_post_unavailable', status: 'partial', text: 'The post quotes another post that could not be retrieved.' },
+  {
+    code: 'text_truncated',
+    status: 'partial',
+    text: 'The post text ends in a truncation mark and the full text was not returned.',
+  },
+  {
+    code: 'quoted_post_unavailable',
+    status: 'partial',
+    text: 'The post quotes another post that could not be retrieved.',
+  },
   { code: 'poll_not_included', status: 'partial', text: 'The post has a poll, which is not included.' },
   { code: 'thread_gap', status: 'partial', text: "At least one post in the author's thread could not be retrieved." },
   {

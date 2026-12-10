@@ -1,0 +1,20 @@
+{
+  "runId": "2026-12-10T03-00-15-019Z-0d66052",
+  "commit": "0d66052",
+  "metrics": {
+    "cases": 26,
+    "heldout": 5,
+    "shapeUnverified": 6,
+    "statusAccuracy": 26,
+    "reasonAccuracy": 26,
+    "itemsExact": 26,
+    "itemsChecked": 26,
+    "goldExact": 5,
+    "goldChecked": 5,
+    "falseComplete": 0,
+    "falseCompleteOfMarkedComplete": "0/9",
+    "falseCompleteOfIncomplete": "0/17",
+    "coverage": "9/9",
+    "heldoutStatusAccuracy": "5/5"
+  }
+}

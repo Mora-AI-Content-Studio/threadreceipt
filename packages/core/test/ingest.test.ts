@@ -48,7 +48,10 @@ describe('ingest invariants', () => {
   it('post scope makes one request and no thread search', async () => {
     const c = manifest.cases.find((x) => x.id === 'T01')
     if (!c) throw new Error('T01 missing')
-    const result = await ingest({ url: c.url }, { source: recordedSource(loadRecording(c), { trust: 'fixture' }), scope: 'post', now: NOW })
+    const result = await ingest(
+      { url: c.url },
+      { source: recordedSource(loadRecording(c), { trust: 'fixture' }), scope: 'post', now: NOW },
+    )
     expect(result.provenance.requests).toBe(1)
     expect(result.items.map((i) => i.id)).toEqual(['2060000000000000010'])
     expect(result.status).toBe('complete')
@@ -80,7 +83,10 @@ describe('ingest invariants', () => {
   it('the default scope is a single post', async () => {
     const c = manifest.cases.find((x) => x.id === 'T01')
     if (!c) throw new Error('T01 missing')
-    const result = await ingest({ url: c.url }, { source: recordedSource(loadRecording(c), { trust: 'fixture' }), now: NOW })
+    const result = await ingest(
+      { url: c.url },
+      { source: recordedSource(loadRecording(c), { trust: 'fixture' }), now: NOW },
+    )
     expect(result.scope).toBe('post')
     expect(result.provenance.requests).toBe(1)
   })

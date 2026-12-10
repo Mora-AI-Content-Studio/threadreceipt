@@ -19,7 +19,8 @@ export function parseXUrl(raw: string): XUrl {
   } catch {
     throw new InputError('That is not a link. Paste an X post link, for example https://x.com/user/status/123.')
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new InputError('Only http and https links are supported.')
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    throw new InputError('Only http and https links are supported.')
   if (url.username || url.password) throw new InputError('Links with a username or password are not supported.')
   if (url.port) throw new InputError('Links with a port number are not supported.')
   if (!HOSTS.has(url.hostname.toLowerCase())) throw new InputError('Only x.com and twitter.com links are supported.')

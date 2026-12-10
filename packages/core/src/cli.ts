@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// CLI transport. Owns argv, environment, stdin, file writes and exit codes; all conversion happens in the core.
+import { lstat, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { InputError } from './errors.ts'
+import { ingest } from './ingest.ts'
+import { HINTS, REASONS, type Status } from './reasons.ts'
+import { render } from './render.ts'
+import { recordedSource, xApiSource } from './sources.ts'
+import type { IngestInput, XSource } from './types.ts'
+
+const EXIT: Record<Status, number> = { complete: 0, partial: 3, unknown: 3, user_supplied: 3, unavailable: 4 }
+const USAGE = 2
+const INTERNAL = 1
+
+const HELP = `social-ingest: turn an X post or thread into Markdown or JSON that says what it did and didn't get.
+
+Usage
+  social-ingest <x-post-url> [--thread] [--json] [-o file]
+  social-ingest <x-post-url> --import response.json     use a saved official-API response (never "complete")
+  social-ingest --text [<x-post-url>] < pasted.txt      wrap pasted text, marked as not checked against X
+
+Options
+  --thread        include the author's thread (up to 3 requests; default is the single post)
+  --json          print JSON instead of Markdown
+  -o, --output    write to a file instead of stdout
+  --import FILE   read a recording ({ "lookups": {...}, "conversation": {...} }) instead of calling X
+  --text          read pasted text from stdin
+  --reasons       list every status reason and exit
+  -h, --help      show this help
+
+Environment
+  X_BEARER_TOKEN  official X API bearer token (needed unless --import or --text). Never printed.
+
+Exit codes
+  0 complete   3 partial, unknown or pasted text   4 unavailable   2 usage error   1 internal error
+`
+
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = []
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer)
+  return Buffer.concat(chunks).toString('utf8')
+}
+
+async function safeWrite(path: string, data: string): Promise<void> {
+  const target = resolve(path)
+  const info = await lstat(target).catch(() => null)
+  if (info?.isSymbolicLink()) throw new InputError(`Refusing to write through a symbolic link: ${path}`)
+  if (info?.isDirectory()) throw new InputError(`Output path is a directory: ${path}`)
+  await writeFile(target, data, { encoding: 'utf8', mode: 0o644 })
+}
+
+export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<number> {
+  let args: ReturnType<typeof parse>
+  try {
+    args = parse(argv)
+  } catch (err) {
+    process.stderr.write(`${(err as Error).message}\n\n${HELP}`)
+    return USAGE
+  }
+  const { values, positionals } = args
+  if (values.help) {
+    process.stdout.write(HELP)
+    return 0
+  }
+  if (values.reasons) {
+    for (const r of REASONS) process.stdout.write(`${r.code}\t${r.status}\t${r.text}\n`)
+    for (const h of HINTS) process.stdout.write(`${h.code}\thint\t${h.text}\n`)
+    return 0
+  }
+
+  const url = positionals[0]
+  try {
+    let input: IngestInput
+    let source: XSource | undefined
+    if (values.text) {
+      input = url ? { text: await readStdin(), url } : { text: await readStdin() }
+    } else {
+      if (!url) throw new InputError('Give an X post link.')
+      input = { url }
+      if (values.import) {
+        source = recordedSource(JSON.parse(await readFile(values.import, 'utf8')), { trust: 'import' })
+      } else {
+        const token = env.X_BEARER_TOKEN?.trim()
+        if (!token) throw new InputError('Set X_BEARER_TOKEN to an official X API bearer token, or use --import.')
+        source = xApiSource(token, env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {})
+      }
+    }
+    const result = await ingest(input, { source, scope: values.thread ? 'thread' : 'post' })
+    const output = render(result, values.json ? 'json' : 'markdown')
+    if (values.output) {
+      await safeWrite(values.output, output)
+      process.stderr.write(`${result.status}: wrote ${values.output}\n`)
+    } else {
+      process.stdout.write(output)
+    }
+    return EXIT[result.status]
+  } catch (err) {
+    if (err instanceof InputError || err instanceof SyntaxError) {
+      process.stderr.write(`${err.message}\n`)
+      return USAGE
+    }
+    process.stderr.write(`Internal error: ${(err as Error)?.name ?? 'unknown'}\n`)
+    return INTERNAL
+  }
+}
+
+function parse(argv: string[]) {
+  return parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      thread: { type: 'boolean' },
+      json: { type: 'boolean' },
+      output: { type: 'string', short: 'o' },
+      import: { type: 'string' },
+      text: { type: 'boolean' },
+      reasons: { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  })
+}
+
+const invokedDirectly = import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('/social-ingest')
+if (invokedDirectly) {
+  main(process.argv.slice(2), process.env).then((code) => {
+    process.exitCode = code
+  })
+}

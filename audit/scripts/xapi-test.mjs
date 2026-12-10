@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 // Capped official X API test, approved by the founder on 2026-12-09 (hard cap $2).
 // Questions: (1) does `article` return the body, and in what shape? (2) does note_post return long posts? (3) can
 // full-archive search rebuild an older author thread, and what does it cost? (4) are expanded authors billed?
@@ -10,8 +11,8 @@
 //   X_BEARER_TOKEN="$(grep '^X_BEARER_TOKEN=' .env.local | cut -d= -f2-)" \
 //     node audit/scripts/xapi-test.mjs audit/scripts/inputs.json audit/xapi-test.jsonl
 
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 
 const token = process.env.X_BEARER_TOKEN
 const [inputsPath, outPath] = process.argv.slice(2)
@@ -29,7 +30,7 @@ const BUDGET_USD = 2
 let estUsd = 0
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
 writeFileSync(outPath, '')
-const log = (row) => appendFileSync(outPath, JSON.stringify({ at: new Date().toISOString(), ...row }) + '\n')
+const log = (row) => appendFileSync(outPath, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`)
 
 async function call(path) {
   if (estUsd >= BUDGET_USD - 0.25) return { skipped: 'budget' }
@@ -40,7 +41,9 @@ async function call(path) {
       signal: AbortSignal.timeout(20_000),
     })
     const body = await res.json().catch(() => null)
-    const posts = (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) + (body?.includes?.posts?.length ?? body?.includes?.tweets?.length ?? 0)
+    const posts =
+      (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) +
+      (body?.includes?.posts?.length ?? body?.includes?.tweets?.length ?? 0)
     const users = body?.includes?.users?.length ?? 0
     estUsd += posts * 0.005 + users * 0.01
     return { http: res.status, ms: Math.round(performance.now() - started), body, posts, users }
@@ -98,7 +101,9 @@ for (const input of inputs) {
   const handle = /x\.com\/([A-Za-z0-9_]{1,15})\/status\//.exec(input.url)?.[1]
   if (input.kind === 'thread' && d?.conversation_id && handle) {
     const q = encodeURIComponent(`conversation_id:${d.conversation_id} from:${handle}`)
-    const t = await call(`/2/tweets/search/all?query=${q}&max_results=100&post.fields=conversation_id,created_at&expansions=referenced_posts`)
+    const t = await call(
+      `/2/tweets/search/all?query=${q}&max_results=100&post.fields=conversation_id,created_at&expansions=referenced_posts`,
+    )
     log({
       step: 'thread-search-all',
       id: input.id,
