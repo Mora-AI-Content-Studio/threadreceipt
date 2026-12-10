@@ -1,17 +1,17 @@
-<!-- Copy of artifacts/evals/2026-12-10T03-36-50-808Z-3f035e7/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
+<!-- Copy of artifacts/evals/2026-12-10T03-45-55-964Z-4d8e850/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
 
-# Offline eval 2026-12-10T03-36-50-808Z-3f035e7
+# Offline eval 2026-12-10T03-45-55-964Z-4d8e850
 
 Fixtures only: synthetic, authored cases. This shows the status rules are implemented. It does not show that live
 results are honest (ADR 0006).
 
-- Cases: 42 (9 held out; 10 with unverified response shapes)
-- Status correct: 42/42; reasons exact: 42/42
+- Cases: 44 (9 held out; 10 with unverified response shapes)
+- Status correct: 44/44; reasons exact: 44/44
 - Held-out status correct: 9/9
-- Items exact: 41/41; gold Markdown exact: 7/7
-- False complete: 0/14 of results marked complete, 0/28 of incomplete cases
-- Coverage (complete when it should be): 14/14
-- Render p95: 0.035 ms (darwin, Node v26.7.0)
+- Items exact: 43/43; gold Markdown exact: 8/8
+- False complete: 0/16 of results marked complete, 0/28 of incomplete cases
+- Coverage (complete when it should be): 16/16
+- Render p95: 0.021 ms (darwin, Node v26.7.0)
 - Regressions: none
 
 | Case | Split | Covers | Expected | Got | Reasons | Gold |
@@ -58,3 +58,5 @@ results are honest (ADR 0006).
 | T11 | heldout | gap followed by two posts is not a branch | partial | partial | ok |  |
 | T12 | dev | author's side chain under a reply to someone else is excluded | complete | complete | ok |  |
 | P16 | heldout | post with no author | partial | partial | ok |  |
+| I05 | dev | vertical tab, form feed, separators, escape and tag characters | complete | complete | ok | ok |
+| M02 | dev | link names a different account than the author | complete | complete | ok |  |

@@ -11,7 +11,7 @@ async function result(id: string) {
 }
 
 describe('render markdown matches hand-written gold', () => {
-  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04']) {
+  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04', 'I05']) {
     it(id, async () => {
       const gold = readFileSync(join(fixturesDir, `gold/${id}.md`), 'utf8')
       expect(render(await result(id), 'markdown')).toBe(gold)
@@ -48,18 +48,28 @@ describe('render invariants on every fixture', () => {
         /^Pasted text follows\./,
         /^\*No text was returned/,
       ]
-      for (const line of body.split(/\r\n|\r|\n|\u2028|\u2029|\u0085/).filter((l) => l.length)) {
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: splitting on every line break is the point
+      for (const line of body.split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/).filter((l) => l.length)) {
         expect(
           TOP.some((re) => re.test(line)),
           `unexpected top-level line: ${line}`,
         ).toBe(true)
       }
+      // No control characters other than newlines survive into the Markdown (terminal escapes, tag characters).
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: matching control characters is the point
+      expect(body).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u{E0000}-\u{E007F}]/u)
       const headings = body.split('\n').filter((l) => l.startsWith('## ')).length
       expect(headings).toBe(r.items.length + (r.suppliedText ? 1 : 0))
       // Every line of source text is inside a blockquote: no source line can stand at the top level.
       for (const item of r.items) {
         for (const block of item.blocks) {
-          for (const line of block.text.split('\n').filter((l) => l.trim())) {
+          // Rendered lines show hidden characters as code points, so compare against the same form.
+          const shown = block.text.replace(
+            // biome-ignore lint/suspicious/noControlCharactersInRegex: matching control characters is the point
+            /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u{E0000}-\u{E007F}]/gu,
+            (c) => `[U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}]`,
+          )
+          for (const line of shown.split('\n').filter((l) => l.trim())) {
             expect(body).toContain(`> ${line}`)
             expect(body.split('\n')).not.toContain(line)
           }

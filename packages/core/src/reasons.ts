@@ -106,6 +106,10 @@ export type Reason = (typeof REASONS)[number]['code']
 export const HINTS = [
   { code: 'in_thread', text: 'This post is part of a thread. Ask for the thread to get the other posts.' },
   { code: 'edited', text: 'This post was edited. The latest version is shown.' },
+  {
+    code: 'handle_mismatch',
+    text: 'The link named a different account than the one that wrote the post. The source URL uses the real author.',
+  },
 ] as const
 
 export type Hint = (typeof HINTS)[number]['code']

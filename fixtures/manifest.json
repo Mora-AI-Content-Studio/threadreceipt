@@ -722,6 +722,39 @@
         ]
       },
       "recording": "recordings/P16.json"
+    },
+    {
+      "id": "I05",
+      "split": "dev",
+      "covers": "vertical tab, form feed, separators, escape and tag characters",
+      "url": "https://x.com/ada_example/status/2060000000000000074",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000074"
+        ]
+      },
+      "recording": "recordings/I05.json"
+    },
+    {
+      "id": "M02",
+      "split": "dev",
+      "covers": "link names a different account than the author",
+      "url": "https://x.com/ben_sample/status/2060000000000000001",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000001"
+        ],
+        "hints": [
+          "handle_mismatch"
+        ]
+      },
+      "recording": "recordings/M02.json"
     }
   ]
 }

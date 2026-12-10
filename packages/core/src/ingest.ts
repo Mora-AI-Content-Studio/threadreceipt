@@ -141,6 +141,12 @@ async function fetchAndAssemble(
   const users = [...focal.users]
   const included = [...focal.posts]
   const focalItem = toItem(focal.post, users, included, reasons)
+  // X looks posts up by id only, so a link can name any account. Report the real author's URL.
+  const realHandle = focalItem.author.handle
+  if (urlHandle && realHandle && urlHandle.toLowerCase() !== realHandle.toLowerCase()) {
+    hints.push('handle_mismatch')
+    source = { ...source, canonicalUrl: focalItem.url }
+  }
   const kindOf = (items: Item[]) => (isArticle(focal.post) ? 'article' : items.length > 1 ? 'thread' : 'post')
 
   if ((focal.post.edit_history_post_ids?.length ?? 0) > 1) hints.push('edited')
@@ -233,11 +239,17 @@ async function fetchAndAssemble(
     placed.add(p.id)
     last = p
   }
+  // Self-replies by parent, oldest first, built once so assembly stays linear in the number of posts.
+  const children = new Map<string, ApiPost[]>()
+  for (const p of [...selfReplies].sort(byTime)) {
+    const parent = repliedTo(p)
+    if (parent) children.set(parent, [...(children.get(parent) ?? []), p])
+  }
   // Follow the earliest self-reply at each step from a post already placed.
   const walkFrom = (id: string) => {
     let cursor = id
     for (;;) {
-      const next = selfReplies.filter((p) => repliedTo(p) === cursor && !placed.has(p.id)).sort(byTime)[0]
+      const next = children.get(cursor)?.find((p) => !placed.has(p.id))
       if (!next) return
       place(next)
       cursor = next.id

@@ -13,8 +13,17 @@ import type { Block, IngestResult, Item } from './types.ts'
 // Bidi controls and marks can make text read differently than it is stored. Show them instead of applying them.
 const BIDI = /[؜‎‏‪-‮⁦-⁩]/gu
 
+// Control characters (terminal escapes and the like, except newline and tab) and invisible tag characters, which
+// can carry hidden text to a model, are shown too.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this matches
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u{E0000}-\u{E007F}]/gu
+
+function codePoint(c: string): string {
+  return `[U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}]`
+}
+
 function visible(text: string): string {
-  return text.replace(BIDI, (c) => `[U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}]`)
+  return text.replace(BIDI, codePoint).replace(HIDDEN, codePoint)
 }
 
 function quote(blocks: Block[]): string {
@@ -31,7 +40,7 @@ function quote(blocks: Block[]): string {
 // Display names are free text shown outside the blockquote. Escape Markdown and the characters our own byline uses
 // (parentheses, @, ·, :) so a name can't imitate a handle, a timestamp, a link or HTML.
 function inlineText(text: string): string {
-  return visible(text).replace(/[\\`*_[\]()<>#|!~@·:&]/gu, (c) => `\\${c}`)
+  return visible(text).replace(/[\\`*_[\]()<>#|!~@·・•∙:&]/gu, (c) => `\\${c}`)
 }
 
 function byline(author: Item['author']): string {

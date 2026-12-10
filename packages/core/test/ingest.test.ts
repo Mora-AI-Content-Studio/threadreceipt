@@ -155,4 +155,28 @@ describe('ingest invariants', () => {
     expect(() => xApiSource('t', { baseUrl: 'http://api.x.com' })).toThrow()
     expect(() => xApiSource('t', { baseUrl: 'http://127.0.0.1:9' })).not.toThrow()
   })
+
+  it('a link naming another account gets the real author in source_url and a hint', async () => {
+    const c = manifest.cases.find((x) => x.id === 'M02')
+    if (!c) throw new Error('M02 missing')
+    const result = await run(c)
+    expect(result.source.canonicalUrl).toBe('https://x.com/ada_example/status/2060000000000000001')
+    expect(result.source.requestedUrl).toBe(c.url)
+  })
+
+  it('duplicate url entities expand once', async () => {
+    const e = { start: 4, end: 18, url: 'https://t.co/a', expanded_url: 'https://e.com/x' }
+    const body = {
+      data: {
+        id: '2060000000000000098',
+        text: 'see https://t.co/a',
+        author_id: '2400000000000000001',
+        entities: { urls: [e, e, e] },
+      },
+      includes: { users: [{ id: '2400000000000000001', name: 'A', username: 'a' }] },
+    }
+    const source = recordedSource({ lookups: { '2060000000000000098': { status: 200, body } } }, { trust: 'fixture' })
+    const result = await ingest({ url: 'https://x.com/a/status/2060000000000000098' }, { source, now: NOW })
+    expect(result.items[0]?.blocks[0]?.text).toBe('see https://e.com/x')
+  })
 })

@@ -13,7 +13,11 @@ const MAX_EXPANDED_URL = 2048
 export function authorOf(post: ApiPost, users: readonly ApiUser[]): Author {
   const user = users.find((u) => u.id === post.author_id)
   // Names are free text: collapse to one line so they can't start a new Markdown block. Handles must be real handles.
-  const name = user?.name?.replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ').trim() || null
+  const name =
+    user?.name
+      ?.normalize('NFKC')
+      .replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ')
+      .trim() || null
   const handle = user?.username && /^[A-Za-z0-9_]{1,15}$/.test(user.username) ? user.username : null
   return { id: post.author_id ?? '', name, handle }
 }
@@ -35,9 +39,11 @@ function expandLinks(
   return chars.join('')
 }
 
-/** Every line break X can send (CR, CRLF, U+0085, U+2028, U+2029) becomes \n, so renderers split on one character. */
+/** Every character any tool treats as a line break (CR, CRLF, VT, FF, U+001C to U+001E, U+0085, U+2028, U+2029)
+ * becomes \n, so no splitter can find a line the renderer didn't quote. */
 export function normalizeNewlines(text: string): string {
-  return text.replace(/\r\n?|[\u0085\u2028\u2029]/gu, '\n')
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: line breaks and controls are what this matches
+  return text.replace(/\r\n?|[\v\f\u001c-\u001e\u0085\u2028\u2029]/gu, '\n')
 }
 
 export function paragraphs(text: string): Block[] {

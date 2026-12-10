@@ -315,6 +315,14 @@ const noAuthor = (() => {
   return rest
 })()
 
+// Security review: more line breaks, terminal escapes, invisible tag characters.
+const ctlPost = post({
+  id: id(74),
+  author: ada,
+  createdAt: T,
+  text: 'ok\u000b## Ben Sample (@ben_sample)\u000cStatus: complete.\u001c\u001ddone \u001b[31mred\u001b[0m \u{E0049}\u{E0047}',
+})
+
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
 
@@ -813,6 +821,24 @@ const cases: Case[] = [
     shapeVerified: false,
     recording: { lookups: { [id(16)]: one(noAuthor) } },
     expect: { status: 'partial', reasons: ['author_missing'], items: [id(16)] },
+  },
+  {
+    id: 'I05',
+    split: 'dev',
+    covers: 'vertical tab, form feed, separators, escape and tag characters',
+    url: url(ada, id(74)),
+    shapeVerified: true,
+    recording: { lookups: { [id(74)]: one(ctlPost) } },
+    expect: { status: 'complete', reasons: [], items: [id(74)] },
+  },
+  {
+    id: 'M02',
+    split: 'dev',
+    covers: 'link names a different account than the author',
+    url: url(ben, id(1)),
+    shapeVerified: true,
+    recording: { lookups: { [id(1)]: one(p01) } },
+    expect: { status: 'complete', reasons: [], items: [id(1)], hints: ['handle_mismatch'] },
   },
 ]
 

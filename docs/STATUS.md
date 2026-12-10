@@ -116,11 +116,48 @@ Not done, and why:
 - Live behaviour: unknown until the keyed test. Article and `article_title` shapes, error bodies and whether
   `author_id` comes back without being in `post.fields` are unverified (9 fixtures flagged).
 
+## Gate 3 log, round 2: advisor, /code-review, security review, Arc audits (2026-12-09)
+
+- Advisor: a side chain under the author's reply to someone else was reported as a gap (T12); a post with no author
+  was `complete` (P16); a fresh clone failed `pnpm typecheck`. All fixed test first.
+- `/code-review` (gstack skill, high, on `a52defe..HEAD`): 11 findings. 6 had already been fixed by then; the other 5
+  are fixed (raw API imports, a marker on pasted text, the skill's real command, Node versions, SECURITY.md claims).
+- `/security-review` can't run here (it needs `origin/HEAD`, and the repo has no remote by design). An Opus subagent
+  reviewed the same range instead (`docs/reviews/2026-12-09-security-review.md`): 3 medium, 5 low. Fixed except raw
+  HTML in quoted text, which is accepted and documented. The resolution table is in the review.
+- Arc Pro accessibility, responsive and motion audits: run as Playwright and axe checks (WCAG 2.2 AA, both themes,
+  keyboard, 44px touch, 320px reflow, reduced motion). Fixes are in `apps/web/app/theme.css`. Details, references
+  and the Arc checklist result are in `docs/design/page-plan.md`.
+- The capped X API test sends the core's exact query and has a worst-case budget guard.
+
+Final commands, with exit codes:
+
+| Command | Exit | Result |
+|---|---|---|
+| `machine-lock pnpm typecheck` (builds the core first) | 0 | core and web |
+| `machine-lock pnpm lint` | 0 | 47 files |
+| `machine-lock pnpm test` | 0 | 254 tests, 6 files |
+| `node packages/core/scripts/eval-offline.ts` | 0 | 44/44 status, 0 false complete (0/16 marked complete, 0/28 incomplete), coverage 16/16; report in `docs/eval-report.md` |
+| `machine-lock pnpm e2e` (builds, then Playwright; `PW_CHROMIUM_PATH` set) | 0 | 60 passed, 4 skipped (clipboard and download on desktop only; keyboard on desktop; touch on phone) |
+
+Screenshots: 21 in `artifacts/screens/web/` (empty, complete, long text, partial, not verified, article, unavailable,
+input error, live-off, JSON and dark mode, at 1440x900 and 390x844).
+
+Not done, and why:
+- gstack `/design-review` and `/qa`: not run. Their checks are covered by the Arc audits and the Playwright and axe
+  suite above, and both need an interactive browser session. They are worth running once a live preview exists.
+- No screenshot of the loading state (too fast on synthetic data) or of the internal-error state (no way to trigger
+  it from the UI). Both are implemented and covered by unit tests.
+- The second accent wasn't checked visually.
+- Live behaviour is unknown until the keyed X API test runs. 10 fixtures are flagged as unverified shapes.
+
 ## Next action
 
 1. Founder: add `X_BEARER_TOKEN` to `.env.local`, then run `audit/scripts/xapi-test.mjs` (cap $2). Its results
    decide the article handling, confirm the field names, and turn the 9 unverified fixture shapes into recorded ones.
 2. Founder decisions: repo owner, licence (MIT recommended), name ("threadmark" is taken), Arc Pro in the public
    app (not needed: the page uses free components only), and whether to draft the x-md upstream PR.
-3. After those: Arc Pro accessibility audit, a small live audit set checked by a person against x.com, then publish
+3. Founder: `/grill-with-docs` is due, to stress-test ADR 0002's status rules and seed `GLOSSARY.md`. The thread-tail
+   rule means `--thread` returns "not verified" for most real threads; confirm that's acceptable.
+4. After those: a small live audit set checked by a person against x.com, then publish
    the CLI so the skill and the site can point to a real install command.

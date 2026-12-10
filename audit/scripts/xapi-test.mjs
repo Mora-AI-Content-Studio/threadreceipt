@@ -28,21 +28,37 @@ if (!inputsPath || !outPath) {
 }
 
 // Conservative estimate: $0.005 per returned post, $0.010 per returned user (audit/primary-sources.md section 1).
+// Thread searches use max_results=25 (the tool uses 100): the test threads have 12 and 5 posts, and 25 keeps the
+// worst case of each search at $0.53, so both fit under the cap.
 const BUDGET_USD = 2
 let estUsd = 0
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
 writeFileSync(outPath, '')
 const log = (row) => appendFileSync(outPath, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`)
 
+// Worst case per call: every post and user the request could return. A call runs only if it can't cross the cap,
+// and a call whose cost can't be read (timeout, non-JSON) is charged at its worst case.
+const worstCase = (path) => {
+  const n = Number(new URLSearchParams(path.split('?')[1] ?? '').get('max_results') ?? 1)
+  // Expansions can add referenced posts and their authors; allow up to 10 of each per request on top.
+  return n * (0.005 + 0.01) + 10 * (0.005 + 0.01)
+}
+
 async function call(path) {
-  if (estUsd >= BUDGET_USD - 0.25) return { skipped: 'budget' }
+  const worst = worstCase(path)
+  if (estUsd + worst > BUDGET_USD) return { skipped: 'budget' }
   const started = performance.now()
   try {
     const res = await fetch(`https://api.x.com${path}`, {
       headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'social-ingest-audit/0.1' },
       signal: AbortSignal.timeout(20_000),
+      redirect: 'error',
     })
     const body = await res.json().catch(() => null)
+    if (body === null) {
+      estUsd += worst
+      return { http: res.status, ms: Math.round(performance.now() - started), body, posts: 0, users: 0 }
+    }
     const posts =
       (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) +
       (body?.includes?.posts?.length ?? body?.includes?.tweets?.length ?? 0)
@@ -50,6 +66,7 @@ async function call(path) {
     estUsd += posts * 0.005 + users * 0.01
     return { http: res.status, ms: Math.round(performance.now() - started), body, posts, users }
   } catch (err) {
+    estUsd += worst
     return { error: String(err?.name ?? err), ms: Math.round(performance.now() - started) }
   }
 }
@@ -121,7 +138,7 @@ for (const input of inputs) {
   const handle = /x\.com\/([A-Za-z0-9_]{1,15})\/status\//.exec(input.url)?.[1]
   if (input.kind === 'thread' && d?.conversation_id && handle) {
     const q = encodeURIComponent(`conversation_id:${d.conversation_id} from:${handle}`)
-    const t = await call(`/2/tweets/search/all?query=${q}&max_results=100&${FIELDS}`)
+    const t = await call(`/2/tweets/search/all?query=${q}&max_results=25&${FIELDS}`)
     log({
       step: 'thread-search-all',
       id: input.id,
