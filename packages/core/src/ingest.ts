@@ -204,16 +204,20 @@ async function fetchAndAssemble(
   const byTime = (a: ApiPost, b: ApiPost) =>
     (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)
 
-  // Where the thread starts. Usually the conversation root. When the root is someone else's post, the thread starts
-  // at the author's own post that replied to someone else; the other author's posts are never emitted.
-  let start: ApiPost | null = ownRoot
+  // Where the thread starts: walk up from the linked post through the author's self-replies. If that reaches the
+  // author's own root, the thread is the root's chain. If it stops at the author's reply to someone else (a side
+  // chain, or a thread under another author's root), the thread starts there. Other authors' posts are never emitted.
+  let top = focal.post
   let startGap: string | null = null
-  if (!start && root) {
-    let cur = focal.post
-    const seen = new Set<string>([cur.id])
+  {
+    const seen = new Set<string>([top.id])
     for (;;) {
-      const parentId = repliedTo(cur)
-      if (!isSelfReply(cur) || !parentId) break
+      const parentId = repliedTo(top)
+      if (!isSelfReply(top) || !parentId) break
+      if (ownRoot && parentId === ownRoot.id) {
+        top = ownRoot
+        break
+      }
       const parent = byId.get(parentId)
       if (!parent) {
         startGap = parentId
@@ -225,9 +229,19 @@ async function fetchAndAssemble(
         break
       }
       seen.add(parent.id)
-      cur = parent
+      top = parent
     }
-    start = cur
+  }
+  let start: ApiPost | null
+  if (ownRoot && (top.id === ownRoot.id || startGap)) {
+    // The linked post belongs under the author's root; a missing parent is found as a gap below.
+    start = ownRoot
+    startGap = null
+  } else if (!root && startGap) {
+    // The root couldn't be retrieved and the chain runs into it: the start is missing.
+    start = null
+  } else {
+    start = top
   }
 
   const items: Item[] = []
@@ -264,20 +278,20 @@ async function fetchAndAssemble(
     reasons.push('thread_gap')
   }
 
-  // Self-replies not reached yet, oldest first. A parent absent from everything retrieved is a gap; a placed parent
-  // means the author branched; a parent that was retrieved but isn't in the thread (the author's reply to someone
-  // else, or its descendants) puts the post on a side chain, which is out of scope.
-  const sideChain = new Set<string>()
+  // Self-replies not reached yet, oldest first. A placed parent means the author branched. A parent that was
+  // retrieved (or is the retrieved root) but isn't in this thread puts the post on another chain, out of scope. A
+  // parent that wasn't retrieved at all is a gap.
+  const otherChain = new Set<string>()
   for (const p of [...selfReplies].sort(byTime)) {
     if (placed.has(p.id)) continue
     const parent = repliedTo(p)
-    if (parent && (sideChain.has(parent) || (byId.has(parent) && !placed.has(parent)))) {
-      sideChain.add(p.id)
-      continue
-    }
-    if (parent && placed.has(parent)) {
+    if (!parent) continue
+    if (placed.has(parent)) {
       reasons.push('thread_branched')
       place(p)
+    } else if (otherChain.has(parent) || byId.has(parent) || (root && parent === rootId)) {
+      otherChain.add(p.id)
+      continue
     } else {
       reasons.push('thread_gap')
       place(p, parent)

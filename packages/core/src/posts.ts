@@ -12,12 +12,8 @@ const MAX_EXPANDED_URL = 2048
 
 export function authorOf(post: ApiPost, users: readonly ApiUser[]): Author {
   const user = users.find((u) => u.id === post.author_id)
-  // Names are free text: collapse to one line so they can't start a new Markdown block. Handles must be real handles.
-  const name =
-    user?.name
-      ?.normalize('NFKC')
-      .replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ')
-      .trim() || null
+  // The name stays exactly as X returned it; the Markdown byline makes it safe (render.ts).
+  const name = user?.name || null
   const handle = user?.username && /^[A-Za-z0-9_]{1,15}$/.test(user.username) ? user.username : null
   return { id: post.author_id ?? '', name, handle }
 }

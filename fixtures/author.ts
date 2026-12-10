@@ -840,6 +840,19 @@ const cases: Case[] = [
     recording: { lookups: { [id(1)]: one(p01) } },
     expect: { status: 'complete', reasons: [], items: [id(1)], hints: ['handle_mismatch'] },
   },
+  {
+    id: 'T13',
+    scope: 'thread',
+    split: 'dev',
+    covers: "linked post is on the author's side chain, not the main thread",
+    url: url(ada, id(42)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(42)]: one(sideChain), [id(10)]: one(tRoot) },
+      conversation: search([sideChain, adaToBen, t13, t12, t11]),
+    },
+    expect: { status: 'unknown', reasons: ['thread_tail_unverified'], items: [id(41), id(42)] },
+  },
 ]
 
 const out = join(here, 'recordings')

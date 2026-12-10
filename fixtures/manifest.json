@@ -755,6 +755,25 @@
         ]
       },
       "recording": "recordings/M02.json"
+    },
+    {
+      "id": "T13",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "linked post is on the author's side chain, not the main thread",
+      "url": "https://x.com/ada_example/status/2060000000000000042",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000041",
+          "2060000000000000042"
+        ]
+      },
+      "recording": "recordings/T13.json"
     }
   ]
 }

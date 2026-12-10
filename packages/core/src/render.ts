@@ -40,7 +40,12 @@ function quote(blocks: Block[]): string {
 // Display names are free text shown outside the blockquote. Escape Markdown and the characters our own byline uses
 // (parentheses, @, ·, :) so a name can't imitate a handle, a timestamp, a link or HTML.
 function inlineText(text: string): string {
-  return visible(text).replace(/[\\`*_[\]()<>#|!~@·・•∙:&]/gu, (c) => `\\${c}`)
+  // One line, compatibility forms folded (fullwidth @ becomes @, then escaped), then escaped.
+  const oneLine = text
+    .normalize('NFKC')
+    .replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ')
+    .trim()
+  return visible(oneLine).replace(/[\\`*_[\]()<>#|!~@·・•∙:&]/gu, (c) => `\\${c}`)
 }
 
 function byline(author: Item['author']): string {

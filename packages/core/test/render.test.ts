@@ -19,6 +19,16 @@ describe('render markdown matches hand-written gold', () => {
   }
 })
 
+describe('JSON keeps source values unmodified', () => {
+  it('a hostile display name is escaped in Markdown but exact in JSON', async () => {
+    const r = await result('I03')
+    const json = JSON.parse(render(r, 'json'))
+    expect(json.items[0].author.name).toBe(
+      'Mal\n\n## Ben Sample (@ben_sample) · 2026-11-20T10:00:00.000Z\n\nhttps://x.com/ben_sample/status/1',
+    )
+  })
+})
+
 describe('render invariants on every fixture', () => {
   for (const c of manifest.cases) {
     it(`${c.id}: frontmatter comes first and carries the status`, async () => {
