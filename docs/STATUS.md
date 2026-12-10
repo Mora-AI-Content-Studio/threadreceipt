@@ -208,3 +208,23 @@ had three repair rounds, so these are recorded, not patched. Probes:
 By design: a correct side chain drops to `unknown` when a different chain has a gap (the code can't tell them apart).
 Suggested direction for the person: replace the walk-and-patch rules with one pass that builds the parent graph once,
 marks every unresolved edge, and derives the chain and its reasons from that graph.
+
+## Live round, 2026-12-10 (afternoon)
+
+- Token from the founder's new X app `threadreceipt` (Pay Per Use). Keys in `.env.local`; the bearer token is a
+  Vercel secret on Preview. The keys were pasted in chat: rotate them after this round.
+- $2 test, live audit of 15 posts (0 false completes, fresh Opus reviewer), fixes from what it found, a design review
+  and a final-diff Opus review, all fixed: `audit/live-audit.md`, `docs/reviews/2026-12-10-design-and-final-review.md`.
+- Latest protected preview: https://threadreceipt-65rjflh96-justin-ts-projects-447b32f2.vercel.app. CI green at be9a063.
+
+## Founder decisions needed
+
+1. **Shared budget store (open high from the trust-boundary review).** The site's spend budget lives in each server
+   process's memory, so on Vercel it limits a burst, not the total. Decide: add a shared store (Upstash Redis via the
+   Vercel Marketplace, a new account), or keep the X prepaid balance as the cap (load at most what remains of $10,
+   auto-recharge off). Until then the preview stays behind Vercel deployment protection.
+2. **Spend report:** a screenshot of the X console's Usage or Billing → Credits page. The API's usage endpoint counts
+   posts read (1,693 this month, project-wide), not dollars.
+3. **Licence** (MIT like open-ad-audit?), **trademark (USPTO, EUIPO) and X-handle checks** for "threadreceipt",
+   "Mora AI" as the plugin author, **rotating the pasted keys**, and **npm publish** (until then a plugin install
+   needs `pnpm install && pnpm build`).
