@@ -1,0 +1,79 @@
+# Discovery decision
+
+Date: 2026-12-09. Status: draft for founder review. Evidence: `audit/` (repo audits at pinned SHAs, primary sources,
+keyless baseline, website walks). Labels: **doc**, **code** (file at SHA), **measured**.
+
+## Decision
+
+**Build, narrowly, and contribute one fix upstream.** The decision differs by surface:
+
+| Surface | Decision | Condition |
+|---|---|---|
+| Core library and CLI | Build | None for the local slice. Official-API article support depends on the capped X API test. |
+| Agent skill | Build, as a thin wrapper over the CLI | Same as the CLI |
+| Free public website | Build locally; going live waits | Founder approves the official API as the source, a daily budget, and deployment |
+| x-md | Contribute a fix for the silent thread-outage case | Independent of our build; offered as a small PR |
+| MCP server | Defer | Revisit after the CLI contract is stable |
+
+Launch viability is **unresolved** until the X API test shows what the `article` field returns.
+
+## Why there is room for a new tool
+
+1. **The healthy path is solved, the failure path is not.** On 9 public inputs, keyless FxTwitter and x-md returned
+   near-complete body text for posts, threads and articles (measured, `audit/baseline-results.json`; structure
+   was not measured). What no tool does is tell the reader, in the output itself, whether what it got is whole.
+2. **Every audited tool can present a partial result as whole** (code and measured, `audit/repositories.md`):
+   - x-md returns one post with no warning when the thread fetch fails, and shows an article's preview as its body
+     when the blocks are missing (code).
+   - Jina keyless returned HTTP 200 for a login page and for X's "page doesn't exist" page (measured, 2 of 9).
+     daymade's skill would accept that login page as content (measured).
+   - heyjello flattens articles and silently turns old threads into one post (code).
+   - The best partial attempts are x-reader's four-valued receipt (no article or thread fetching) and mijomajic's
+     block warnings (no overall status, silent thread downgrade).
+3. **Free sites depend on an unpublished X interface.** x-md, Xtracticle and most free tools read X through
+   FxTwitter, which uses guest tokens and X's internal GraphQL (code, `FxEmbed@0b30afb`). X's Terms of Service
+   prohibit access "other than through the currently available, published interfaces" and "distributing products
+   or services that enable or encourage violation" (doc, x.com/en/tos, effective 2026-10-09). The founder chose the
+   official API for this project's own code, which no open, structured, honest tool currently offers.
+
+## The three paths compared
+
+| Path | For | Against | Verdict |
+|---|---|---|---|
+| Contribute to x-md | MIT, active, merges outside PRs; its stated aim matches ours | Its core is FxTwitter, which the founder has ruled out for this project; a status field touches about 15 files plus generated SDK; hosted-first | Contribute the thread-outage fix; don't make x-md the vehicle |
+| Thin skill over existing tools | Smallest effort; openaeo shows a skill alone can build reputation | Over Jina it returns login walls as content (measured). X's official `skill.md` and MCP don't read articles or produce Markdown (doc). Over x-md it inherits FxTwitter. | Rejected as the core; kept as the distribution shape |
+| Standalone core | Can make honest coverage the contract; official API plus import keeps it clean | Users need a paid X key (no free tier for new developers, doc); free FxTwitter sites are more convenient | Chosen, narrowly |
+
+## What "better" means and how it is measured
+
+**Primary metric: false-complete rate**, meaning results marked complete that are missing content in scope.
+- Measured on a deterministic fixture suite of failure modes: thread outage, mid-thread URL, preview-only article,
+  unknown block types, login wall, error page, deleted, protected, truncated long post.
+- Both denominators reported: (marked complete and actually incomplete) / (marked complete), and the same over all
+  incomplete cases. Coverage is also reported, so "unknown for everything" can't win.
+- Target: zero false-completes on required fixtures, with a coverage rate reported alongside.
+- Comparators: competitor behaviour on the same failure modes is taken from code (x-md, mijomajic, heyjello) and
+  from the live baseline (Jina). Each is labelled as code or measured, never mixed.
+- Secondary metrics: structural fidelity against gold Markdown, time to a usable artifact, cost per conversion on
+  the official API.
+
+No "10x" claim. A competitor's false-complete rate on fixtures that encode its own code paths shows a difference in
+design, not real-world frequency, and will be reported that way.
+
+## Risks
+
+| Risk | Evidence | Mitigation |
+|---|---|---|
+| The official API may return article text without structure (`plain_text`) | heyjello reads `article.plain_text` (code); OpenAPI types `article` only as `object` (doc) | Capped $2 test. If flat, the output says "structure unavailable from this source" rather than faking headings. |
+| Cost and access friction for CLI users | Pay-per-use, no free tier for new developers (doc) | Local import path; clear cost line per conversion; skill explains setup |
+| Public site at scale | Pay-per-use is meant for "a limited number of end-users"; beyond that, Enterprise (doc) | Hard daily budget and kill switch; site states when the quota is used up |
+| Collecting users' keys on the site | Developer Policy bars requesting developer app information "to you directly" (doc) | The site never accepts keys; bring-your-own-key is CLI-only |
+| Benchmarking clause | Agreement III.C "No Monitoring or Measuring" (doc) | Publish evals of our tool on synthetic fixtures, not measurements of X's service |
+| Demand is unvalidated | No user interviews yet | Founder's weekly use is the first test; track repeat use after launch |
+| Free competitors stay more convenient | Measured site walks | Compete on trust and structure, not price |
+
+## Next steps
+
+1. Founder: review this memo, add `X_BEARER_TOKEN` for the $2 test, decide licence, owner, name and Arc Pro use.
+2. Founder types `/grill-with-docs` to stress-test this decision and seed the ADRs and glossary.
+3. Phase 2: architecture alternatives, ADRs, `/plan-eng-review`.

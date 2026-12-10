@@ -1,0 +1,27 @@
+capability,competitor,evidence,scope,known_failure,source,candidate_gap,reuse_decision
+public post to Markdown,x-md,measured+code,post,none observed,https://github.com/pc-style/x-md@2fc67fd lib/converter.ts:convertTweet,no,independently implement
+public post to Markdown,xtracticle,measured,post,none observed,https://xtracticle.com (walk 2026-12-09),no,n/a
+author thread reconstruction,x-md,measured+code,thread,thread outage returns one post with no warning,x-md@2fc67fd lib/tweet-fetch.test.ts ('a thread outage skips replies...'),yes: report expected vs fetched posts,independently implement
+author thread reconstruction,mijomajic/x-to-md,code,thread,failed thread check silently becomes kind=post,x-to-md@655c0b0 src/lib/post.ts:parsePostResponse,yes,reject behaviour
+author thread reconstruction,heyjello,code,thread,threads older than 7 days return one post labelled tweetCount 1,x-to-markdown@953fabe (cluster-a B5),yes,reject behaviour
+author thread reconstruction,official X API,doc,thread,conversation_id search returns replies only; root needs a lookup; recent search 7 days on some tiers,https://docs.x.com/x-api/fundamentals/conversation-id (2026-12-09),n/a,adopt as provider
+X Article with structure,x-md,measured+code,article,non-MEDIA atomic blocks dropped; preview shown as body when blocks missing,x-md@2fc67fd lib/article-markdown.ts:87,yes: missing-block list,independently implement
+X Article with structure,mijomajic/x-to-md,code,article,unknown entity becomes [Unsupported embed] plus warning,x-to-md@655c0b0 src/lib/markdown.ts,partial,adopt idea (warning codes)
+X Article with structure,heyjello,code,article,plain_text only; headings and lists lost; code moved to end,x-to-markdown@953fabe src/markdown.ts:renderArticleMarkdown,yes,reject behaviour
+X Article with structure,official X API,doc,article,article field typed only as object; body format unverified,https://docs.x.com/x-api/posts/get-post-by-id (2026-12-09),unknown until keyed test,pending X API test
+/i/article/ URL support,x-md; heyjello; tweet.md,code+measured,article,rejected (404) rather than resolved,x-md@2fc67fd lib/converter.ts:STATUS_PATH,yes,independently implement
+/i/article/ URL support,xtracticle,measured,article,FAQ tells the user to find the status link instead,https://xtracticle.com FAQ (2026-12-09),yes,n/a
+overall completeness status,runesleo/x-reader,code,all,PASS can rest on text length heuristics for articles,x-reader@0c7a128 x_reader/evidence.py:build_receipt,partial,adopt idea (reason codes)
+overall completeness status,x-md,code,all,free-text warnings; Markdown body carries none,x-md@2fc67fd lib/converter.ts:markdownResponse,yes,n/a
+overall completeness status,all others audited,code+measured,all,none,audit/repositories.md,yes,n/a
+login wall detection,daymade twitter-reader,measured,all,accepts Jina login page (contains 'Markdown Content:'),audit/baseline-results.json A2,yes,reject behaviour
+login wall detection,Jina Reader (keyless),measured,all,HTTP 200 for login page and for 'page doesn't exist',audit/baseline-results.json A2 E1,yes,n/a
+missing post error,x-md,measured,post,none (RFC 9457 404),audit/web-walks.md,no,adopt idea (problem+json)
+missing post error,xtracticle,measured,post,none (clear message),audit/web-walks.md,no,adopt idea (plain reason plus next step)
+scope separation (author vs replies),x-md,measured,thread,top replies by others appended to an article by default (labelled Reply),audit/web-walks.md; baseline xPostCount A1=11,yes: replies are opt-in,independently implement
+official-API-only access,heyjello; tweet.md (doc),code+doc,all,heyjello flat articles; tweet.md closed and paid,cluster-a notes,yes: open and structured,independently implement
+free public website,x-md; xtracticle,measured,all,depend on FxTwitter (unpublished X interface),audit/primary-sources.md section 3,policy risk,do not adopt route
+agent skill packaging,openaeo; repomix,code,n/a,none,openaeo@c2ceed6 .claude-plugin/,no,adopt pattern
+MCP server,x-md; repomix; firecrawl-mcp,code,n/a,firecrawl 40+ tools,cluster-c notes,no,defer
+synthetic fixtures only,mijomajic/x-to-md,code,tests,none,x-to-md@655c0b0 tests/fixtures/README.md,no,adopt pattern
+fidelity benchmark against ground truth,all audited,code,tests,x-md bench measures latency not fidelity,x-md@2fc67fd bench/,yes: published eval,independently implement
