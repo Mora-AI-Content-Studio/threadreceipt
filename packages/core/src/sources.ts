@@ -3,7 +3,11 @@ import { InputError } from './errors.ts'
 import type { RawResponse, XSource } from './types.ts'
 
 const Response = z.object({ status: z.number().int(), body: z.unknown() })
-const Recording = z.object({ lookups: z.record(z.string(), Response), conversation: Response.optional() })
+// `conversation` is one search page, or a list of pages linked by each page's meta.next_token.
+const Recording = z.object({
+  lookups: z.record(z.string(), Response),
+  conversation: z.union([Response, z.array(Response)]).optional(),
+})
 export type Recording = z.infer<typeof Recording>
 
 /**
@@ -36,7 +40,16 @@ export function recordedSource(
     label: options.label ?? (trust === 'import' ? 'import' : 'recording'),
     trust,
     lookup: async (id) => rec.lookups[id] ?? missing,
-    conversation: async () => rec.conversation ?? missing,
+    conversation: async (_rootId, _handle, pageToken) => {
+      const pages =
+        rec.conversation === undefined ? [] : Array.isArray(rec.conversation) ? rec.conversation : [rec.conversation]
+      if (!pageToken) return pages[0] ?? missing
+      // The page after the one whose next_token was passed; a token the recording doesn't continue is missing.
+      const i = pages.findIndex(
+        (p) => (p.body as { meta?: { next_token?: string } } | null)?.meta?.next_token === pageToken,
+      )
+      return (i >= 0 ? pages[i + 1] : undefined) ?? missing
+    },
   }
 }
 
@@ -45,12 +58,21 @@ const EXPANSIONS = 'author_id,referenced_posts,in_reply_to_user_id'
 const USER_FIELDS = 'name,username'
 const TIMEOUT_MS = 10_000
 
+/** X IDs carry their creation time (ms since 2010-11-04T01:42:54.657Z, shifted left 22 bits). One second earlier. */
+export function startTimeFor(rootId: string): { start_time?: string } {
+  if (!/^\d{1,20}$/.test(rootId)) return {}
+  const ms = Number((BigInt(rootId) >> 22n) + 1288834974657n) - 1000
+  // Full-archive search starts at 2006-03-21; older or pre-Snowflake IDs fall back to that.
+  return { start_time: new Date(Math.max(ms, Date.UTC(2006, 2, 21))).toISOString() }
+}
+
 /** The exact query every live request sends. Exported so the capped API test sends the same thing. */
 export const X_API_QUERY = { 'post.fields': POST_FIELDS, expansions: EXPANSIONS, 'user.fields': USER_FIELDS } as const
 
 /**
  * Live official X API. The token stays inside this closure: it is never put in a URL, a result or an error message.
- * One page of full-archive search per thread (`searchPageSize` posts, 10 to 100, default 100); no retries.
+ * Full-archive search per thread page (`searchPageSize` posts, 10 to 100, default 100); no retries. Each search
+ * sets start_time from the root's ID: without it, full-archive search covers only the last 30 days.
  */
 export function xApiSource(
   token: string,
@@ -86,10 +108,12 @@ export function xApiSource(
     label: 'x-api',
     trust: 'live',
     lookup: (id) => get(`/2/tweets/${encodeURIComponent(id)}`, fields),
-    conversation: (rootId, handle) =>
+    conversation: (rootId, handle, pageToken) =>
       get('/2/tweets/search/all', {
         query: `conversation_id:${rootId} from:${handle}`,
         max_results: pageSize,
+        ...startTimeFor(rootId),
+        ...(pageToken ? { next_token: pageToken } : {}),
         ...fields,
       }),
   }

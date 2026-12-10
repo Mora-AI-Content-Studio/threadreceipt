@@ -90,7 +90,7 @@ export function Converter({
         <div className={styles.formRow}>
           <Checkbox
             label="Include the author's thread"
-            description="Adds the author's replies to their own post, up to 25."
+            description="Adds the author's replies to their own post, up to 100."
             checked={thread}
             onCheckedChange={(next) => setThread(next === true)}
           />

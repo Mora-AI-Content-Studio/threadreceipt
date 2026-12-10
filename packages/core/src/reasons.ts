@@ -64,7 +64,7 @@ export const REASONS = [
   {
     code: 'thread_truncated_by_limit',
     status: 'partial',
-    text: 'The thread is longer than one search page, so later posts were not retrieved.',
+    text: 'The thread is longer than the search limit (four pages), so later posts were not retrieved.',
   },
   {
     code: 'article_structure_unavailable',

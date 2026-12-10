@@ -237,7 +237,7 @@
       "id": "T05",
       "scope": "thread",
       "split": "dev",
-      "covers": "thread longer than one search page",
+      "covers": "thread longer than the search limit (four pages)",
       "url": "https://x.com/ada_example/status/2060000000000000010",
       "shapeVerified": true,
       "expect": {
@@ -898,6 +898,46 @@
         ]
       },
       "recording": "recordings/T19.json"
+    },
+    {
+      "id": "T20",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "next_token followed by an empty page (seen live 2026-12-10) is not truncation",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T20.json"
+    },
+    {
+      "id": "T21",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "a follow-up search page fails",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_continuation_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000012",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T21.json"
     }
   ]
 }

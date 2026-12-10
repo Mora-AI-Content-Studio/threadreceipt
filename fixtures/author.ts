@@ -569,10 +569,19 @@ const cases: Case[] = [
     id: 'T05',
     scope: 'thread',
     split: 'dev',
-    covers: 'thread longer than one search page',
+    covers: 'thread longer than the search limit (four pages)',
     url: url(ada, id(10)),
     shapeVerified: true,
-    recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([t13, t12, t11], 'b26v89c19zqg8o3fpdg') },
+    recording: {
+      lookups: { [id(10)]: one(tRoot) },
+      // Four pages, each with a next_token: posts may remain after the search limit.
+      conversation: [
+        search([t13], 'b26v89c19zqg8o3fpdg'),
+        search([t12], 'page3'),
+        search([t11], 'page4'),
+        search([], 'page5'),
+      ],
+    },
     expect: { status: 'partial', reasons: ['thread_truncated_by_limit'], items: [id(10), id(11), id(12), id(13)] },
   },
   {
@@ -989,6 +998,29 @@ const cases: Case[] = [
       conversation: search([sideOrphan, ...[...sideN].reverse()]),
     },
     expect: { status: 'unknown', reasons: ['thread_post_unplaced'], items: [id(43), id(44), id(45)] },
+  },
+  {
+    id: 'T20',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'next_token followed by an empty page (seen live 2026-12-10) is not truncation',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: { lookups: { [id(10)]: one(tRoot) }, conversation: [search([t13, t12, t11], 'tok2'), search([])] },
+    expect: { status: 'complete', reasons: [], items: [id(10), id(11), id(12), id(13)] },
+  },
+  {
+    id: 'T21',
+    scope: 'thread',
+    split: 'heldout',
+    covers: 'a follow-up search page fails',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: {
+      lookups: { [id(10)]: one(tRoot) },
+      conversation: [search([t13, t12, t11], 'tok2'), { status: 503, body: { title: 'Service Unavailable' } }],
+    },
+    expect: { status: 'unknown', reasons: ['thread_continuation_unverified'], items: [id(10), id(11), id(12), id(13)] },
   },
 ]
 

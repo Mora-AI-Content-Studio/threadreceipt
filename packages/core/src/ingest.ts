@@ -67,6 +67,9 @@ function finish(partial: Omit<IngestResult, 'status' | 'reasons'>, reasons: Reas
 // The author's own end marker on the last post, for example "5/5". Only this can close a thread's tail.
 const END_MARKER = /(\d{1,3})\s*\/\s*(\d{1,3})\s*$/u
 
+/** Search pages per thread: the first page plus up to three follow-ups. */
+export const MAX_SEARCH_PAGES = 4
+
 export async function ingest(input: IngestInput, options: IngestOptions = {}): Promise<IngestResult> {
   const scope = options.scope ?? 'post'
   const now = options.now ?? new Date().toISOString()
@@ -181,6 +184,31 @@ async function fetchAndAssemble(
   requests++
   const convRes = await xs.conversation(rootId, handle)
   const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
+  // Full-archive search can return a next_token followed by an empty page, so a token alone doesn't mean more
+  // posts: follow it, up to MAX_SEARCH_PAGES pages in all. A later page that fails leaves the rest unchecked.
+  if (conv?.success) {
+    let token = conv.data.meta?.next_token
+    for (let page = 1; token && page < MAX_SEARCH_PAGES; page++) {
+      requests++
+      const res = await xs.conversation(rootId, handle, token)
+      const more = res.status === 200 ? SearchBody.safeParse(res.body) : null
+      if (!more?.success) {
+        reasons.push('thread_continuation_unverified')
+        token = undefined
+        break
+      }
+      conv.data.data = [...(conv.data.data ?? []), ...(more.data.data ?? [])]
+      conv.data.includes = {
+        users: [...(conv.data.includes?.users ?? []), ...(more.data.includes?.users ?? [])],
+        posts: [
+          ...(conv.data.includes?.posts ?? conv.data.includes?.tweets ?? []),
+          ...(more.data.includes?.posts ?? more.data.includes?.tweets ?? []),
+        ],
+      }
+      token = more.data.meta?.next_token
+    }
+    conv.data.meta = { ...conv.data.meta, next_token: token }
+  }
   if (!conv?.success) {
     reasons.push('thread_continuation_unverified')
     // Without search, only what is certain: the root only if the linked post replies to it directly. A self-reply

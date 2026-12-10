@@ -46,7 +46,8 @@ export type XSource = {
   /** live: a request to X now. fixture: a recorded response standing in for live (tests). import: a user's file. */
   trust: 'live' | 'fixture' | 'import'
   lookup(id: string): Promise<RawResponse>
-  conversation(rootId: string, handle: string): Promise<RawResponse>
+  /** One page of the author's posts in a conversation; pass the previous page's `next_token` for the next page. */
+  conversation(rootId: string, handle: string, pageToken?: string): Promise<RawResponse>
 }
 
 export type IngestInput = { url: string } | { text: string; url?: string }

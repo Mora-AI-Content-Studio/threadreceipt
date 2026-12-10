@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ingest, REASONS, recordedSource, STATUSES, xApiSource } from '../src/index.ts'
+import { ingest, MAX_SEARCH_PAGES, REASONS, recordedSource, STATUSES, xApiSource } from '../src/index.ts'
 import { fixturesDir, loadRecording, manifest, NOW, runCase as run } from './helpers.ts'
 
 describe('ingest against the fixture manifest', () => {
@@ -93,11 +93,26 @@ describe('ingest invariants', () => {
     expect(result.provenance.requests).toBe(1)
   })
 
-  it('a thread can make at most three requests', async () => {
+  it('a thread makes at most two lookups plus MAX_SEARCH_PAGES search pages', async () => {
+    let most = 0
     for (const c of manifest.cases.filter((x) => x.scope === 'thread')) {
       const result = await run(c)
-      expect(result.provenance.requests).toBeLessThanOrEqual(3)
+      most = Math.max(most, result.provenance.requests)
+      expect(result.provenance.requests).toBeLessThanOrEqual(2 + MAX_SEARCH_PAGES)
     }
+    // T05 (the root linked, so one lookup) follows every search page to the limit.
+    expect(most).toBeGreaterThanOrEqual(1 + MAX_SEARCH_PAGES)
+  })
+
+  it('search sets start_time from the root ID, so threads older than 30 days are found', async () => {
+    const seen: URL[] = []
+    const fake = (async (u: URL) => {
+      seen.push(new URL(u))
+      return new Response('{"meta":{"result_count":0}}', { status: 200 })
+    }) as unknown as typeof fetch
+    await xApiSource('t', { fetch: fake }).conversation('1957885810075922627', 'claudeai', 'tok')
+    expect(seen[0]?.searchParams.get('start_time')).toBe('2025-08-19T19:22:06.538Z')
+    expect(seen[0]?.searchParams.get('next_token')).toBe('tok')
   })
 
   it('rejects a recording that is not an object of responses', () => {

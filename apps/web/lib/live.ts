@@ -21,7 +21,10 @@ type Env = Record<string, string | undefined>
 const MINUTE = 60_000
 /** Smaller than the CLI's 100 so one thread search can cost at most worstCaseUsd(25), about $1.28. */
 export const SITE_SEARCH_PAGE = 25
-/** The most one conversion can cost: the linked post, the thread's root, one search page. */
+/**
+ * The gate's pre-check: the linked post, the thread's root and the first search page. Follow-up pages (up to
+ * MAX_SEARCH_PAGES in all) are reserved one by one, so a conversion can't spend past the budget either way.
+ */
 export const CONVERSION_WORST_USD = 2 * worstCaseUsd(1) + worstCaseUsd(SITE_SEARCH_PAGE)
 
 type LiveState = { spentUsd: number; reservedUsd: number; hits: Map<string, number[]> }
