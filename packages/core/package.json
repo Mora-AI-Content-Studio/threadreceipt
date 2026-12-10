@@ -1,10 +1,29 @@
 {
   "name": "threadreceipt",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Turn an X post, thread or article into Markdown and JSON that says what it did and didn't retrieve.",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "keywords": [
+    "x",
+    "twitter",
+    "thread",
+    "markdown",
+    "json",
+    "agent",
+    "mcp",
+    "claude"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mora-AI-Content-Studio/threadreceipt.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt#readme",
+  "bugs": {
+    "url": "https://github.com/Mora-AI-Content-Studio/threadreceipt/issues"
+  },
   "engines": {
     "node": ">=22.12.0"
   },
@@ -19,11 +38,14 @@
     "threadreceipt": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "zod": "4.6.7"

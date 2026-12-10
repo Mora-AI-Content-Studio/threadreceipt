@@ -7,7 +7,8 @@ the output looks the same as a full one. This tool labels every result as one of
 
 - **complete**: everything in scope was retrieved;
 - **partial**: something is known to be missing, and the result says what;
-- **not verified** (`unknown`): it may be whole, but there's no way to check, for example the end of a thread;
+- **not verified** (`unknown`): it may be whole, but there's no way to check. A thread is never better than this,
+  because X search can miss a post that nothing else points to;
 - **unavailable**: nothing was retrieved, with the reason (deleted, protected, rate limited);
 - **pasted text** (`user_supplied`): text the user pasted, not checked against X.
 
@@ -57,7 +58,8 @@ per-visitor limit set; otherwise the page converts synthetic samples.
 
 ## How it was checked
 
-`pnpm test` (325 tests), `pnpm eval:offline` (55 synthetic cases, 0 false completes) and `pnpm e2e` (108 Playwright
+`pnpm test` (366 tests, including a property test over 500 generated reply graphs), `pnpm eval:offline` (65
+synthetic cases, 0 false completes) and `pnpm e2e` (108 Playwright
 checks at desktop and phone sizes, including WCAG 2.2 AA with axe in both themes). The cases are synthetic and
 written by the same team as the code, so they show the rules are implemented, not how often real results are
 complete. A live audit of 15 real posts (`audit/live-audit.md`) found no false completes. See `docs/STATUS.md`.
