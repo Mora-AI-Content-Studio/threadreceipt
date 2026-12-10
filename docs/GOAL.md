@@ -32,7 +32,7 @@ Limits: repo stays private, preview stays private (no shared budget store yet), 
 | 01 Rotate keys | WAITING on founder | |
 | 02 Thread rewrite | done; fresh Opus diff review: no critical or high | T22–T31, property test (500 graphs), live replay unchanged, eval 0 false complete |
 | 03 Spend ledger | done (f62a0c8) | `pnpm spend` |
-| 04 Honesty eval | in progress | |
+| 04 Honesty eval | run; method review pending | `docs/eval-report.md`: false complete 0/25 vs 19/25 (heyjello) |
 | 05 npm publish | blocked by 02, 04; then founder | |
 | 06 Plugin from marketplace | blocked by 05 | |
 | 07 Floor | green at ec4f9cb | |

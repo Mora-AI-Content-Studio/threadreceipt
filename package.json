@@ -14,7 +14,8 @@
     "eval:offline": "node packages/core/scripts/eval-offline.ts",
     "build": "pnpm -r run build",
     "e2e": "pnpm -r run build && pnpm --filter web run e2e",
-    "spend": "node audit/scripts/spend.mjs"
+    "spend": "node audit/scripts/spend.mjs",
+    "eval:honesty": "node audit/scripts/honesty-eval.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

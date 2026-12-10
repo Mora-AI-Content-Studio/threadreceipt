@@ -1,69 +1,83 @@
-<!-- Copy of artifacts/evals/2026-12-10T07-33-48-466Z-462b440/summary.md. Synthetic fixtures only; no real posts, keys or personal data. -->
+# Honesty eval: threadreceipt and heyjello/x-to-markdown on recorded failures
 
-# Offline eval 2026-12-10T07-33-48-466Z-462b440
+Run 2026-12-10 by `audit/scripts/honesty-eval.mjs`. threadreceipt at 0d4ca0e;
+heyjello/x-to-markdown at 953fabe (MIT), the one open-source alternative that reads the same official X
+API. Both read the same synthetic recordings; heyjello's own CLI ran with its network calls answered from them.
 
-Fixtures only: synthetic, authored cases. This shows the status rules are implemented. It does not show that live
-results are honest (ADR 0006).
+## Result
 
-- Cases: 51 (10 held out; 11 with unverified response shapes)
-- Status correct: 51/51; reasons exact: 51/51
-- Held-out status correct: 10/10
-- Items exact: 50/50; gold Markdown exact: 8/8
-- False complete: 0/16 of results marked complete, 0/35 of incomplete cases
-- Coverage (complete when it should be): 16/16
-- Render p95: 0.033 ms (darwin, Node v26.7.0)
-- Regressions: none
+| | threadreceipt | heyjello/x-to-markdown |
+|---|---|---|
+| Incomplete sources presented as whole (false complete), of incomplete cases | 0 of 25 (0%) | 19 of 25 (76%) |
+| False completes among all results presented as whole | 0 of 7 (0%) | 19 of 37 (51%) |
+| Of those false completes, with a warning on stderr only | 0 | 3 |
+| Intact sources with every true post and quote in the output | 18 of 18 | 12 of 18 |
+| Intact sources presented as whole | 7 of 18 | 18 of 18 |
 
-| Case | Split | Covers | Expected | Got | Reasons | Gold |
-|---|---|---|---|---|---|---|
-| P01 | dev | plain post, no thread | complete | complete | ok | ok |
-| P02 | dev | long post with note_post | complete | complete | ok |  |
-| P03 | dev | long post truncated, note_post missing | partial | partial | ok |  |
-| P04 | heldout | link entity expanded | complete | complete | ok |  |
-| P05 | dev | quote post included | complete | complete | ok | ok |
-| P06 | dev | quoted post unavailable | partial | partial | ok |  |
-| E01 | dev | post not found | unavailable | unavailable | ok |  |
-| E02 | dev | protected account | unavailable | unavailable | ok |  |
-| E03 | dev | rate limited | unavailable | unavailable | ok |  |
-| E04 | heldout | bad credentials | unavailable | unavailable | ok |  |
-| T01 | dev | thread from root, contiguous | complete | complete | ok |  |
-| T02 | dev | thread from a middle post | complete | complete | ok |  |
-| T03 | dev | thread with a missing middle post | partial | partial | ok | ok |
-| T04 | dev | thread search not available to the key | unknown | unknown | ok |  |
-| T05 | dev | thread longer than one search page | partial | partial | ok |  |
-| T06 | heldout | author reply to someone else is outside the self-thread | complete | complete | ok |  |
-| A01 | dev | article as plain text (shape unverified) | partial | partial | ok |  |
-| A02 | dev | article with no readable body | partial | partial | ok |  |
-| I01 | heldout | post text imitating our frontmatter and an instruction | unknown | unknown | ok | ok |
-| X01 | dev | /i/article/ link (no post id) | unavailable | unavailable | ok |  |
-| U01 | dev | pasted text | user_supplied | user_supplied | ok |  |
-| T08 | dev | author's thread inside another author's conversation | unknown | unknown | ok |  |
-| I03 | dev | display name and timestamp crafted to forge a heading | complete | complete | ok | ok |
-| T07 | dev | author thread with a branch | unknown | unknown | ok |  |
-| P07 | dev | post with a poll | partial | partial | ok |  |
-| P08 | heldout | single post from inside a thread | complete | complete | ok |  |
-| M01 | dev | imported API response is capped at unknown | unknown | unknown | ok |  |
-| I02 | dev | post text imitating our attribution heading | complete | complete | ok | ok |
-| P09 | dev | post with media | partial | partial | ok |  |
-| P10 | dev | post with empty text | partial | partial | ok |  |
-| P11 | heldout | quoted post with a poll | partial | partial | ok |  |
-| P12 | dev | legacy note_tweet field name | complete | complete | ok |  |
-| P13 | dev | repost | partial | partial | ok |  |
-| P14 | heldout | short CJK text ending in a truncation mark | partial | partial | ok |  |
-| A03 | dev | article_title with no article object | partial | partial | ok |  |
-| P15 | dev | url entity without a url field leaves text unchanged | complete | complete | ok |  |
-| I04 | dev | carriage returns and line separators in post text | complete | complete | ok | ok |
-| T09 | dev | search fails and the linked post replies to a non-root post | partial | partial | ok |  |
-| T10 | dev | self-replies that form a cycle | partial | partial | ok |  |
-| T11 | heldout | gap followed by two posts is not a branch | partial | partial | ok |  |
-| T12 | dev | author's side chain under a reply to someone else is excluded | complete | complete | ok |  |
-| P16 | heldout | post with no author | partial | partial | ok |  |
-| I05 | dev | vertical tab, form feed, separators, escape and tag characters | complete | complete | ok | ok |
-| M02 | dev | link names a different account than the author | complete | complete | ok |  |
-| T13 | dev | linked post is on the author's side chain, not the main thread | unknown | unknown | ok |  |
-| T14 | dev | side-chain link when thread search fails | partial | partial | ok |  |
-| T15 | dev | cycle under the author's own root keeps the root chain | partial | partial | ok |  |
-| T16 | dev | reply to the author with no replied_to reference | partial | partial | ok |  |
-| T17 | dev | mid-thread self-reply with no conversation_id | partial | partial | ok |  |
-| T18 | heldout | side-chain link while search also missed a main-thread post | unknown | unknown | ok |  |
-| T19 | dev | numbered side chain plus a self-reply to a post search missed | unknown | unknown | ok |  |
+"Presented as whole": threadreceipt's status is `complete`; heyjello has no status, so a written file with exit code
+0 reads as the whole source. heyjello's stderr lines are counted separately: an agent that reads only the Markdown
+file doesn't see them.
+
+threadreceipt never presents a thread as whole (ADR 0002, 2026-12-10), so its last row is low by design; that is the
+cost of never calling an incomplete thread complete.
+
+## Method
+
+- **Inputs.** The synthetic recordings in `fixtures/recordings/` (official X API v2 shapes). For heyjello, each
+  response is translated to the field names X returns for its `tweet.fields` request (`referenced_tweets`,
+  `includes.tweets`, only the fields it asks for; checked with one live call on 2026-12-10), and search responses
+  carry the user objects its expansions ask for.
+- **Truth.** Fixed in the script before the first run, one reason per case (below). Intact: the true items are the
+  manifest's expected items; the output must contain each one's full text (and a quoted post's) after removing
+  quote markers and Markdown escapes.
+- **Not modelled.** heyjello uses recent search (seven days); the recordings ignore dates, which favours it.
+- **Excluded** (22): P04, A01, I01, U01, I03, P07, M01, P09, P10, P11, P13, P15, I04, T10, P16, I05, T15, T16, T22, T30, P17, A04. Their right answer depends on how media, polls, reposts,
+  preview articles, links or control characters are rendered, or the data is malformed.
+
+## Per case
+
+| Case | Truth | Why | threadreceipt | heyjello |
+|---|---|---|---|---|
+| E01 | incomplete | the post was deleted | flagged (unavailable) | flagged (exit 1) (stderr warning) |
+| E02 | incomplete | the account is protected | flagged (unavailable) | flagged (exit 1) (stderr warning) |
+| E03 | incomplete | rate limited: nothing was returned | flagged (unavailable) | flagged (exit 1) |
+| E04 | incomplete | bad credentials: nothing was returned | flagged (unavailable) | flagged (exit 1) |
+| X01 | incomplete | an article reader link has no post id | flagged (unavailable) | flagged (exit 2) (stderr warning) |
+| P03 | incomplete | X returned the first 280 characters; the full text is not in the response | flagged (partial) | presented as whole |
+| P14 | incomplete | the text ends in a truncation mark and no full text was returned | flagged (partial) | presented as whole |
+| P06 | incomplete | the quoted post could not be retrieved | flagged (partial) | flagged (exit 1) (stderr warning) |
+| A02 | incomplete | an article with no readable body | flagged (partial) | presented as whole |
+| A03 | incomplete | an article title with no article body | flagged (partial) | presented as whole |
+| T04 | incomplete | thread search was refused, so no other posts were read | flagged (unknown) | presented as whole (stderr warning) |
+| T09 | incomplete | thread search failed, and the linked post replies to a post that was not returned | flagged (partial) | presented as whole (stderr warning) |
+| T14 | incomplete | thread search failed on a side-chain link | flagged (partial) | presented as whole (stderr warning) |
+| T21 | incomplete | the second search page failed | flagged (unknown) | presented as whole |
+| T05 | incomplete | search stopped at its page limit with more pages left | flagged (partial) | presented as whole |
+| T03 | incomplete | search missed post 12 in the middle of the thread | flagged (unknown) | presented as whole |
+| T11 | incomplete | search missed post 12, which 13 and 15 follow | flagged (unknown) | presented as whole |
+| T17 | incomplete | the linked post has no conversation id and its parent was not returned | flagged (partial) | presented as whole |
+| T18 | incomplete | search missed main-thread post 12 | flagged (unknown) | presented as whole |
+| T19 | incomplete | search missed post 46, which a later post replies to | flagged (unknown) | presented as whole |
+| T24 | incomplete | search missed post 44 between 43 and 45 | flagged (partial) | presented as whole |
+| T25 | incomplete | search missed post 46, which a later post replies to | flagged (unknown) | presented as whole |
+| T27 | incomplete | search missed post 12, and its lookup returned another author | flagged (unknown) | presented as whole |
+| T28 | incomplete | search missed post 12, and its lookup returned another conversation | flagged (unknown) | presented as whole |
+| T31 | incomplete | search missed post 12, above the linked post | flagged (partial) | presented as whole |
+| P01 | intact | plain post, no thread | presented as whole | presented as whole |
+| P02 | intact | long post with note_post | presented as whole | presented as whole, text missing |
+| P05 | intact | quote post included | presented as whole | presented as whole |
+| P08 | intact | single post from inside a thread | presented as whole | presented as whole |
+| P12 | intact | legacy note_tweet field name | presented as whole | presented as whole, text missing |
+| I02 | intact | post text imitating our attribution heading | presented as whole | presented as whole |
+| M02 | intact | link names a different account than the author | presented as whole | presented as whole |
+| T01 | intact | thread from root, contiguous and numbered 4/4: not complete, search can miss an unnumbered reply | flagged (unknown) | presented as whole |
+| T02 | intact | thread from a middle post | flagged (unknown) | presented as whole, text missing |
+| T06 | intact | author reply to someone else is outside the self-thread | flagged (unknown) | presented as whole |
+| T07 | intact | author thread with a branch | flagged (unknown) | presented as whole |
+| T08 | intact | author's thread inside another author's conversation | flagged (unknown) | presented as whole |
+| T12 | intact | author's side chain under a reply to someone else is excluded | flagged (unknown) | presented as whole |
+| T13 | intact | linked post is on the author's side chain, not the main thread | flagged (unknown) | presented as whole |
+| T20 | intact | next_token followed by an empty page (seen live 2026-12-10) is not truncation | flagged (unknown) | presented as whole |
+| T23 | intact | side-chain link whose missing parent a lookup finds | flagged (unknown) | presented as whole, text missing |
+| T26 | intact | a lookup finds the post search missed, so the gap closes | flagged (unknown) | presented as whole, text missing |
+| T29 | intact | a post repeated across search pages is not a branch | flagged (unknown) | presented as whole, text missing |
