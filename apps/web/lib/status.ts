@@ -1,0 +1,26 @@
+import type { IngestResult, Status } from 'social-ingest'
+
+type Tone = 'success' | 'warning' | 'danger' | 'neutral'
+type AlertTone = 'info' | 'warning' | 'danger'
+
+/** How each status looks on the page (docs/design/page-plan.md). Status colours mean status only. */
+export const STATUS_VIEW: Record<Status, { label: string; badge: Tone; alert: AlertTone | null; title: string }> = {
+  complete: { label: 'Complete', badge: 'success', alert: null, title: 'Everything in scope was retrieved' },
+  partial: { label: 'Partial', badge: 'warning', alert: 'warning', title: 'Some of the source is missing' },
+  unknown: { label: 'Not verified', badge: 'neutral', alert: 'info', title: 'This may not be the whole source' },
+  unavailable: { label: 'Unavailable', badge: 'danger', alert: 'danger', title: 'Nothing could be retrieved' },
+  user_supplied: { label: 'Pasted text', badge: 'neutral', alert: 'info', title: 'Pasted text, not checked against X' },
+}
+
+const KIND: Record<IngestResult['kind'], string> = { post: 'Post', thread: 'Thread', article: 'Article', text: 'Text' }
+
+export function summary(r: IngestResult): string {
+  const author = r.items[0]?.author
+  const who = author ? `${author.name ?? ''}${author.handle ? ` @${author.handle}` : ''}`.trim() : null
+  const count = r.items.length === 1 ? '1 post' : `${r.items.length} posts`
+  return [KIND[r.kind], who, r.items.length ? count : null].filter(Boolean).join(' · ')
+}
+
+export function fileBase(r: IngestResult): string {
+  return r.source.id ? `x-${r.source.id}` : 'x-source'
+}

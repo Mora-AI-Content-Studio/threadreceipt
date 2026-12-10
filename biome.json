@@ -15,7 +15,12 @@
       "!**/node_modules",
       "!**/playwright-report",
       "!**/test-results",
-      "!**/*.md"
+      "!**/*.md",
+      "!apps/web/components/arc",
+      "!apps/web/next-env.d.ts",
+      "!apps/web/components.json",
+      "!apps/web/tsconfig.json",
+      "!**/*.css"
     ]
   },
   "formatter": {

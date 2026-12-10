@@ -15,3 +15,8 @@ test-results/
 artifacts/evals/*/
 !artifacts/evals/baseline.json
 .gstack/
+.next/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
