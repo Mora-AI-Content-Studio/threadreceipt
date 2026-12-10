@@ -19,7 +19,17 @@ const UrlEntity = z.object({
 
 const Entities = z.object({ urls: z.array(UrlEntity).nullish() }).nullish()
 
-export const ApiPost = z.object({
+// Older responses used tweet names (referenced_tweets, note_tweet). Accept them as aliases so a renamed field is
+// read, not silently treated as absent.
+const aliasLegacy = (v: unknown) => {
+  if (!v || typeof v !== 'object') return v
+  const o = { ...(v as Record<string, unknown>) }
+  if (o.referenced_posts === undefined && o.referenced_tweets !== undefined) o.referenced_posts = o.referenced_tweets
+  if (o.note_post === undefined && o.note_tweet !== undefined) o.note_post = o.note_tweet
+  return o
+}
+
+const ApiPostShape = z.object({
   id: Id,
   text: z.string(),
   author_id: Id.optional(),
@@ -29,11 +39,16 @@ export const ApiPost = z.object({
   referenced_posts: z.array(z.object({ type: z.enum(['retweeted', 'quoted', 'replied_to']), id: Id })).nullish(),
   note_post: z.object({ text: z.string(), entities: Entities }).nullish(),
   entities: Entities,
-  attachments: z.object({ poll_ids: z.array(z.string()).nullish() }).nullish(),
+  attachments: z
+    .object({ poll_ids: z.array(z.string()).nullish(), media_keys: z.array(z.string()).nullish() })
+    .nullish(),
+  // Typed only as `object` in OpenAPI 2.175; shape unverified until the keyed test.
+  article_title: z.record(z.string(), z.unknown()).nullish(),
   edit_history_post_ids: z.array(z.string()).nullish(),
   // Shape not documented by X (OpenAPI types it only as `object`). Read defensively; see ADR 0002.
   article: z.record(z.string(), z.unknown()).nullish(),
 })
+export const ApiPost = z.preprocess(aliasLegacy, ApiPostShape)
 export type ApiPost = z.infer<typeof ApiPost>
 
 const ApiUser = z.object({ id: Id, name: z.string().optional(), username: z.string().optional() })

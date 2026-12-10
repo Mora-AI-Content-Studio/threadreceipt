@@ -1,0 +1,51 @@
+{
+  "lookups": {
+    "2060000000000000026": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000026",
+          "text": "RT @ben_sample: The original post by Ben.",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000026",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000026"
+          ],
+          "referenced_posts": [
+            {
+              "type": "retweeted",
+              "id": "2060000000000000025"
+            }
+          ]
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            },
+            {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "username": "ben_sample"
+            }
+          ],
+          "posts": [
+            {
+              "id": "2060000000000000025",
+              "text": "The original post by Ben.",
+              "author_id": "2400000000000000002",
+              "conversation_id": "2060000000000000025",
+              "created_at": "2026-11-20T10:00:00.000Z",
+              "edit_history_post_ids": [
+                "2060000000000000025"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

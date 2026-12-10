@@ -35,7 +35,9 @@ pnpm 10, Node 22.12+. Heavy commands go through `~/.claude/bin/machine-lock` (se
 - `pnpm test`: Vitest, all packages. One file: `pnpm vitest run packages/core/test/render.test.ts`.
 - `pnpm eval:offline`: scores every fixture, writes `artifacts/evals/<run-id>/`, exits 1 on regression.
   `--update-baseline` only with a written reason in the commit.
-- `pnpm build`, `pnpm e2e` (web, once `apps/web` exists).
+- `pnpm build`, then `pnpm e2e` (Playwright, one worker, starts `next start` on port 3417 and stops it). If the
+  pinned Chromium isn't cached, set `PW_CHROMIUM_PATH` to a cached headless shell instead of downloading one.
+  Screenshots go to `artifacts/screens/web/`.
 - Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
 
 ## Agent skills

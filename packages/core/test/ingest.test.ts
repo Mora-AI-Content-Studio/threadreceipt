@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ingest, REASONS, recordedSource, STATUSES } from '../src/index.ts'
-import { loadRecording, manifest, NOW, runCase as run } from './helpers.ts'
+import { ingest, REASONS, recordedSource, STATUSES, xApiSource } from '../src/index.ts'
+import { fixturesDir, loadRecording, manifest, NOW, runCase as run } from './helpers.ts'
 
 describe('ingest against the fixture manifest', () => {
   for (const c of manifest.cases) {
@@ -100,5 +102,57 @@ describe('ingest invariants', () => {
 
   it('rejects a recording that is not an object of responses', () => {
     expect(() => recordedSource({ lookups: 'nope' })).toThrow()
+  })
+
+  it('every live request uses only parameter values in the X OpenAPI spec', async () => {
+    const allowed = JSON.parse(readFileSync(join(fixturesDir, 'schema/x-api-params.json'), 'utf8'))
+    const urls: URL[] = []
+    const fake = (async (u: URL | string) => {
+      urls.push(new URL(u))
+      return new Response('{}', { status: 500 })
+    }) as typeof fetch
+    const xs = xApiSource('t', { fetch: fake })
+    await xs.lookup('2060000000000000001')
+    await xs.conversation('2060000000000000010', 'ada_example')
+    expect(urls).toHaveLength(2)
+    for (const u of urls) {
+      expect(u.origin).toBe('https://api.x.com')
+      for (const key of ['post.fields', 'expansions', 'user.fields']) {
+        const values = u.searchParams.get(key)?.split(',') ?? []
+        expect(values.length).toBeGreaterThan(0)
+        for (const v of values) expect(allowed[key]).toContain(v)
+      }
+    }
+    expect(urls[1]?.pathname).toBe('/2/tweets/search/all')
+    expect(urls[1]?.searchParams.get('query')).toBe('conversation_id:2060000000000000010 from:ada_example')
+  })
+
+  it('a url entity without its short link never rewrites source text', async () => {
+    const c = manifest.cases.find((x) => x.id === 'P15')
+    if (!c) throw new Error('P15 missing')
+    const result = await run(c)
+    expect(result.items[0]?.blocks[0]?.text).toBe('Exact words stay exactly as written.')
+  })
+
+  it('a huge expanded url is skipped, not a crash', async () => {
+    const body = {
+      data: {
+        id: '2060000000000000099',
+        text: 'see https://t.co/a',
+        author_id: '2400000000000000001',
+        entities: {
+          urls: [{ start: 4, end: 18, url: 'https://t.co/a', expanded_url: `https://e.com/${'a'.repeat(300_000)}` }],
+        },
+      },
+    }
+    const source = recordedSource({ lookups: { '2060000000000000099': { status: 200, body } } }, { trust: 'fixture' })
+    const result = await ingest({ url: 'https://x.com/a/status/2060000000000000099' }, { source, now: NOW })
+    expect(result.items[0]?.blocks[0]?.text).toBe('see https://t.co/a')
+  })
+
+  it('rejects a non-X API base URL so the token never leaves for another host', () => {
+    expect(() => xApiSource('t', { baseUrl: 'https://evil.example' })).toThrow()
+    expect(() => xApiSource('t', { baseUrl: 'http://api.x.com' })).toThrow()
+    expect(() => xApiSource('t', { baseUrl: 'http://127.0.0.1:9' })).not.toThrow()
   })
 })

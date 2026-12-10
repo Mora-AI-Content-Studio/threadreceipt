@@ -52,6 +52,13 @@ export const REASONS = [
     text: 'The post quotes another post that could not be retrieved.',
   },
   { code: 'poll_not_included', status: 'partial', text: 'The post has a poll, which is not included.' },
+  { code: 'media_not_included', status: 'partial', text: 'The post has images or video, which are not included.' },
+  { code: 'text_missing', status: 'partial', text: 'X returned no text for this post.' },
+  {
+    code: 'repost_not_expanded',
+    status: 'partial',
+    text: 'This is a repost. Its text may be shortened; open the original post for the full text.',
+  },
   { code: 'thread_gap', status: 'partial', text: "At least one post in the author's thread could not be retrieved." },
   {
     code: 'thread_truncated_by_limit',

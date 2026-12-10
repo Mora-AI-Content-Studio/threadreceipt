@@ -7,7 +7,7 @@
 import { type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
 import { InputError } from './errors.ts'
 import { parseXUrl } from './identity.ts'
-import { paragraphs, repliedTo, toItem } from './posts.ts'
+import { isArticle, paragraphs, repliedTo, toItem } from './posts.ts'
 import { type Hint, type Reason, statusFor } from './reasons.ts'
 import type { IngestInput, IngestOptions, IngestResult, Item, RawResponse, Scope, XSource } from './types.ts'
 
@@ -141,18 +141,17 @@ async function fetchAndAssemble(
   const users = [...focal.users]
   const included = [...focal.posts]
   const focalItem = toItem(focal.post, users, included, reasons)
-  const kindOf = (items: Item[]) => (focal.post.article ? 'article' : items.length > 1 ? 'thread' : 'post')
+  const kindOf = (items: Item[]) => (isArticle(focal.post) ? 'article' : items.length > 1 ? 'thread' : 'post')
 
   if ((focal.post.edit_history_post_ids?.length ?? 0) > 1) hints.push('edited')
   if (scope === 'post') {
-    const inThread =
-      (focal.post.conversation_id && focal.post.conversation_id !== focal.post.id) ||
-      focal.post.in_reply_to_user_id === focal.post.author_id
+    const selfReply = Boolean(focal.post.author_id) && focal.post.in_reply_to_user_id === focal.post.author_id
+    const inThread = (focal.post.conversation_id && focal.post.conversation_id !== focal.post.id) || selfReply
     if (inThread) hints.push('in_thread')
     return done([focalItem], reasons, kindOf([focalItem]))
   }
 
-  // Thread scope: the author's self-reply chain from the conversation root.
+  // Thread scope: the author's self-reply chain.
   const author = focal.post.author_id
   const handle = focalItem.author.handle ?? urlHandle
   const rootId = focal.post.conversation_id ?? focal.post.id
@@ -170,15 +169,20 @@ async function fetchAndAssemble(
       included.push(...r.posts)
     }
   }
+  const ownRoot = root && root.author_id === author ? root : null
+  const isSelfReply = (p: ApiPost) => p.in_reply_to_user_id === author && repliedTo(p) !== null
 
   requests++
   const convRes = await xs.conversation(rootId, handle)
   const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
   if (!conv?.success) {
     reasons.push('thread_continuation_unverified')
-    const ownRoot = root && root.author_id === author && root.id !== focal.post.id
-    const items = ownRoot && root ? [toItem(root, users, included, reasons), focalItem] : [focalItem]
-    if (!root) reasons.push('thread_gap')
+    const items: Item[] = ownRoot && ownRoot.id !== focal.post.id ? [toItem(ownRoot, users, included, reasons)] : []
+    // The linked post replies to one of the author's posts that we don't have: that is a known gap.
+    const parent = repliedTo(focal.post)
+    const gap = isSelfReply(focal.post) && parent && parent !== ownRoot?.id ? parent : null
+    if (gap || (!root && focal.post.id !== rootId)) reasons.push('thread_gap')
+    items.push(gap ? { ...focalItem, missingParentId: gap } : focalItem)
     return done(items, reasons, kindOf(items))
   }
   users.push(...(conv.data.includes?.users ?? []))
@@ -190,77 +194,86 @@ async function fetchAndAssemble(
   for (const p of [...(conv.data.data ?? []), focal.post]) {
     if (p.author_id === author && p.id !== rootId) byId.set(p.id, p)
   }
-  const selfReplies = [...byId.values()].filter((p) => p.in_reply_to_user_id === author && repliedTo(p))
+  const selfReplies = [...byId.values()].filter(isSelfReply)
+  const byTime = (a: ApiPost, b: ApiPost) =>
+    (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)
 
-  // Where the author's thread starts. Usually the conversation root. When the root is someone else's post, the
-  // thread starts at the author's own post that replied to someone else; the other author's posts are never emitted.
-  let start: ApiPost | null = null
+  // Where the thread starts. Usually the conversation root. When the root is someone else's post, the thread starts
+  // at the author's own post that replied to someone else; the other author's posts are never emitted.
+  let start: ApiPost | null = ownRoot
   let startGap: string | null = null
-  if (root && root.author_id === author) {
-    start = root
-  } else if (root) {
+  if (!start && root) {
     let cur = focal.post
+    const seen = new Set<string>([cur.id])
     for (;;) {
       const parentId = repliedTo(cur)
-      if (cur.in_reply_to_user_id !== author || !parentId) break
+      if (!isSelfReply(cur) || !parentId) break
       const parent = byId.get(parentId)
       if (!parent) {
         startGap = parentId
         break
       }
+      if (seen.has(parent.id)) {
+        // The replies form a cycle, so the real start is missing.
+        reasons.push('thread_gap')
+        break
+      }
+      seen.add(parent.id)
       cur = parent
     }
     start = cur
   }
 
-  // Walk the chain from the start, taking the earliest self-reply at each step.
-  const chain: ApiPost[] = []
+  const items: Item[] = []
   const placed = new Set<string>()
+  let last: ApiPost | null = null
+  const place = (p: ApiPost, missingParentId: string | null = null) => {
+    const item = p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)
+    items.push(missingParentId ? { ...item, missingParentId } : item)
+    placed.add(p.id)
+    last = p
+  }
+  // Follow the earliest self-reply at each step from a post already placed.
+  const walkFrom = (id: string) => {
+    let cursor = id
+    for (;;) {
+      const next = selfReplies.filter((p) => repliedTo(p) === cursor && !placed.has(p.id)).sort(byTime)[0]
+      if (!next) return
+      place(next)
+      cursor = next.id
+    }
+  }
+
   if (start) {
-    chain.push(start)
-    placed.add(start.id)
+    if (startGap) reasons.push('thread_gap')
+    place(start, startGap)
+    walkFrom(start.id)
   } else {
     reasons.push('thread_gap')
   }
-  if (startGap) reasons.push('thread_gap')
-  let cursor = start?.id ?? rootId
-  for (;;) {
-    const next = selfReplies
-      .filter((p) => repliedTo(p) === cursor && !placed.has(p.id))
-      .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id))[0]
-    if (!next) break
-    chain.push(next)
-    placed.add(next.id)
-    cursor = next.id
+
+  // Self-replies not reached yet. A missing parent is a gap; a placed parent means the author branched.
+  for (const p of [...selfReplies].sort(byTime)) {
+    if (placed.has(p.id)) continue
+    const parent = repliedTo(p)
+    if (parent && placed.has(parent)) {
+      reasons.push('thread_branched')
+      place(p)
+    } else {
+      reasons.push('thread_gap')
+      place(p, parent)
+    }
+    walkFrom(p.id)
+  }
+  if (!placed.has(focal.post.id)) {
+    reasons.push('thread_gap')
+    place(focal.post)
   }
 
-  // Self-replies that couldn't be reached from the root: their parent is missing.
-  const orphans = selfReplies
-    .filter((p) => !placed.has(p.id))
-    .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id))
-  const items: Item[] = chain.map((p) => (p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)))
-  if (startGap && items[0]) items[0] = { ...items[0], missingParentId: startGap }
-  for (const p of orphans) {
-    const parent = repliedTo(p)
-    if (parent && !placed.has(parent)) {
-      reasons.push('thread_gap')
-      const item = p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)
-      items.push({ ...item, missingParentId: parent })
-    } else {
-      // Branch: a second self-reply to a post already in the chain. Kept, in time order, and flagged.
-      reasons.push('thread_branched')
-      items.push(p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons))
-    }
-    placed.add(p.id)
-  }
-  if (!items.some((i) => i.id === focal.post.id)) {
-    items.push(focalItem)
-    reasons.push('thread_gap')
-  }
   // The tail (posts after the last one found) can't be proven from search. Only the author's n/n marker closes it.
   if (!reasons.includes('thread_truncated_by_limit')) {
-    const last = chain[chain.length - 1]
-    const lastText = last ? (last.note_post?.text ?? last.text).trim() : ''
+    const lastPost = last as ApiPost | null
+    const lastText = lastPost ? (lastPost.note_post?.text ?? lastPost.text).trim() : ''
     const m = END_MARKER.exec(lastText)
     const closed = m && m[1] === m[2] && Number(m[2]) === items.length
     if (!closed) reasons.push('thread_tail_unverified')

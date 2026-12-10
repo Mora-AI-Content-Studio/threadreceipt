@@ -6,11 +6,12 @@
 //   2. A status block for anything not complete: one "- reason: explanation" line per reason, then hints.
 //   3. Each post: our heading and permalink (outside any quote), then the source text as a blockquote, so post text
 //      can never create headings, frontmatter or a fake attribution line at the top level.
+import { normalizeNewlines } from './posts.ts'
 import { hintText, reasonText } from './reasons.ts'
 import type { Block, IngestResult, Item } from './types.ts'
 
-// Bidi controls can make text read differently than it is stored. Show them instead of applying them.
-const BIDI = /[‪-‮⁦-⁩]/gu
+// Bidi controls and marks can make text read differently than it is stored. Show them instead of applying them.
+const BIDI = /[؜‎‏‪-‮⁦-⁩]/gu
 
 function visible(text: string): string {
   return text.replace(BIDI, (c) => `[U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}]`)
@@ -19,7 +20,7 @@ function visible(text: string): string {
 function quote(blocks: Block[]): string {
   return blocks
     .map((b) =>
-      visible(b.text)
+      visible(normalizeNewlines(b.text))
         .split('\n')
         .map((line) => (line.length ? `> ${line}` : '>'))
         .join('\n'),
@@ -27,9 +28,15 @@ function quote(blocks: Block[]): string {
     .join('\n>\n')
 }
 
+// Display names are free text shown outside the blockquote. Escape Markdown and the characters our own byline uses
+// (parentheses, @, ·, :) so a name can't imitate a handle, a timestamp, a link or HTML.
+function inlineText(text: string): string {
+  return visible(text).replace(/[\\`*_[\]()<>#|!~@·:&]/gu, (c) => `\\${c}`)
+}
+
 function byline(author: Item['author']): string {
   const handle = author.handle ? `@${author.handle}` : `user ${author.id}`
-  return author.name ? `${visible(author.name)} (${handle})` : handle
+  return author.name ? `${inlineText(author.name)} (${handle})` : handle
 }
 
 function renderItem(item: Item): string {

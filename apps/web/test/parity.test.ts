@@ -35,6 +35,17 @@ describe('web and CLI parity', () => {
     expect(r).toEqual({ kind: 'live-off', url: 'https://x.com/someone/status/1234567890', id: '1234567890' })
   })
 
+  it('a sample id under another account is not served as that account', async () => {
+    const r = await convertUrl('https://x.com/elonmusk/status/2060000000000000005', false, NOW)
+    expect(r.kind).toBe('live-off')
+  })
+
+  it('sample output says it is synthetic in the frontmatter', async () => {
+    const r = await convertUrl(SAMPLES[0]?.url ?? '', false, NOW)
+    if (r.kind !== 'result') throw new Error(r.kind)
+    expect(r.markdown).toContain('retrieved_from: synthetic-sample')
+  })
+
   it('an /i/article/ link explains how to get the post link', async () => {
     const r = await convertUrl('https://x.com/i/article/2128540039353139200', false, NOW)
     if (r.kind !== 'result') throw new Error(r.kind)

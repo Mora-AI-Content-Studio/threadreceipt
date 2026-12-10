@@ -70,9 +70,15 @@ export async function convertUrl(rawUrl: string, thread: boolean, now?: string):
     if (identity.kind === 'article-link') {
       result = await ingest({ url }, options)
     } else {
-      sample = SAMPLES.find((s) => parseXUrl(s.url).id === identity.id)
+      // A sample matches only under its own account (or the handle-less /i/web/ form), so a sample can never be
+      // presented as another account's post.
+      sample = SAMPLES.find((s) => {
+        const own = parseXUrl(s.url)
+        return own.id === identity.id && (identity.handle === null || identity.handle === own.handle)
+      })
       if (!sample) return { kind: 'live-off', url, id: identity.id }
-      result = await ingest({ url }, { ...options, source: recordedSource(sample.recording, { trust: 'fixture' }) })
+      const source = recordedSource(sample.recording, { trust: 'fixture', label: 'synthetic-sample' })
+      result = await ingest({ url }, { ...options, source })
     }
     return {
       kind: 'result',

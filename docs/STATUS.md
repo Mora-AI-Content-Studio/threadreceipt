@@ -1,6 +1,6 @@
 # Status
 
-## Current gate: 2, local core slice done; web slice next
+## Current gate: 3, local slice done (core, CLI, skill, web); waiting on founder decisions and the keyed X API test
 
 Gate 1 result (2026-12-09): **build, narrowly, plus one upstream fix to x-md**. See `docs/discovery-decision.md`
 and the CEO review in `docs/reviews/2026-12-09-ceo-review.md`. Launch viability stays unresolved until the capped
@@ -83,12 +83,44 @@ Advisor fixes in the same slice: a thread inside another author's conversation n
 (T08); author names, handles, ids and timestamps are validated or collapsed so they can't forge Markdown lines
 (I03, plus a top-level-line invariant); the CLI runs through symlinks and paths with spaces.
 
+## Gate 3 log: web slice, skill, docs and code review (2026-12-09)
+
+Built: `apps/web` (Next 16, free Arc components only; plan in `docs/design/page-plan.md`), the agent skill
+(`skills/social-ingest/SKILL.md`), README, SECURITY, CONTRIBUTING, THIRD_PARTY_NOTICES and AGENTS.md.
+
+An independent Opus code and security review (`docs/reviews/2026-12-09-code-review.md`) found 3 high and 7 medium
+issues, mostly inputs that came back `complete` when something was missing (media, reposts, empty or short
+truncated text, quoted polls, a `\r` that escaped the blockquote, a hang on cyclic replies). All were fixed test
+first; the resolution table is at the end of the review. One claim was disputed with the spec: the request
+parameters were already valid for OpenAPI 2.175, and a test now checks them against the spec's enums.
+
+Commands after the fixes, with exit codes:
+
+| Command | Exit | Result |
+|---|---|---|
+| `machine-lock pnpm -r --parallel run typecheck` | 0 | core and web |
+| `machine-lock pnpm biome check .` | 0 | 46 files (vendored Arc components and CSS excluded) |
+| `machine-lock pnpm vitest run` | 0 | 232 tests, 6 files, including web/CLI parity |
+| `node packages/core/scripts/eval-offline.ts` | 0 | 40/40 status, 0 false complete (0/13 marked complete, 0/27 incomplete), no regressions |
+| `machine-lock pnpm -r run build` | 0 | core `dist` and the Next production build |
+| `pnpm --filter web e2e` (with `PW_CHROMIUM_PATH`) | 0 | 26 passed, 2 skipped (clipboard and download run on desktop only) at 1440x900 and 390x844 |
+
+Screenshots: `artifacts/screens/web/` (empty, each status, input error, live-off, JSON, dark mode; desktop and
+phone).
+
+Not done, and why:
+- `/code-review` and `/security-review` as gstack skills: replaced by the Opus reviewer in a fresh context, per the
+  machine rules for trust-boundary reviews.
+- Arc Pro accessibility, motion and responsive audits: not run. The e2e checks keyboard submit, no horizontal
+  scroll at 390px, and dark mode, but there is no automated contrast or screen-reader audit yet.
+- Live behaviour: unknown until the keyed test. Article and `article_title` shapes, error bodies and whether
+  `author_id` comes back without being in `post.fields` are unverified (9 fixtures flagged).
+
 ## Next action
 
-Phase 3: Arc design system (`get_skill`, `/arc-pro` design-system generation, references, component inventory),
-then the full-page plan, then `apps/web` (fixture-only demo with a visible "Synthetic sample" label), a parity test
-(core, CLI, route), e2e and screenshots. In parallel, when the founder adds `X_BEARER_TOKEN`: run
-`audit/scripts/xapi-test.mjs` (cap $2).
-
-Waiting on the founder: `X_BEARER_TOKEN` for the $2 test; whether to draft the x-md upstream PR; repo owner,
-licence, name ("threadmark" is taken), Arc Pro in the public app.
+1. Founder: add `X_BEARER_TOKEN` to `.env.local`, then run `audit/scripts/xapi-test.mjs` (cap $2). Its results
+   decide the article handling, confirm the field names, and turn the 9 unverified fixture shapes into recorded ones.
+2. Founder decisions: repo owner, licence (MIT recommended), name ("threadmark" is taken), Arc Pro in the public
+   app (not needed: the page uses free components only), and whether to draft the x-md upstream PR.
+3. After those: Arc Pro accessibility audit, a small live audit set checked by a person against x.com, then publish
+   the CLI so the skill and the site can point to a real install command.

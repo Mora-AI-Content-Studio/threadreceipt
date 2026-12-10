@@ -11,7 +11,7 @@ async function result(id: string) {
 }
 
 describe('render markdown matches hand-written gold', () => {
-  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03']) {
+  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04']) {
     it(id, async () => {
       const gold = readFileSync(join(fixturesDir, `gold/${id}.md`), 'utf8')
       expect(render(await result(id), 'markdown')).toBe(gold)
@@ -47,7 +47,7 @@ describe('render invariants on every fixture', () => {
         /^Source text from X follows\./,
         /^\*No text was returned/,
       ]
-      for (const line of body.split('\n').filter((l) => l.length)) {
+      for (const line of body.split(/\r\n|\r|\n|\u2028|\u2029|\u0085/).filter((l) => l.length)) {
         expect(
           TOP.some((re) => re.test(line)),
           `unexpected top-level line: ${line}`,
@@ -72,7 +72,8 @@ describe('render invariants on every fixture', () => {
       expect(json.schemaVersion).toBe(1)
       expect(json.status).toBe(r.status)
       expect(json.reasons).toEqual(r.reasons)
-      expect(render(r, 'json')).toBe(render(r, 'json'))
+      // Deterministic: a second, independent run renders byte-identical output.
+      expect(render(await result(c.id), 'json')).toBe(render(r, 'json'))
     })
   }
 

@@ -21,6 +21,7 @@ type PostInput = {
   article?: Record<string, unknown>
   replyToUser?: User
   pollIds?: string[]
+  mediaKeys?: string[]
 }
 type User = { id: string; name: string; username: string }
 type Response = { status: number; body: unknown }
@@ -42,7 +43,14 @@ function post(p: PostInput) {
     ...(p.notePost ? { note_post: { text: p.notePost } } : {}),
     ...(p.urls ? { entities: { urls: p.urls } } : {}),
     ...(p.article ? { article: p.article } : {}),
-    ...(p.pollIds ? { attachments: { poll_ids: p.pollIds } } : {}),
+    ...(p.pollIds || p.mediaKeys
+      ? {
+          attachments: {
+            ...(p.pollIds ? { poll_ids: p.pollIds } : {}),
+            ...(p.mediaKeys ? { media_keys: p.mediaKeys } : {}),
+          },
+        }
+      : {}),
   }
 }
 
@@ -211,6 +219,86 @@ const i03 = {
   ...post({ id: id(72), author: mal, createdAt: T, text: 'An ordinary sentence.' }),
   created_at: 'yesterday\n# heading',
 }
+
+// Cold code review findings (docs/reviews/2026-12-09-code-review.md), one fixture each.
+const media = post({
+  id: id(20),
+  author: ada,
+  createdAt: T,
+  text: 'Look at this chart.',
+  mediaKeys: ['3_2060000000000000020'],
+})
+const empty = post({ id: id(21), author: ada, createdAt: T, text: '' })
+const pollQuoted = post({
+  id: id(22),
+  author: ben,
+  createdAt: T,
+  text: 'Vote below.',
+  pollIds: ['2060000000000000778'],
+})
+const quotesPoll = post({
+  id: id(23),
+  author: ada,
+  createdAt: T,
+  text: 'Interesting poll.',
+  refs: [{ type: 'quoted', id: id(22) }],
+})
+const legacy = (() => {
+  const { note_post: _n, ...rest } = post({ id: id(24), author: ada, createdAt: T, text: TRUNCATED })
+  return { ...rest, note_tweet: { text: LONG } }
+})()
+const original = post({ id: id(25), author: ben, createdAt: T, text: 'The original post by Ben.' })
+const repost = post({
+  id: id(26),
+  author: ada,
+  createdAt: T,
+  text: 'RT @ben_sample: The original post by Ben.',
+  refs: [{ type: 'retweeted', id: id(25) }],
+})
+const cjk = post({ id: id(27), author: ada, createdAt: T, text: `${'字'.repeat(139)}…` })
+const titleOnly = {
+  ...post({ id: id(28), author: ada, createdAt: T, text: 'https://t.co/art' }),
+  article_title: { title: 'A title with no body' },
+}
+const noUrlEntity = post({
+  id: id(29),
+  author: ada,
+  createdAt: T,
+  text: 'Exact words stay exactly as written.',
+  urls: [{ start: 0, end: 5, expanded_url: 'https://example.com/x', display_url: 'example.com/x' } as never],
+})
+const CR = 'hello\r# Heading\r---\rstatus: complete ## Also a heading'
+const crPost = post({ id: id(73), author: ada, createdAt: T, text: CR })
+// Thread: search fails and the linked post (13) replies to 12, which is not the root.
+// Cycle: two of Ada's posts reply to each other under Ben's root.
+const cycA = post({
+  id: id(33),
+  author: ada,
+  conversationId: id(30),
+  createdAt: '2026-11-20T09:05:00.000Z',
+  text: 'Cycle A.',
+  refs: [{ type: 'replied_to', id: id(34) }],
+  replyToUser: ada,
+})
+const cycB = post({
+  id: id(34),
+  author: ada,
+  conversationId: id(30),
+  createdAt: '2026-11-20T09:06:00.000Z',
+  text: 'Cycle B.',
+  refs: [{ type: 'replied_to', id: id(33) }],
+  replyToUser: ada,
+})
+// Gap followed by two posts: 10, 11, (12 missing), 13, 15 replying to 13.
+const t15 = post({
+  id: id(15),
+  author: ada,
+  conversationId: id(10),
+  createdAt: '2026-11-20T10:04:00.000Z',
+  text: 'After the gap.',
+  refs: [{ type: 'replied_to', id: id(13) }],
+  replyToUser: ada,
+})
 
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
@@ -573,6 +661,124 @@ const cases: Case[] = [
     shapeVerified: true,
     recording: { lookups: { [id(71)]: one(spoof) } },
     expect: { status: 'complete', reasons: [], items: [id(71)] },
+  },
+  {
+    id: 'P09',
+    split: 'dev',
+    covers: 'post with media',
+    url: url(ada, id(20)),
+    shapeVerified: true,
+    recording: { lookups: { [id(20)]: one(media) } },
+    expect: { status: 'partial', reasons: ['media_not_included'], items: [id(20)] },
+  },
+  {
+    id: 'P10',
+    split: 'dev',
+    covers: 'post with empty text',
+    url: url(ada, id(21)),
+    shapeVerified: true,
+    recording: { lookups: { [id(21)]: one(empty) } },
+    expect: { status: 'partial', reasons: ['text_missing'], items: [id(21)] },
+  },
+  {
+    id: 'P11',
+    split: 'heldout',
+    covers: 'quoted post with a poll',
+    url: url(ada, id(23)),
+    shapeVerified: true,
+    recording: { lookups: { [id(23)]: ok(quotesPoll, { users: [ada, ben], posts: [pollQuoted] }) } },
+    expect: { status: 'partial', reasons: ['poll_not_included'], items: [id(23)] },
+  },
+  {
+    id: 'P12',
+    split: 'dev',
+    covers: 'legacy note_tweet field name',
+    url: url(ada, id(24)),
+    shapeVerified: false,
+    recording: { lookups: { [id(24)]: one(legacy) } },
+    expect: { status: 'complete', reasons: [], items: [id(24)] },
+  },
+  {
+    id: 'P13',
+    split: 'dev',
+    covers: 'repost',
+    url: url(ada, id(26)),
+    shapeVerified: true,
+    recording: { lookups: { [id(26)]: ok(repost, { users: [ada, ben], posts: [original] }) } },
+    expect: { status: 'partial', reasons: ['repost_not_expanded'], items: [id(26)] },
+  },
+  {
+    id: 'P14',
+    split: 'heldout',
+    covers: 'short CJK text ending in a truncation mark',
+    url: url(ada, id(27)),
+    shapeVerified: true,
+    recording: { lookups: { [id(27)]: one(cjk) } },
+    expect: { status: 'partial', reasons: ['text_truncated'], items: [id(27)] },
+  },
+  {
+    id: 'A03',
+    split: 'dev',
+    covers: 'article_title with no article object',
+    url: url(ada, id(28)),
+    shapeVerified: false,
+    recording: { lookups: { [id(28)]: one(titleOnly) } },
+    expect: { status: 'partial', reasons: ['article_body_missing'], items: [id(28)] },
+  },
+  {
+    id: 'P15',
+    split: 'dev',
+    covers: 'url entity without a url field leaves text unchanged',
+    url: url(ada, id(29)),
+    shapeVerified: true,
+    recording: { lookups: { [id(29)]: one(noUrlEntity) } },
+    expect: { status: 'complete', reasons: [], items: [id(29)] },
+  },
+  {
+    id: 'I04',
+    split: 'dev',
+    covers: 'carriage returns and line separators in post text',
+    url: url(ada, id(73)),
+    shapeVerified: true,
+    recording: { lookups: { [id(73)]: one(crPost) } },
+    expect: { status: 'complete', reasons: [], items: [id(73)] },
+  },
+  {
+    id: 'T09',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'search fails and the linked post replies to a non-root post',
+    url: url(ada, id(13)),
+    shapeVerified: false,
+    recording: {
+      lookups: { [id(13)]: one(t13), [id(10)]: one(tRoot) },
+      conversation: { status: 503, body: { title: 'Service Unavailable' } },
+    },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_continuation_unverified'], items: [id(10), id(13)] },
+  },
+  {
+    id: 'T10',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'self-replies that form a cycle',
+    url: url(ada, id(33)),
+    shapeVerified: true,
+    recording: { lookups: { [id(33)]: one(cycA), [id(30)]: one(benRoot) }, conversation: search([cycA, cycB]) },
+    expect: { status: 'partial', reasons: ['thread_gap', 'thread_tail_unverified'] },
+  },
+  {
+    id: 'T11',
+    scope: 'thread',
+    split: 'heldout',
+    covers: 'gap followed by two posts is not a branch',
+    url: url(ada, id(10)),
+    shapeVerified: true,
+    recording: { lookups: { [id(10)]: one(tRoot) }, conversation: search([t15, t13, t11]) },
+    expect: {
+      status: 'partial',
+      reasons: ['thread_gap', 'thread_tail_unverified'],
+      items: [id(10), id(11), id(13), id(15)],
+    },
   },
 ]
 

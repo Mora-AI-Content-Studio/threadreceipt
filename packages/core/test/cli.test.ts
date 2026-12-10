@@ -101,6 +101,26 @@ describe('cli', () => {
     expect(r.code).toBe(3)
   })
 
+  it('a missing import file is a usage error', async () => {
+    const r = await cli([P01, '--import', '/nonexistent/rec.json'])
+    expect(r.code).toBe(2)
+  })
+
+  it('an output path in a missing folder fails before any request', async () => {
+    const r = await cli([P01, '--import', rec('P01'), '-o', '/nonexistent-dir/out.md'])
+    expect(r.code).toBe(2)
+  })
+
+  it('an import that is not JSON does not echo its contents', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'si-cli-'))
+    const bad = join(dir, 'bad.json')
+    writeFileSync(bad, 'X_BEARER_TOKEN=secretvalue')
+    const r = await cli([P01, '--import', bad])
+    expect(r.code).toBe(2)
+    expect(r.err).not.toContain('X_BEARER')
+    expect(r.err).not.toContain('secret')
+  })
+
   it('rejects a malformed import with exit 2', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'si-cli-'))
     const bad = join(dir, 'bad.json')
@@ -135,6 +155,7 @@ describe('cli with a live-shaped mock API', () => {
     expect(r.code).toBe(0)
     expect(r.out).toContain('status: complete')
     expect(seen.at(-1)).toContain('auth=ok')
+    expect(seen.at(-1)).toContain('/2/tweets/2060000000000000001?')
     expect(seen.at(-1)).toContain('post.fields=')
     expect(seen.at(-1)).not.toContain(SECRET)
   })

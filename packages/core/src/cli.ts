@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // CLI transport. Owns argv, environment, stdin, file writes and exit codes; all conversion happens in the core.
-import { realpathSync } from 'node:fs'
-import { lstat, readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { constants, realpathSync } from 'node:fs'
+import { lstat, open, readFile, stat } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { InputError } from './errors.ts'
@@ -45,12 +45,37 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString('utf8')
 }
 
-async function safeWrite(path: string, data: string): Promise<void> {
+async function checkOutputPath(path: string): Promise<void> {
   const target = resolve(path)
+  const dir = await stat(dirname(target)).catch(() => null)
+  if (!dir?.isDirectory()) throw new InputError(`Output folder does not exist: ${dirname(path)}`)
   const info = await lstat(target).catch(() => null)
   if (info?.isSymbolicLink()) throw new InputError(`Refusing to write through a symbolic link: ${path}`)
   if (info?.isDirectory()) throw new InputError(`Output path is a directory: ${path}`)
-  await writeFile(target, data, { encoding: 'utf8', mode: 0o644 })
+}
+
+async function safeWrite(path: string, data: string): Promise<void> {
+  // O_NOFOLLOW closes the gap between the check above and the write: a symlink created in between makes open fail.
+  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW
+  const handle = await open(resolve(path), flags, 0o644).catch(() => {
+    throw new InputError(`Could not write ${path}`)
+  })
+  try {
+    await handle.writeFile(data, 'utf8')
+  } finally {
+    await handle.close()
+  }
+}
+
+async function readImport(path: string): Promise<unknown> {
+  const text = await readFile(path, 'utf8').catch(() => {
+    throw new InputError(`Could not read the import file: ${path}`)
+  })
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new InputError('The import file is not valid JSON.')
+  }
 }
 
 export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<number> {
@@ -82,13 +107,14 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
       if (!url) throw new InputError('Give an X post link.')
       input = { url }
       if (values.import) {
-        source = recordedSource(JSON.parse(await readFile(values.import, 'utf8')), { trust: 'import' })
+        source = recordedSource(await readImport(values.import), { trust: 'import' })
       } else {
         const token = env.X_BEARER_TOKEN?.trim()
         if (!token) throw new InputError('Set X_BEARER_TOKEN to an official X API bearer token, or use --import.')
         source = xApiSource(token, env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {})
       }
     }
+    if (values.output) await checkOutputPath(values.output)
     const result = await ingest(input, { source, scope: values.thread ? 'thread' : 'post' })
     const output = render(result, values.json ? 'json' : 'markdown')
     if (values.output) {
@@ -99,7 +125,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
     }
     return EXIT[result.status]
   } catch (err) {
-    if (err instanceof InputError || err instanceof SyntaxError) {
+    if (err instanceof InputError) {
       process.stderr.write(`${err.message}\n`)
       return USAGE
     }

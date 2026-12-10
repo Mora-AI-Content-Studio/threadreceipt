@@ -11,7 +11,10 @@ export type Recording = z.infer<typeof Recording>
  * fixtures. Imports are capped at `unknown` by the core (reason `import_unverified`); fixtures stand in for live
  * responses in tests. A request the recording doesn't hold returns status 0, which the core reports as `not_in_recording`.
  */
-export function recordedSource(recording: unknown, options: { trust?: 'fixture' | 'import' } = {}): XSource {
+export function recordedSource(
+  recording: unknown,
+  options: { trust?: 'fixture' | 'import'; label?: string } = {},
+): XSource {
   const trust = options.trust ?? 'import'
   const parsed = Recording.safeParse(recording)
   if (!parsed.success) {
@@ -22,7 +25,7 @@ export function recordedSource(recording: unknown, options: { trust?: 'fixture' 
   const rec = parsed.data
   const missing: RawResponse = { status: 0, body: null }
   return {
-    label: trust === 'import' ? 'import' : 'recording',
+    label: options.label ?? (trust === 'import' ? 'import' : 'recording'),
     trust,
     lookup: async (id) => rec.lookups[id] ?? missing,
     conversation: async () => rec.conversation ?? missing,
@@ -41,6 +44,12 @@ const TIMEOUT_MS = 10_000
 export function xApiSource(token: string, options: { baseUrl?: string; fetch?: typeof fetch } = {}): XSource {
   if (!token) throw new InputError('X_BEARER_TOKEN is empty.')
   const base = options.baseUrl ?? 'https://api.x.com'
+  // The token only ever goes to api.x.com over https, or to a local test server.
+  const parsed = new URL(base)
+  const local = parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+  if (!(parsed.protocol === 'https:' && parsed.hostname === 'api.x.com') && !local) {
+    throw new InputError('The X API base URL must be https://api.x.com (or a local test server).')
+  }
   const doFetch = options.fetch ?? fetch
   async function get(path: string, params: Record<string, string>): Promise<RawResponse> {
     const url = new URL(path, base)
@@ -49,6 +58,7 @@ export function xApiSource(token: string, options: { baseUrl?: string; fetch?: t
       const res = await doFetch(url, {
         headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'social-ingest/0.0.0' },
         signal: AbortSignal.timeout(TIMEOUT_MS),
+        redirect: 'error',
       })
       const body = await res.json().catch(() => null)
       return { status: res.status, body }

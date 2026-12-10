@@ -74,3 +74,7 @@ and the CLI's `--help` prints the list. (Eng review A3.)
 - **`/i/article/` links** carry no post ID and the official API has no article read endpoint, so they return
   `unavailable` with `article_link_needs_post_url` and the steps to get the post link.
 - The long-post field is `note_post` (OpenAPI 2.175); its absence on a truncated text gives `text_truncated`.
+- **Code review amendments (2026-12-09).** Media, empty text and reposts are `partial` (`media_not_included`,
+  `text_missing`, `repost_not_expanded`). Quoted posts get the same checks as the linked post. Any text ending in
+  `…` without `note_post` is `text_truncated`. A known missing parent after a failed search is `thread_gap`, not only
+  `unknown`. Every line break is normalised before quoting, and display names are escaped.

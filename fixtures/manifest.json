@@ -481,6 +481,211 @@
         ]
       },
       "recording": "recordings/I02.json"
+    },
+    {
+      "id": "P09",
+      "split": "dev",
+      "covers": "post with media",
+      "url": "https://x.com/ada_example/status/2060000000000000020",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "media_not_included"
+        ],
+        "items": [
+          "2060000000000000020"
+        ]
+      },
+      "recording": "recordings/P09.json"
+    },
+    {
+      "id": "P10",
+      "split": "dev",
+      "covers": "post with empty text",
+      "url": "https://x.com/ada_example/status/2060000000000000021",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "text_missing"
+        ],
+        "items": [
+          "2060000000000000021"
+        ]
+      },
+      "recording": "recordings/P10.json"
+    },
+    {
+      "id": "P11",
+      "split": "heldout",
+      "covers": "quoted post with a poll",
+      "url": "https://x.com/ada_example/status/2060000000000000023",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "poll_not_included"
+        ],
+        "items": [
+          "2060000000000000023"
+        ]
+      },
+      "recording": "recordings/P11.json"
+    },
+    {
+      "id": "P12",
+      "split": "dev",
+      "covers": "legacy note_tweet field name",
+      "url": "https://x.com/ada_example/status/2060000000000000024",
+      "shapeVerified": false,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000024"
+        ]
+      },
+      "recording": "recordings/P12.json"
+    },
+    {
+      "id": "P13",
+      "split": "dev",
+      "covers": "repost",
+      "url": "https://x.com/ada_example/status/2060000000000000026",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "repost_not_expanded"
+        ],
+        "items": [
+          "2060000000000000026"
+        ]
+      },
+      "recording": "recordings/P13.json"
+    },
+    {
+      "id": "P14",
+      "split": "heldout",
+      "covers": "short CJK text ending in a truncation mark",
+      "url": "https://x.com/ada_example/status/2060000000000000027",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "text_truncated"
+        ],
+        "items": [
+          "2060000000000000027"
+        ]
+      },
+      "recording": "recordings/P14.json"
+    },
+    {
+      "id": "A03",
+      "split": "dev",
+      "covers": "article_title with no article object",
+      "url": "https://x.com/ada_example/status/2060000000000000028",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "article_body_missing"
+        ],
+        "items": [
+          "2060000000000000028"
+        ]
+      },
+      "recording": "recordings/A03.json"
+    },
+    {
+      "id": "P15",
+      "split": "dev",
+      "covers": "url entity without a url field leaves text unchanged",
+      "url": "https://x.com/ada_example/status/2060000000000000029",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000029"
+        ]
+      },
+      "recording": "recordings/P15.json"
+    },
+    {
+      "id": "I04",
+      "split": "dev",
+      "covers": "carriage returns and line separators in post text",
+      "url": "https://x.com/ada_example/status/2060000000000000073",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000073"
+        ]
+      },
+      "recording": "recordings/I04.json"
+    },
+    {
+      "id": "T09",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "search fails and the linked post replies to a non-root post",
+      "url": "https://x.com/ada_example/status/2060000000000000013",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_continuation_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000013"
+        ]
+      },
+      "recording": "recordings/T09.json"
+    },
+    {
+      "id": "T10",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "self-replies that form a cycle",
+      "url": "https://x.com/ada_example/status/2060000000000000033",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ]
+      },
+      "recording": "recordings/T10.json"
+    },
+    {
+      "id": "T11",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "gap followed by two posts is not a branch",
+      "url": "https://x.com/ada_example/status/2060000000000000010",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "thread_gap",
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2060000000000000010",
+          "2060000000000000011",
+          "2060000000000000013",
+          "2060000000000000015"
+        ]
+      },
+      "recording": "recordings/T11.json"
     }
   ]
 }
