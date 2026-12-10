@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Capped official X API test, approved by the founder on 2026-12-09 (hard cap $2).
-// Questions: (1) does `article` return the body, and in what shape? (2) does note_tweet return long posts? (3) can
+// Questions: (1) does `article` return the body, and in what shape? (2) does note_post return long posts? (3) can
 // full-archive search rebuild an older author thread, and what does it cost? (4) are expanded authors billed?
 //
 // Reads only X_BEARER_TOKEN, never prints it. Writes one JSON line per step to the output file as it goes, so a crash
@@ -40,7 +40,7 @@ async function call(path) {
       signal: AbortSignal.timeout(20_000),
     })
     const body = await res.json().catch(() => null)
-    const posts = (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) + (body?.includes?.tweets?.length ?? 0)
+    const posts = (Array.isArray(body?.data) ? body.data.length : body?.data ? 1 : 0) + (body?.includes?.posts?.length ?? body?.includes?.tweets?.length ?? 0)
     const users = body?.includes?.users?.length ?? 0
     estUsd += posts * 0.005 + users * 0.01
     return { http: res.status, ms: Math.round(performance.now() - started), body, posts, users }
@@ -62,7 +62,11 @@ function shape(v, depth = 0) {
 const usageBefore = await call('/2/usage/tweets')
 log({ step: 'usage-before', http: usageBefore.http, error: usageBefore.error, shape: shape(usageBefore.body) })
 
-const FIELDS = 'tweet.fields=article,note_tweet,conversation_id,author_id,created_at,entities,referenced_tweets,in_reply_to_user_id'
+// Names from X OpenAPI 2.175 (fixtures/schema/x-api-subset.json): post.fields, note_post, referenced_posts,
+// includes.posts. The older tweet.fields / note_tweet names may still work; the test records what the API accepts.
+const FIELDS =
+  'post.fields=article,article_title,note_post,conversation_id,created_at,entities,attachments,display_text_range' +
+  '&expansions=referenced_posts,in_reply_to_user_id'
 const inputs = JSON.parse(readFileSync(inputsPath, 'utf8')).filter((i) => !i.url.includes('/i/article/'))
 
 for (const input of inputs) {
@@ -80,18 +84,21 @@ for (const input of inputs) {
     skipped: bare.skipped,
     apiErrors: bare.body?.errors?.map((e) => ({ title: e.title, type: e.type })),
     textChars: d?.text?.length,
-    noteTweetChars: d?.note_tweet?.text?.length,
+    notePostChars: d?.note_post?.text?.length ?? d?.note_tweet?.text?.length,
+    authorIdPresent: Boolean(d?.author_id),
+    referencedPosts: d?.referenced_posts?.map((r) => r.type),
     articleShape: shape(d?.article),
     articleTextHash: typeof d?.article?.plain_text === 'string' ? sha(d.article.plain_text) : undefined,
     estUsd,
   })
   if (input.id === 'O1') {
-    const withUser = await call(`/2/tweets/${id}?${FIELDS}&expansions=author_id`)
+    const withUser = await call(`/2/tweets/${id}?${FIELDS},author_id`)
     log({ step: 'lookup-with-author', id: input.id, http: withUser.http, users: withUser.users, estUsd })
   }
-  if (input.kind === 'thread' && d?.conversation_id && d?.author_id) {
-    const q = encodeURIComponent(`conversation_id:${d.conversation_id} from:${d.author_id}`)
-    const t = await call(`/2/tweets/search/all?query=${q}&max_results=100&tweet.fields=in_reply_to_user_id,referenced_tweets,created_at`)
+  const handle = /x\.com\/([A-Za-z0-9_]{1,15})\/status\//.exec(input.url)?.[1]
+  if (input.kind === 'thread' && d?.conversation_id && handle) {
+    const q = encodeURIComponent(`conversation_id:${d.conversation_id} from:${handle}`)
+    const t = await call(`/2/tweets/search/all?query=${q}&max_results=100&post.fields=conversation_id,created_at&expansions=referenced_posts`)
     log({
       step: 'thread-search-all',
       id: input.id,
