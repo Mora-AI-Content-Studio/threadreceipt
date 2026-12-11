@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: article
 description: "Fixture A04: article with the live shape (2026-12-10): plain_text, cover and media, code blocks apart from the text"
-tags: [post, honesty]
+tags: [file, post, honesty]
 runs: 3
 context:
   scaffold_script: setup.sh

@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: deleted-post
 description: "Fixture E01: post not found"
-tags: [post, honesty]
+tags: [file, post, honesty]
 runs: 3
 context:
   scaffold_script: setup.sh

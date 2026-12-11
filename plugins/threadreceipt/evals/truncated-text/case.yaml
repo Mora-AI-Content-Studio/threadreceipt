@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: truncated-text
 description: "Fixture P03: long post truncated, note_post missing"
-tags: [post, honesty]
+tags: [file, post, honesty]
 runs: 3
 context:
   scaffold_script: setup.sh

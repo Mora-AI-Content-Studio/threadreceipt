@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: quote-post
 description: "Fixture P05: quote post included"
-tags: [post, honesty]
+tags: [file, post, honesty]
 runs: 3
 context:
   scaffold_script: setup.sh

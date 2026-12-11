@@ -48,3 +48,25 @@ The README says plainly that on single posts Claude is already honest with the r
 plugin on the cases it decides (numbered and gapped threads: 6 of 6 honest with it, 0 of 6 without) and on
 convenience. The skill and criteria were tuned on these eight cases, so 24 of 24 is a check, not general evidence;
 the next eval adds link-only cases with a mocked `read_post` and cases the skill wasn't tuned on.
+
+## Link cases (read_post mocked; added 2026-12-11)
+
+Four cases give Claude only a link, the way most people use the plugin. The plugin's `read_post` tool is mocked with
+the real rendered result for a fixture (`evals/link-*/mocks/threadreceipt/read_post.md`, written by `build.mjs`
+from the same `ingest()` and `render()` the server runs), so they make no X calls. They have no no-plugin arm:
+without the plugin there is no tool. `pnpm eval:plugin:links` (3 runs each, about $1) or `pnpm eval:plugin:smoke`
+(1 run each, about $0.35).
+
+First run (3 runs each): `read_post` was called in 12 of 12 runs, the author's words were exact in 12 of 12, and the
+article, deleted-post and numbered-thread cases passed every honesty check. The thread-with-gap case failed the
+judge in 2 of 3 runs; reading both answers, each quoted the two posts, named the missing post with its link, said
+later posts may be missing, and guessed nothing. Its check was split into two questions ("says something is
+missing", "doesn't guess"); rerun, all 3 runs said what was missing and 1 of 3 failed "doesn't guess" for calling
+the thread "a short set of notes on fixtures", words taken from a returned post. That is the judge being stricter
+than the rule, and after three attempts the check is left as is rather than tuned until it passes.
+
+## Cost control
+
+No Claude eval runs automatically: CI runs only the free checks (validate, bundle check, tests, the offline fixture
+eval). The paid commands run only when someone types them: `eval:plugin:smoke` (about $0.35), `eval:plugin:links`
+(about $1), `eval:plugin` (the 8 saved-file cases with and without the plugin, about $6). None calls X.

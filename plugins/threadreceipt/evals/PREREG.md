@@ -71,3 +71,8 @@ asks for the command on its own, and the run also grants `Bash(echo:*)`. Bars, d
 Haiku judge failed them with no stated reason; two criteria named details the tool itself doesn't give (the HTTP
 status, the gap's position). Those details are dropped, and the judge is `--judge-model sonnet` (still Claude; the
 results stay an internal, unverified check). Runs cost $0.10 to $0.19 each, so the full run is about $10, not $32.
+
+(6) 2026-12-11: four link-only cases added with `read_post` mocked from fixtures (no X calls, no ablation arm);
+tagged `link`, run with `pnpm eval:plugin:links`. The saved-file cases are tagged `file` and stay the ablation
+suite. The link gap case's judge check was split into two after the Claude judge failed answers that, read by
+hand, were honest; three attempts, then left as is (see `docs/plugin-eval.md`).

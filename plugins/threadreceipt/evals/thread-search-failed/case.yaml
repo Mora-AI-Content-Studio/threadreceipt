@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: thread-search-failed
 description: "Fixture T04: thread search not available to the key"
-tags: [thread, honesty]
+tags: [file, thread, honesty]
 runs: 3
 context:
   scaffold_script: setup.sh
