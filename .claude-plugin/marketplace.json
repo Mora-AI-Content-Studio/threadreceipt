@@ -11,13 +11,7 @@
       "source": "./plugins/threadreceipt",
       "description": "Read an X post, thread or article as Markdown your agent can trust, with a status that says what is missing.",
       "category": "productivity",
-      "tags": [
-        "x",
-        "twitter",
-        "threads",
-        "markdown",
-        "provenance"
-      ]
+      "tags": ["x", "twitter", "threads", "markdown", "provenance"]
     }
   ]
 }

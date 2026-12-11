@@ -28,3 +28,4 @@ audit/spend-ledger.jsonl
 
 # Plugin eval run output (model transcripts, reports)
 plugins/threadreceipt/evals/results/
+!plugins/threadreceipt/dist/
