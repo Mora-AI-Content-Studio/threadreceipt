@@ -1,5 +1,5 @@
 # Publish the CLI to npm as threadreceipt
-Status: ready-for-human
+Status: resolved
 Type: task
 Blocked by: 02, 04
 

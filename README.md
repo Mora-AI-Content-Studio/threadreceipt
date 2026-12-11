@@ -15,20 +15,21 @@ the output looks the same as a full one. This tool labels every result as one of
 It reads X only through the official X API, with your own key. It never uses session cookies or unofficial
 endpoints.
 
-> Status: private preview. Not published to npm. The site runs as a protected Vercel preview that converts real posts
-> through the official X API, plus synthetic samples.
+> Status: the CLI is on npm as `threadreceipt` (0.1.0). The repository is private for now, and the site runs as a
+> protected Vercel preview that converts real posts through the official X API, plus synthetic samples.
 
 ## Command line
 
 The CLI runs on Node 22.12 or later; development (tests, evals, fixture scripts) needs Node 22.18 or later. Converting
-real posts needs an X API bearer token. The package isn't published, so run it from a built clone:
+real posts needs an X API bearer token.
 
 ```bash
-pnpm install && pnpm build
 export X_BEARER_TOKEN=...            # official X API token; read from the environment only
-node packages/core/dist/cli.js https://x.com/user/status/123
-node packages/core/dist/cli.js https://x.com/user/status/123 --thread --json -o post.json
+npx threadreceipt https://x.com/user/status/123
+npx threadreceipt https://x.com/user/status/123 --thread --json -o post.json
 ```
+
+From a clone, `pnpm install && pnpm build`, then `node packages/core/dist/cli.js` runs the same CLI.
 
 Exit codes: 0 complete, 3 partial, not verified or pasted, 4 unavailable, 2 bad input, 1 internal error.
 `--reasons` lists every reason code. `--import file.json` reads a saved response instead of calling X: either the raw

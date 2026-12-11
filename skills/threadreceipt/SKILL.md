@@ -8,10 +8,9 @@ description: Fetches an X (Twitter) post, thread or article link as Markdown wit
 Run the CLI instead of fetching X pages yourself. X pages need a login, and generic readers return login screens as
 if they were content.
 
-The package isn't published yet. From a built clone of this repository (`pnpm install && pnpm build`), the command
-is `node <repo>/packages/core/dist/cli.js`; below it is written `threadreceipt`. A plugin install copies the
-repository without building it: if `packages/core/dist/cli.js` is missing, ask the user to run
-`pnpm install && pnpm build` once in the plugin's folder, rather than fetching the link another way.
+The command is `npx -y threadreceipt@0.1` (the `threadreceipt` package on npm; Node 22.12 or later). Below it is
+written `threadreceipt`. If npx can't reach the npm registry, ask the user to install it once
+(`npm install -g threadreceipt`) rather than fetching the link another way.
 
 ```bash
 threadreceipt "<link>"            # the single post

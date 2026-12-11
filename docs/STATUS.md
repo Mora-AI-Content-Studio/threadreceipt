@@ -18,8 +18,7 @@ prepared (tarball converts a real post from an empty folder); preview redeployed
 1. Rotate the X keys (ticket 01): X console → `threadreceipt.` app → Keys and tokens → regenerate the Bearer Token
    and Consumer Key; put the new values in `.env.local` yourself. The agent then redeploys and shows the old token
    gets 401.
-2. Publish to npm (ticket 05): `cd packages/core && npm pkg delete private && npm publish --access public`, or tell
-   the agent to run it. Ticket 06 (plugin from the marketplace with no build) follows.
+2. ~~Publish to npm~~ done 2026-12-11: threadreceipt@0.1.0 is on npm.
 
 ## Earlier gate: 3, local slice done (core, CLI, skill, web)
 
