@@ -51,6 +51,9 @@ pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy comm
 - `pnpm eval:honesty` (side-by-side, offline), `pnpm eval:plugin` (Claude plugin evals, about $6 of Claude usage;
   network-bound, so not through machine-lock), `pnpm spend` (X spend from `audit/spend-ledger.jsonl`).
 - `claude plugin validate plugins/threadreceipt --strict` and `claude plugin validate .` (also in CI).
+- Before any change aimed at the Claude plugin directory, run the portal's own Validate (claude.ai/directory/manage →
+  Submit new → Plugin bundle, then Exit without submitting). `--profile directory` locally is a subset: it can't see
+  the organization's tier and passed a version the portal refused. Rules and sources: `docs/claude-plugin-requirements.md`.
 - Deploy the preview from a clean worktree: `scripts/enable-live-preview.sh` uploads the working tree, including
   another session's uncommitted edits.
 
