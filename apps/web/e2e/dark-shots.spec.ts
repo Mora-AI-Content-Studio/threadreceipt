@@ -42,7 +42,7 @@ test('input error', async ({ page }) => {
 test('live off', async ({ page }) => {
   await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
   await page.getByRole('button', { name: 'Convert' }).click()
-  await expect(page.getByRole('heading', { name: 'Live conversion is off in this preview' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Live conversion is off right now' })).toBeVisible()
   await shot(page, 'live-off')
 })
 

@@ -235,7 +235,7 @@ function ResultView({
         description={
           live
             ? 'Or pick a sample above.'
-            : 'This preview converts the samples above. Real links need the command-line tool.'
+            : 'Only the samples convert right now. Real links need the command-line tool.'
         }
       />
     )
@@ -244,8 +244,8 @@ function ResultView({
     return (
       <EmptyState
         icon={<Link2Off size={24} strokeWidth={1.75} />}
-        title="Live conversion is off in this preview"
-        description={`Post ${state.id} is a valid link, but this preview converts synthetic samples only. The command-line tool converts real posts with your own X API key.`}
+        title="Live conversion is off right now"
+        description={`Post ${state.id} is a valid link, but only the synthetic samples convert on this site right now. The command-line tool converts real posts with your own X API key.`}
         action={cliLink}
       />
     )

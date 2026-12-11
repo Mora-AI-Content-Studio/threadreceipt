@@ -6,6 +6,7 @@ import { Converter } from '@/components/converter'
 import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { convertUrl, SAMPLES } from '@/lib/convert'
+import { liveConfigured } from '@/lib/live'
 import { SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
 
@@ -64,7 +65,7 @@ const CREDITS =
   'Prints from the Art Institute of Chicago, public domain (CC0), in two inks: The Shower (1894), Box Office (1893) and Print Fanciers (1892), by Félix Vallotton.'
 
 export default async function Page() {
-  const live = process.env.LIVE_CONVERSION === 'on' && Boolean(process.env.X_BEARER_TOKEN?.trim())
+  const live = liveConfigured()
   const samples = SAMPLES.map(({ id, label, url, thread }) => ({ id, label, url, thread }))
   const reasonText = Object.fromEntries(REASONS.map((r) => [r.code, r.text]))
   // Open on the first sample's result. Samples replay a fixture recording, so this never calls X.
@@ -135,7 +136,7 @@ export default async function Page() {
           <p className={styles.note}>
             {live
               ? 'Posts are read through the official X API and nothing is stored. Post text is quoted word for word. Not affiliated with X.'
-              : 'This preview converts the samples only and stores nothing. Post text is quoted word for word. Not affiliated with X.'}
+              : 'Live conversion is off right now, so only the samples convert. Nothing is stored. Post text is quoted word for word. Not affiliated with X.'}
           </p>
 
           <section id="statuses" className={styles.section} aria-labelledby="statuses-title">

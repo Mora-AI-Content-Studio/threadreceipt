@@ -1,9 +1,21 @@
 // The site's live path: kill switch, per-IP limit, total USD budget, and the token staying server-side.
+
+import { execFileSync, spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { convertUrl } from '../lib/convert'
-import { CONVERSION_WORST_USD, liveGate, liveSpend, resetLiveState } from '../lib/live'
+import {
+  CONVERSION_WORST_USD,
+  liveConfigured,
+  liveGate,
+  liveSpend,
+  redisSpendStore,
+  resetLiveState,
+  SPEND_SCRIPTS,
+  type SpendStore,
+  spendKey,
+} from '../lib/live'
 
 const SECRET = 'live-test-token-never-shown-91c2'
 const P01 = JSON.parse(readFileSync(new URL('../../../fixtures/recordings/P01.json', import.meta.url), 'utf8')).lookups[
@@ -164,5 +176,205 @@ describe('live gate, search pages', () => {
       globalThis.fetch = original
     }
     expect(seen).toEqual(['page-two'])
+  })
+})
+
+// A store with the Redis script's rules: check every key, then add to every key, in integer micro-dollars.
+function fakeStore() {
+  const counters = new Map<string, number>()
+  const store: SpendStore = {
+    async reserve(keys, micros, caps) {
+      if (keys.some((k, i) => (counters.get(k) ?? 0) + micros > (caps[i] ?? -1))) return false
+      for (const k of keys) counters.set(k, (counters.get(k) ?? 0) + micros)
+      return true
+    },
+    async adjust(keys, micros) {
+      for (const k of keys) counters.set(k, (counters.get(k) ?? 0) + micros)
+    },
+  }
+  return { store, counters }
+}
+const shared = (extra: Record<string, string> = {}) =>
+  env({
+    LIVE_BUDGET_USD: '0',
+    LIVE_MONTHLY_BUDGET_USD: '5',
+    LIVE_DAILY_BUDGET_USD: '2',
+    LIVE_PER_IP_PER_MIN: '100',
+    ...extra,
+  })
+const DEC = Date.parse('2026-12-15T00:00:00Z')
+const MONTH = spendKey('2026-12')
+const DAY = spendKey('2026-12-15')
+
+describe('live gate, shared budget', () => {
+  it('is off on Vercel without the shared store', () => {
+    expect(liveGate('20.0.0.1', shared({ VERCEL: '1' }), DEC, null)).toEqual({ ok: false, reason: 'off' })
+  })
+
+  it('reads LIVE_MONTHLY_BUDGET_USD, not the in-memory total, when the store is set', () => {
+    const { store } = fakeStore()
+    const e = shared({ LIVE_MONTHLY_BUDGET_USD: '0', LIVE_BUDGET_USD: '50' })
+    expect(liveGate('20.0.0.2', e, DEC, store)).toEqual({ ok: false, reason: 'budget' })
+  })
+
+  it('takes a cap over $50 for a typo and refuses', () => {
+    const { store } = fakeStore()
+    expect(liveGate('20.0.0.9', shared({ LIVE_MONTHLY_BUDGET_USD: '5e3' }), DEC, store)).toEqual({
+      ok: false,
+      reason: 'budget',
+    })
+  })
+
+  it('reserves the worst case on the month and the day, then settles both at the billed cost', async () => {
+    const { store, counters } = fakeStore()
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.3', shared(), DEC, store))
+    expect(r.kind).toBe('result')
+    const spent = counters.get(MONTH) ?? 0
+    expect(spent).toBeGreaterThan(0)
+    expect(spent).toBeLessThan(195_000) // billed, not the $0.195 worst case
+    expect(counters.get(DAY)).toBe(spent)
+    expect(liveSpend()).toEqual({ spentUsd: 0, reservedUsd: 0 }) // nothing on the instance
+  })
+
+  it('refuses once the month is spent, for any gate on the shared store', async () => {
+    const { store, counters } = fakeStore()
+    const first = await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.4', shared(), DEC, store))
+    expect(first.kind).toBe('result')
+    counters.set(MONTH, 4_900_000)
+    const second = await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.40', shared(), DEC, store))
+    expect(second).toEqual({ kind: 'budget-used', url: LINK })
+    expect(calls).toBe(1)
+  })
+
+  it('refuses once the day is spent, with the month to spare', async () => {
+    const { store, counters } = fakeStore()
+    counters.set(DAY, 1_900_000)
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.8', shared(), DEC, store))
+    expect(r).toEqual({ kind: 'budget-used', url: LINK })
+    expect(calls).toBe(0)
+  })
+
+  it('starts a new month and day on fresh counters', async () => {
+    const { store, counters } = fakeStore()
+    counters.set(MONTH, 5_000_000)
+    const jan = Date.parse('2027-01-01T00:00:01Z')
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.5', shared(), jan, store))
+    expect(r.kind).toBe('result')
+    expect(counters.get(spendKey('2027-01')) ?? 0).toBeGreaterThan(0)
+  })
+
+  it('shows an error, not "budget used", when the store fails, and never reaches X', async () => {
+    const broken: SpendStore = {
+      reserve: async () => {
+        throw new Error('down')
+      },
+      adjust: async () => {},
+    }
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.6', shared(), DEC, broken))
+    expect(r).toEqual({ kind: 'error', url: LINK })
+    expect(calls).toBe(0)
+  })
+
+  it('keeps the worst case counted when the settle fails', async () => {
+    const { store, counters } = fakeStore()
+    const flaky: SpendStore = { reserve: store.reserve, adjust: async () => Promise.reject(new Error('down')) }
+    await convertUrl(LINK, false, NOW, () => liveGate('20.0.0.7', shared(), DEC, flaky))
+    expect(counters.get(MONTH)).toBe(195_000)
+  })
+})
+
+describe('liveConfigured', () => {
+  const kv = { KV_REST_API_URL: 'https://kv.example', KV_REST_API_TOKEN: 't' }
+  it('needs the switch and the token', () => {
+    expect(liveConfigured({ X_BEARER_TOKEN: 'x' })).toBe(false)
+    expect(liveConfigured({ LIVE_CONVERSION: 'on' })).toBe(false)
+  })
+  it('needs the store on Vercel', () => {
+    expect(liveConfigured({ LIVE_CONVERSION: 'on', X_BEARER_TOKEN: 'x', VERCEL: '1' })).toBe(false)
+  })
+  it('needs caps that can hold one conversion when the store is set', () => {
+    const on = { LIVE_CONVERSION: 'on', X_BEARER_TOKEN: 'x', VERCEL: '1', ...kv }
+    expect(liveConfigured(on)).toBe(false)
+    expect(liveConfigured({ ...on, LIVE_MONTHLY_BUDGET_USD: '5', LIVE_DAILY_BUDGET_USD: '2' })).toBe(true)
+    expect(liveConfigured({ ...on, LIVE_MONTHLY_BUDGET_USD: '5', LIVE_DAILY_BUDGET_USD: '0.5' })).toBe(false)
+    expect(liveConfigured({ ...on, LIVE_MONTHLY_BUDGET_USD: '500' })).toBe(false)
+  })
+})
+
+describe('redisSpendStore', () => {
+  const reply = (status: number, body: unknown) =>
+    (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
+  const store = (f: typeof fetch) => redisSpendStore('https://kv.example', 't', f)
+  it('reserves only on a result of 1', async () => {
+    expect(await store(reply(200, { result: 1 })).reserve(['a'], 1, [5])).toBe(true)
+    expect(await store(reply(200, { result: 0 })).reserve(['a'], 1, [5])).toBe(false)
+    expect(await store(reply(200, { result: '1' })).reserve(['a'], 1, [5])).toBe(false)
+  })
+  it('throws on an error reply, a bad status or a reply without a result', async () => {
+    await expect(store(reply(200, { error: 'WRONGPASS' })).reserve(['a'], 1, [5])).rejects.toThrow()
+    await expect(store(reply(401, { result: 1 })).reserve(['a'], 1, [5])).rejects.toThrow()
+    await expect(store(reply(200, {})).reserve(['a'], 1, [5])).rejects.toThrow()
+  })
+  it('sends the token as a bearer header and one script for every key', async () => {
+    let seen: { auth: string | null; body: unknown } | null = null
+    const spy = (async (_u: string, init: RequestInit) => {
+      seen = { auth: new Headers(init.headers).get('authorization'), body: JSON.parse(String(init.body)) }
+      return new Response('{"result":1}')
+    }) as unknown as typeof fetch
+    await redisSpendStore('https://kv.example', 'tok', spy).reserve([MONTH, DAY], 195_000, [5_000_000, 2_000_000])
+    expect(seen).toMatchObject({
+      auth: 'Bearer tok',
+      body: ['EVAL', SPEND_SCRIPTS.reserve, 2, MONTH, DAY, 195_000, 5_000_000, 2_000_000],
+    })
+  })
+  it('refuses a negative or fractional amount, or mismatched caps, without calling the store', async () => {
+    let n = 0
+    const count = (async () => {
+      n++
+      return new Response('{"result":1}')
+    }) as unknown as typeof fetch
+    expect(await store(count).reserve(['a'], -1, [5])).toBe(false)
+    expect(await store(count).reserve(['a'], 1.5, [5])).toBe(false)
+    expect(await store(count).reserve(['a', 'b'], 1, [5])).toBe(false)
+    expect(n).toBe(0)
+  })
+})
+
+// The Lua scripts themselves, on a real Redis. Runs where redis-server is installed (not in CI).
+const hasRedis = (() => {
+  try {
+    execFileSync('redis-server', ['--version'], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+})()
+describe.skipIf(!hasRedis)('spend scripts on a real Redis', () => {
+  const port = 6390 + Math.floor(Math.random() * 500)
+  let proc: ReturnType<typeof spawn> | null = null
+  const cli = (...args: (string | number)[]) =>
+    execFileSync('redis-cli', ['-p', String(port), ...args.map(String)], { encoding: 'utf8' }).trim()
+  beforeAll(async () => {
+    proc = spawn('redis-server', ['--port', String(port), '--save', '', '--appendonly', 'no'], { stdio: 'ignore' })
+    for (let i = 0; i < 50; i++) {
+      try {
+        if (cli('PING') === 'PONG') return
+      } catch {}
+      await new Promise((r) => setTimeout(r, 50))
+    }
+  })
+  afterAll(() => {
+    proc?.kill()
+  })
+  it('checks every key before adding to any, and settles every key', () => {
+    const eval_ = (script: string, keys: string[], ...args: number[]) =>
+      cli('EVAL', script, keys.length, ...keys, ...args)
+    expect(eval_(SPEND_SCRIPTS.reserve, ['m', 'd'], 195_000, 600_000, 400_000)).toBe('1')
+    expect(eval_(SPEND_SCRIPTS.reserve, ['m', 'd'], 195_000, 600_000, 400_000)).toBe('1')
+    // The day cap (400000) would be crossed: nothing is added to either key.
+    expect(eval_(SPEND_SCRIPTS.reserve, ['m', 'd'], 195_000, 600_000, 400_000)).toBe('0')
+    expect([cli('GET', 'm'), cli('GET', 'd')]).toEqual(['390000', '390000'])
+    expect(eval_(SPEND_SCRIPTS.adjust, ['m', 'd'], -180_000)).toBe('1')
+    expect([cli('GET', 'm'), cli('GET', 'd')]).toEqual(['210000', '210000'])
   })
 })
