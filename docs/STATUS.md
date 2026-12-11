@@ -46,6 +46,11 @@ and live settings are Preview only), so it serves the samples and can't spend. D
 public as a samples-only site, and merge `web/round-12` (input group, AVIF prints, green foot cell favicon). Pushes to
 `main` keep deploying to production, so treat each push as a production deploy.
 
+**Custom domain (founder's call, a purchase).** Available on 2026-12-11 through Vercel: threadreceipt.com ($11.90 a
+year, renews $11.90), threadreceipt.dev ($9.99, renews $13), threadreceipt.app ($9.99, renews $15), threadreceipt.io
+($14.99, renews $66.70). Switching means setting `NEXT_PUBLIC_SITE_URL`, which also moves the canonical URL, the
+sitemap, share images and the MCP address shown on the page; the plugin docs name the MCP URL too.
+
 **WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
 1. ~~npm 0.2.0~~ done 2026-12-11: the founder added the trusted publisher; tag `v0.2.0` published through GitHub
    Actions with provenance (sigstore log 4343777642). Checked from an empty folder: `npx threadreceipt@0.2.0 --help`
