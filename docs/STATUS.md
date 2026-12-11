@@ -280,9 +280,13 @@ marks every unresolved edge, and derives the chain and its reasons from that gra
   Vercel secret on Preview. The keys were pasted in chat: rotate them after this round.
 - $2 test, live audit of 15 posts (0 false completes, fresh Opus reviewer), fixes from what it found, a design review
   and a final-diff Opus review, all fixed: `audit/live-audit.md`, `docs/reviews/2026-12-10-design-and-final-review.md`.
-- Latest protected preview: https://threadreceipt-j5mx1ptas-justin-ts-projects-447b32f2.vercel.app (de6465d, the
-  one-page site on the threadreceipt brand, 2026-12-11). Verified: Ready, target preview, page and hero print served
-  through protection. Checks on that tree: tsc, vitest 375/375, e2e 108/108, design harness 87/87.
+- Production is public. The Vercel project is now connected to the GitHub repo, so every push to `main` deploys to
+  production at https://threadreceipt.vercel.app (found 2026-12-11: the pushes of de6465d and 1be7513 each made a
+  production deployment with `source: git`). Production has no environment variables, so live conversion is off and
+  it converts the synthetic samples only; it cannot spend. The note above that the alias was removed is out of date.
+- Protected preview of branch `web/round-12` (b5e051a, input group, AVIF, favicon accent, structured data):
+  https://threadreceipt-preview.vercel.app, an alias that stays behind deployment protection (anonymous 302). Checks:
+  tsc, vitest 375/375, e2e 108/108, harness 87/87, paired blind comparison 3-0 against production.
 
 ## Founder decisions needed
 

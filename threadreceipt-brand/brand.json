@@ -66,7 +66,8 @@
       "close the gutters in the primary symbol (only the favicon tightens them)",
       "put the logo on a print without a page-colour sheet or an ink field",
       "colour cells that do not stand for a status"
-    ]
+    ],
+    "faviconAccent": "The favicon and app icons (symbol alone on yellow) carry one accent: the foot cell in forest, the last post of the thread came back. Chosen 2026-12-11 after rendering candidates at 16 and 32 px on light and dark tab strips; a forest top cell and cobalt foot cell were the alternatives. The lockup keeps its one accent on the i."
   },
   "colour": {
     "source": "Mason board by Tobia Donadon, sampled pixel by pixel from refs/mason.png; values not shifted",

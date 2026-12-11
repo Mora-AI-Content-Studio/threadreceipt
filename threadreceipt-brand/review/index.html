@@ -159,6 +159,20 @@ footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
 </section>
 
 <section>
+  <h2>Round 12: input group, image weight, favicon</h2>
+  <p class="sub">Paired blind comparison against the live site: won 3 to 0. Checks: harness 87/87, unit tests 375/375, browser tests 108/108.</p>
+  <table>
+    <tr><th>Change</th><th>Result</th></tr>
+    <tr><td>Link field: a link icon at the start and Convert inside the field (below it on phones)</td><td>Read as one control by all three reviewers. No "https://" prefix, because pasted links already start with it.</td></tr>
+    <tr><td>Prints served as AVIF, WebP as the fallback</td><td>Images on first load: 180 KB to 102 KB on a phone, 476 KB to 270 KB on desktop. The paper grain is slightly softer at full size.</td></tr>
+    <tr><td>Favicon: the foot cell of the t in forest green</td><td>Chosen from eight candidates at 16 and 32 px (below). The lockup keeps its one accent on the i.</td></tr>
+    <tr><td>"What it won't do" list: even padding, square bullets</td><td>Fixed the bullets that sat against the edge at tablet width.</td></tr>
+    <tr><td>Search engines: structured data and a sitemap date</td><td>Lighthouse SEO was already 100. The remaining gain is a custom domain.</td></tr>
+  </table>
+  <figure style="margin-top:16px"><img src="img/favicon-candidates.png" alt="Eight favicon candidates shown in light and dark browser tabs"><figcaption>Favicon candidates. B (yellow, forest foot cell) is the one in use.</figcaption></figure>
+</section>
+
+<section>
   <h2>Copy fixes</h2>
   <p class="sub">Checked against the humanizer patterns and Rollr's voice guide: plain nouns and verbs, no slogans, no staged contrasts, no hype.</p>
   <table>
@@ -187,7 +201,8 @@ footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
   <table>
     <tr><th>Decision</th><th>My recommendation</th></tr>
     <tr><td>Headline weight: the brand's bold Valley Sans (now) or Arc's regular</td><td>Bold. Valley Sans has no medium, so Arc's rule renders headings regular, and you picked the bold version.</td></tr>
-        <tr><td>Preview</td><td>Deployed and protected: threadreceipt-j5mx1ptas-justin-ts-projects-447b32f2.vercel.app (commit de6465d). Production stays as it is until you say so.</td></tr>
+        <tr><td>Production</td><td>Public at threadreceipt.vercel.app. The Vercel project deploys every push to main, so the earlier note that production was unchanged was wrong. It converts the samples only. Decide whether pushes to main should keep going live.</td></tr>
+    <tr><td>Preview</td><td>threadreceipt-preview.vercel.app, behind Vercel sign-in, showing branch web/round-12.</td></tr>
     <tr><td>Name</td><td>Keep threadreceipt. social-ingest is only the folder name on the laptop; a new name would mean a new brand.</td></tr>
   </table>
   <div class="callout">

@@ -3,16 +3,63 @@
   gap: var(--space-4);
 }
 
-/* The link field and Convert sit on one line, bottoms aligned, so the button reads as part of the field. */
-.inputRow {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
+/* The link field is an input group: the Arc input stays the visible frame (border, focus and error states are its own), and the
+   icon and Convert button are laid over it. Both are anchored to the top of the group, below the one-line label, so the error
+   message that opens under the input never moves them. */
+.group {
+  --group-label: calc(var(--text-sm) * var(--leading-body) + var(--space-2));
+  --group-inset: 6px;
+  --group-height: 3rem;
+  position: relative;
 }
 
-.field {
-  flex: 1;
-  min-width: 0;
+/* Touch screens: the field grows so the button inside it is still a 44px target. */
+@media (pointer: coarse) and (min-width: 481px) {
+  .group {
+    --group-height: calc(2.75rem + 2 * var(--group-inset));
+  }
+}
+
+.groupIcon {
+  position: absolute;
+  top: calc(var(--group-label) + (var(--group-height) - 1rem) / 2);
+  left: var(--space-3);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.group .groupInput {
+  height: var(--group-height);
+  padding-left: calc(var(--space-3) + 1rem + var(--space-2));
+  text-overflow: ellipsis;
+}
+
+.group .groupButton {
+  position: absolute;
+  top: calc(var(--group-label) + var(--group-inset));
+  right: var(--group-inset);
+  min-width: 5rem;
+  min-height: 0;
+  height: calc(var(--group-height) - 2 * var(--group-inset));
+  border-radius: calc(var(--radius-control) - var(--group-inset));
+}
+
+@media (min-width: 481px) {
+  .group .groupInput {
+    padding-right: calc(5rem + var(--group-inset) + var(--space-2));
+  }
+}
+
+/* On small screens the button drops below the field at full width: long links need the room and the target is bigger. */
+@media (max-width: 480px) {
+  .group .groupButton {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: var(--control-height-md);
+    margin-top: var(--space-2);
+    border-radius: var(--radius-control);
+  }
 }
 
 .samples {
@@ -128,13 +175,6 @@
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
-}
-
-@media (max-width: 480px) {
-  .inputRow {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
 .srOnly {
