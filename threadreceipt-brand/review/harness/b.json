@@ -1,0 +1,6 @@
+{ "label": "B-shower-centred",
+  "url": "file:///Users/jt/Developer/social-ingest/threadreceipt-brand/review/proposal-2.html?v=b&theme={theme}",
+  "sample": ".chip[data-k=\"E02\"]",
+  "sel": { "h1": "h1", "input": "#u", "inputFrame": "form", "chips": ".chip", "header": ".bar", "status": "#rt", "body": "#md",
+    "taps": "button, .chip, #u, .links a, .ib",
+    "contrast": ["h1", ".lede", ".try .tl", ".chip", ".opt", ".live", ".links a", ".credit", ".sub", ".label p", ".way p", "footer p"] } }

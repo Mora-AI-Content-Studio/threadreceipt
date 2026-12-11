@@ -1,0 +1,6 @@
+{ "label": "app-B",
+  "url": "http://127.0.0.1:3431/",
+  "sample": "button:has-text(\"Post with a quote\")",
+  "sel": { "h1": "h1", "input": "input[name=url]", "inputFrame": "input[name=url]", "chips": "[aria-label=\"Try a sample\"] button", "header": "header > div", "status": "[role=status]", "body": "#result section pre, #result pre",
+    "taps": "main button, main input, header button, header a",
+    "contrast": ["h1", "header nav a", "main section h2", "main section p", "main p", "footer"] } }

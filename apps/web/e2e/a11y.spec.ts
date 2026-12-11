@@ -36,7 +36,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('/')
       await sample(page, 'Post with a quote')
       await page.getByRole('button', { name: 'JSON', exact: true }).click()
-      expect(await axe(page)).toEqual([])
+      // The copy button's label morphs word by word ("Copy Markdown" to "Copy JSON"); check the settled page.
+      await expect.poll(() => axe(page), { timeout: 5_000 }).toEqual([])
       await page.getByLabel('X post link').fill('not a link at all')
       await page.getByRole('button', { name: 'Convert' }).click()
       await expect(page.getByRole('main').getByRole('alert')).toBeVisible()
@@ -62,9 +63,10 @@ test('keyboard: focus order reaches every control and the focused one is visible
   test.skip(test.info().project.name === 'phone', 'keyboard order checked on desktop')
   await page.goto('/')
   await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000005')
-  await page.locator('body').click({ position: { x: 5, y: 5 } })
-  const names: string[] = []
-  for (let i = 0; i < 8; i++) {
+  // The hero fills the top of the page, so start from the first header link instead of a click on the page corner.
+  await page.getByRole('link', { name: 'threadreceipt, home' }).focus()
+  const names: string[] = ['threadreceipt, home']
+  for (let i = 0; i < 13; i++) {
     await page.keyboard.press('Tab')
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null
@@ -84,7 +86,14 @@ test('keyboard: focus order reaches every control and the focused one is visible
     names.push(info.name)
     expect(info.visible, `focus indicator on ${info.name}`).toBe(true)
   }
-  expect(names[0]).toContain('Theme')
+  // The header comes first: the home link, the two section links, GitHub, then the theme button.
+  expect(names.slice(0, 5)).toEqual([
+    'threadreceipt, home',
+    'Statuses',
+    'Command line',
+    'threadreceipt on GitHub',
+    expect.stringContaining('theme'),
+  ])
   expect(names).toContain('Convert')
   expect(names.some((n) => n.includes('Post with a quote'))).toBe(true)
 })

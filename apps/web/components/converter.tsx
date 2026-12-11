@@ -1,18 +1,19 @@
 'use client'
 
 import { Clock, FileText, Gauge, Link2Off } from 'lucide-react'
-import { startTransition, useActionState, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
-import { CodeBlock } from '@/components/arc/code-block/code-block'
 import { CopyButton } from '@/components/arc/copy-button/copy-button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { Input } from '@/components/arc/input/input'
 import { JsonViewer } from '@/components/arc/json-viewer/json-viewer'
+import { motionTokens } from '@/components/arc/lib/motion-tokens'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import type { ConvertState } from '@/lib/convert'
@@ -31,20 +32,44 @@ function download(name: string, text: string, type: string) {
   URL.revokeObjectURL(href)
 }
 
+/** Splits the YAML frontmatter from the body so the long header can fold; the whole file is still what gets copied. */
+function splitFrontmatter(markdown: string): { yaml: string; fields: number; body: string } | null {
+  const match = /^---\n([\s\S]*?)\n---\n/.exec(markdown)
+  if (!match) return null
+  const yaml = match[1] ?? ''
+  const fields = yaml.split('\n').filter((line) => /^[A-Za-z_][\w-]*:/.test(line)).length
+  return { yaml, fields, body: markdown.slice(match[0].length).replace(/^\n+/, '') }
+}
+
+/** Classes the page supplies for the hero it places the form in, so the form sits on the print and the result below it. */
+type Layout = { hero?: string; heroArt: ReactNode; panel?: string; result?: string }
+
 export function Converter({
   samples,
   reasonText,
   live,
+  intro,
+  layout,
+  initial,
 }: {
   samples: SampleOption[]
   reasonText: ReasonText
   live: boolean
+  intro: ReactNode
+  layout: Layout
+  /** A sample result rendered on the server, so the page opens on a real result instead of an empty state. */
+  initial?: { state: ConvertState; sample: SampleOption }
 }) {
-  const [state, dispatch, pending] = useActionState<ConvertState, FormData>(convert, { kind: 'idle' })
+  const [state, dispatch, pending] = useActionState<ConvertState, FormData>(convert, initial?.state ?? { kind: 'idle' })
   const [url, setUrl] = useState('')
-  const [thread, setThread] = useState(false)
-  const [sample, setSample] = useState<string[]>([])
+  const [thread, setThread] = useState(initial?.sample.thread ?? false)
+  const [sample, setSample] = useState<string[]>(initial ? [initial.sample.id] : [])
   const [view, setView] = useState<'markdown' | 'json'>('markdown')
+  // The first result is server-rendered and must be fully visible, so motion only runs for results that arrive later.
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+  }, [])
 
   function submit(nextUrl: string, nextThread: boolean) {
     const form = new FormData()
@@ -54,6 +79,8 @@ export function Converter({
   }
 
   function pickSample(value: string[]) {
+    // Pressing the selected sample again keeps it selected; the result already shows it.
+    if (!value.length) return
     setSample(value)
     const picked = samples.find((s) => s.id === value[0])
     if (!picked) return
@@ -63,55 +90,66 @@ export function Converter({
   }
 
   return (
-    <div className={styles.root}>
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault()
-          setSample([])
-          submit(url, thread)
-        }}
-      >
-        <div className={styles.field}>
-          <Input
-            label="X post link"
-            name="url"
-            type="text"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="https://x.com/user/status/123"
-            value={url}
-            maxLength={2048}
-            onChange={(event) => setUrl(event.target.value)}
-            error={state.kind === 'input-error' ? state.message : undefined}
-          />
-        </div>
-        <div className={styles.formRow}>
-          <Checkbox
-            label="Include the author's thread"
-            description="Adds the author's replies to their own post, up to 100."
-            checked={thread}
-            onCheckedChange={(next) => setThread(next === true)}
-          />
-          <Button type="submit" loading={pending}>
-            Convert
-          </Button>
-        </div>
-      </form>
+    <>
+      <div className={layout.hero}>
+        {layout.heroArt}
+        <div className={layout.panel}>
+          {intro}
+          <form
+            className={styles.form}
+            onSubmit={(event) => {
+              event.preventDefault()
+              setSample([])
+              submit(url, thread)
+            }}
+          >
+            <div className={styles.inputRow}>
+              <div className={styles.field}>
+                <Input
+                  label="X post link"
+                  name="url"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={'https://x.com/user/status/123'}
+                  value={url}
+                  maxLength={2048}
+                  onChange={(event) => setUrl(event.target.value)}
+                  error={state.kind === 'input-error' ? state.message : undefined}
+                />
+              </div>
+              <Button type="submit" loading={pending}>
+                Convert
+              </Button>
+            </div>
+            <Checkbox
+              label="Include the author's thread"
+              description="Their replies to their own post, up to 100."
+              checked={thread}
+              onCheckedChange={(next) => setThread(next === true)}
+            />
+          </form>
 
-      <div className={styles.samples}>
-        <ChipGroup
-          label="Try a synthetic sample"
-          multiple={false}
-          value={sample}
-          onValueChange={pickSample}
-          options={samples.map((s) => ({ value: s.id, label: s.label }))}
-        />
-        <p className={styles.hint}>Samples are made-up posts that show each status the tool can report.</p>
+          <div className={styles.samples}>
+            <ChipGroup
+              label="Try a sample"
+              multiple={false}
+              value={sample}
+              onValueChange={pickSample}
+              options={samples.map((s) => ({ value: s.id, label: s.label }))}
+            />
+            <p className={styles.hint}>Samples are made-up posts, one for each status the tool can report.</p>
+          </div>
+        </div>
       </div>
 
-      <section className={styles.result} aria-labelledby="result-heading" aria-busy={pending}>
+      <section
+        id="result"
+        className={[styles.result, layout.result].filter(Boolean).join(' ')}
+        aria-labelledby="result-heading"
+        aria-busy={pending}
+      >
         {/* Keeps the heading outline h1 > h2 > h3 for screen-reader navigation; the region is visually obvious. */}
         <h2 id="result-heading" className={styles.srOnly}>
           Result
@@ -125,11 +163,39 @@ export function Converter({
             setView={setView}
             reasonText={reasonText}
             live={live}
+            enter={mounted.current}
             onRetry={() => submit(url, thread)}
           />
         )}
       </section>
-    </div>
+    </>
+  )
+}
+
+/** One cell per post in the status colour, and a dashed cell for what is missing. */
+function Cells({ status, count, enter }: { status: string; count: number; enter: boolean }) {
+  const reduced = useReducedMotion() ?? false
+  const missing = status === 'partial' || status === 'unavailable'
+  const shown = Math.min(count, 12)
+  // Cells appear one after another, a small step each; reduced motion drops the scale and the stagger.
+  const cell = (i: number) =>
+    enter
+      ? {
+          initial: reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 },
+          animate: { opacity: 1, scale: 1 },
+          transition: reduced
+            ? { duration: motionTokens.duration.fast }
+            : { ...motionTokens.spring.snappy, delay: i * motionTokens.stagger.item },
+        }
+      : { initial: false as const }
+  return (
+    <span className={styles.cells} data-status={status} aria-hidden="true">
+      {Array.from({ length: shown }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of identical cells
+        <motion.i key={i} {...cell(i)} />
+      ))}
+      {missing ? <motion.i data-missing="" {...cell(shown)} /> : null}
+    </span>
   )
 }
 
@@ -139,6 +205,7 @@ function ResultView({
   setView,
   reasonText,
   live,
+  enter,
   onRetry,
 }: {
   state: ConvertState
@@ -146,8 +213,10 @@ function ResultView({
   setView: (v: 'markdown' | 'json') => void
   reasonText: ReasonText
   live: boolean
+  enter: boolean
   onRetry: () => void
 }) {
+  const reduced = useReducedMotion() ?? false
   const cliLink = (
     <a className={styles.link} href="https://github.com/Mora-AI-Content-Studio/threadreceipt#command-line">
       How to use the command-line tool
@@ -209,32 +278,47 @@ function ResultView({
   const transient =
     result.status === 'unavailable' && result.reasons.some((r) => r === 'upstream_error' || r === 'rate_limited')
   const base = fileBase(result)
+  const parts = splitFrontmatter(markdown)
+  const swap = enter
+    ? {
+        // Movement only: text never passes through partial opacity, so contrast holds at every frame.
+        initial: reduced ? false : { y: 6 },
+        animate: { y: 0 },
+        transition: reduced ? { duration: motionTokens.duration.fast } : motionTokens.spring.smooth,
+      }
+    : { initial: false as const }
   return (
-    <div className={styles.output}>
-      <div className={styles.head}>
-        <div role="status" className={styles.badges}>
-          <Badge tone={look.badge} dot={look.badge === 'neutral'}>
-            {look.label}
-          </Badge>
+    <motion.div className={styles.output} {...swap}>
+      <div className={styles.head} role="status">
+        <Cells status={result.status} count={result.items.length} enter={enter} />
+        <div className={styles.headText}>
+          <p className={styles.statusTitle}>{look.label}</p>
+          <p className={styles.summary}>{summary(result)}</p>
+        </div>
+        <div className={styles.badges}>
           {sample ? <Badge tone="neutral">Synthetic sample</Badge> : null}
           {state.live ? <Badge tone="neutral">Live from X</Badge> : null}
         </div>
-        <p className={styles.summary}>{summary(result)}</p>
       </div>
 
       {look.alert ? (
         <Alert tone={look.alert} title={transient ? 'Nothing came back this time' : look.title}>
-          <ul className={styles.reasons}>
+          {/* Arc's Alert sets its body in a <p>, which cannot hold a <ul> or <div>, so the list is spans with list roles. */}
+          {/* biome-ignore lint/a11y/useSemanticElements: a <ul> is invalid inside the Alert's <p> */}
+          <span className={styles.reasons} role="list">
             {result.reasons.map((code) => (
-              <li key={code}>{reasonText[code] ?? code}</li>
+              // biome-ignore lint/a11y/useSemanticElements: see above
+              <span key={code} role="listitem">
+                {reasonText[code] ?? code}
+              </span>
             ))}
-          </ul>
+          </span>
           {transient ? (
-            <div className={styles.retry}>
+            <span className={styles.retry}>
               <Button variant="secondary" size="sm" onClick={onRetry}>
                 Try again
               </Button>
-            </div>
+            </span>
           ) : null}
         </Alert>
       ) : null}
@@ -250,8 +334,12 @@ function ResultView({
           ]}
         />
         <div className={styles.actions}>
-          {/* The Markdown view's code block has its own copy button; the JSON tree copies single values only. */}
-          {view === 'json' ? <CopyButton value={json} label="Copy JSON" /> : null}
+          {/* One copy control per view, and each copies the whole file (the Markdown view folds the frontmatter). */}
+          {view === 'json' ? (
+            <CopyButton value={json} label="Copy JSON" />
+          ) : (
+            <CopyButton value={markdown} label="Copy Markdown" />
+          )}
           <Button
             variant="secondary"
             onClick={() =>
@@ -274,8 +362,23 @@ function ResultView({
           label="Result JSON"
         />
       ) : (
-        <CodeBlock code={markdown} filename={`${base}.md`} language="md" maxLines={40} />
+        <div className={styles.markdown}>
+          {parts ? (
+            <details className={styles.frontmatter}>
+              <summary>Frontmatter · {parts.fields} fields</summary>
+              {/* A scrollable region must be reachable by keyboard, so the pane is a focusable, named region. */}
+              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions need keyboard focus (axe scrollable-region-focusable) */}
+              <section className={styles.code} tabIndex={0} aria-label="Frontmatter">
+                <pre>{parts.yaml}</pre>
+              </section>
+            </details>
+          ) : null}
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions need keyboard focus (axe scrollable-region-focusable) */}
+          <section className={styles.code} tabIndex={0} aria-label={`${base}.md`}>
+            <pre>{parts ? parts.body : markdown}</pre>
+          </section>
+        </div>
       )}
-    </div>
+    </motion.div>
   )
 }

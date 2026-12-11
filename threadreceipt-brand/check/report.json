@@ -1,0 +1,138 @@
+{
+  "name": "threadreceipt",
+  "fails": 0,
+  "warns": 8,
+  "passes": 18,
+  "results": [
+    {
+      "level": "PASS",
+      "area": "strategy",
+      "msg": "one idea, 9 words: \"One cell per post, coloured by what came back.\""
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "the brand colour #f2e54b (yellow) is clear of all 4 competitors (nearest: x-md (mdfromx.com), distance 25.5)."
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#000000 on #fffaea (text): 20.11"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#000000 on #f2e54b (text): 16.08"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#000000 on #f6ecd3 (text): 17.86"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#fffaea on #000000 (text): 20.11"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#f2e54b on #000000 (text): 16.08"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#fffaea on #196118 (text): 7.28"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#196118 on #fffaea (text): 7.28"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#464646 on #fffaea (text): 9.04"
+    },
+    {
+      "level": "PASS",
+      "area": "colour",
+      "msg": "#0e80c7 on #fffaea (ui): 4.08"
+    },
+    {
+      "level": "PASS",
+      "area": "logo",
+      "msg": "the symbol has 35 points."
+    },
+    {
+      "level": "PASS",
+      "area": "pixels",
+      "msg": "the favicon has its own ground plate."
+    },
+    {
+      "level": "WARN",
+      "area": "pixels",
+      "msg": "the favicon is thin at 16 px (46% of the shape survives). Look at it in a tab."
+    },
+    {
+      "level": "WARN",
+      "area": "pixels",
+      "msg": "the logo is 7.9 times wider than tall. It will be tiny in a square avatar and on a phone header: a stacked or compact version is needed."
+    },
+    {
+      "level": "PASS",
+      "area": "pixels",
+      "msg": "the logo holds at its minimum size of 96 px (24% survives)."
+    },
+    {
+      "level": "PASS",
+      "area": "gradients",
+      "msg": "\"Lamp\" is defined in full (linear, grain 0.3)."
+    },
+    {
+      "level": "PASS",
+      "area": "gradients",
+      "msg": "\"Press room\" is defined in full (radial, grain 0.32)."
+    },
+    {
+      "level": "PASS",
+      "area": "gradients",
+      "msg": "\"Proof sheet\" is defined in full (mesh, grain 0.28)."
+    },
+    {
+      "level": "WARN",
+      "area": "imagery",
+      "msg": "made without an image model: no rendered symbol, no photographs. The board is flatter than the standard. Say so in the hand-over."
+    },
+    {
+      "level": "WARN",
+      "area": "measured",
+      "msg": "lockup (board/lockup.png) is flat: 99% of it is four plain colours and it has no grain (0). Give it light, grain and shadow from kit.css, or build it on a picture."
+    },
+    {
+      "level": "WARN",
+      "area": "measured",
+      "msg": "crop (board/crop.png) has no grain (0; film grain is 0.6 to 3). Put the grain class on its root."
+    },
+    {
+      "level": "WARN",
+      "area": "measured",
+      "msg": "app4 (tiles/profile.png) has no grain (0; film grain is 0.6 to 3). Put the grain class on its root."
+    },
+    {
+      "level": "WARN",
+      "area": "measured",
+      "msg": "app5 (tiles/receipt.png) has no grain (0.16; film grain is 0.6 to 3). Put the grain class on its root."
+    },
+    {
+      "level": "PASS",
+      "area": "measured",
+      "msg": "the lit symbol keeps the symbol's silhouette (96% agreement)."
+    },
+    {
+      "level": "WARN",
+      "area": "board",
+      "msg": "no tile shows the symbol's silhouette at work (the symbol as a window onto a picture or gradient, or cropped huge). Add \"silhouette\" or \"crop\" to board.tiles, or let a picture sit inside the symbol's shape on a poster (a mask of logo/symbol.svg around an <img>)."
+    }
+  ]
+}

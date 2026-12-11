@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site design rounds</title>
+<style>
+@font-face{font-family:Valley;src:url(img/valley-sans-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Valley;src:url(img/valley-sans-700.woff2) format("woff2");font-weight:700}
+:root{--page:#fffaea;--yellow:#f2e54b;--ink:#000;--forest:#196118;--cobalt:#0071b3;--graphite:#464646;--muted:#5f5b50;--rule:#cbbf9f;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Valley,system-ui,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+header.top{padding:40px 0 28px;border-bottom:1px solid var(--rule)}
+h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;font-weight:700}
+h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+h3{font-size:18px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px}
+.lede{font-size:18px;color:var(--graphite);max-width:68ch}
+section{padding:48px 0;border-bottom:1px solid var(--rule)}
+.sub{color:var(--graphite);max-width:72ch;margin-bottom:24px}
+.state{display:inline-block;font-size:13px;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.done{background:#dcefdc;color:var(--forest)}.prog{background:#dbeefa;color:#00507f}.you{background:var(--yellow);color:#000}.no{background:#eee;color:#444}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--muted);font-weight:400}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.shots.three{grid-template-columns:2fr 1fr 1fr}
+.shots.four{grid-template-columns:repeat(4,1fr)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.callout{background:var(--ink);color:var(--page);border-radius:10px;padding:22px 26px;margin:18px 0}
+.callout h3{color:var(--yellow)}
+.callout p{color:#e6dcc2;margin:0}
+.callout a{color:var(--yellow)}
+.bar{display:inline-block;height:10px;background:var(--forest);border-radius:2px;vertical-align:middle;margin-right:8px}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
+code{font:13px ui-monospace,Menlo,monospace;background:#f3ead2;padding:1px 4px;border-radius:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
+@media (max-width:860px){.shots,.shots.three,.shots.four,.cols{grid-template-columns:1fr}table{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>threadreceipt site: design rounds</h1>
+  <p class="lede">The landing page is the tool. This sheet tracks the design work: what you asked for, the version now built in the app, every review round with its scores, the copy fixes, and the decisions still open. Nothing is committed or deployed.</p>
+</header>
+
+<section>
+  <h2>Where it stands</h2>
+  <p class="sub">Direction B, the one you picked, is built into the real app (<code>apps/web</code>): <i>The Shower</i> full bleed, the tool on a centred sheet, the result right under it. Final run (round 9, production build): 87 of 87 automated checks, 108 of 108 end-to-end tests including accessibility in both themes, 28 of 28 unit tests, lint and typecheck clean. A blind reviewer scored it 7.5 out of 10, against 5 for the page you called hard to see.</p>
+  <div class="shots three">
+    <figure><img src="img/now-desktop-light.jpg" alt="Current build, desktop, light"><figcaption>Desktop, light. The tool on the print, with the result starting on the first screen.</figcaption></figure>
+    <figure><img src="img/now-phone.jpg" alt="Current build, phone"><figcaption>Phone</figcaption></figure>
+    <figure><img src="img/now-phone-result-dark.jpg" alt="Current build, phone, dark, with a result"><figcaption>Phone, dark, after picking a sample</figcaption></figure>
+  </div>
+  <div class="shots" style="margin-top:18px">
+    <figure><img src="img/now-desktop-dark.jpg" alt="Current build, desktop, dark"><figcaption>Desktop, dark. The prints stay two-ink plates; the sheet turns to ink.</figcaption></figure>
+    <figure><img src="img/now-full.jpg" alt="Current build, whole page"><figcaption>The whole page: tool, result, statuses, install commands, what it won't do</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>What you asked for</h2>
+  <p class="sub">Everything from the last several messages, so nothing is dropped.</p>
+  <table>
+    <tr><th>Request</th><th>Status</th><th>Where</th></tr>
+    <tr><td>Fix contrast; inputs and borders were hard to see</td><td><span class="state done">Done</span></td><td>Input edge 3.6:1 or more, checked every round</td></tr>
+    <tr><td>One page: the tool is the landing page, linking to GitHub</td><td><span class="state done">Done</span></td><td>Header GitHub icon, footer link, install commands</td></tr>
+    <tr><td>Theme switch should be an icon, not a loud pill</td><td><span class="state done">Done</span></td><td>Moon or sun icon in the header</td></tr>
+    <tr><td>No split hero with the picture on the right; an immersive background with the content inset</td><td><span class="state done">Done</span></td><td>B: full-bleed print, centred sheet</td></tr>
+    <tr><td>Smaller, cleaner headline</td><td><span class="state done">Done</span></td><td>46px desktop (was 66px)</td></tr>
+    <tr><td>Use the prints and the cell t beautifully</td><td><span class="state done">Done</span> <span class="state prog">Next round</span></td><td>Hero, status band, refusals plate; next: bring the two inks into the interface itself</td></tr>
+    <tr><td>Don't rule out the ledger; more options, more rounds</td><td><span class="state done">Done</span></td><td>Four options built and judged; ledger scored 5, below B</td></tr>
+    <tr><td>Look at famous open-source sites</td><td><span class="state done">Done</span></td><td>References below</td></tr>
+    <tr><td>Look at Tailark Pro blocks for layout ideas</td><td><span class="state done">Done</span></td><td>Studied as references, not installed (see below)</td></tr>
+    <tr><td>A real way to review and critique: rounds, a harness</td><td><span class="state done">Done</span></td><td>Harness plus blind reviewer, eight rounds so far</td></tr>
+    <tr><td>Copy without AI tells ("one cell per post, coloured by…")</td><td><span class="state done">Done</span></td><td>Copy table below</td></tr>
+    <tr><td>Use the brand skill's designer standard</td><td><span class="state done">Done</span></td><td>Its judge rubric, two-ink rule and print credits</td></tr>
+    <tr><td>Copywriting pass against the voice guides</td><td><span class="state prog">First pass</span></td><td>Full pass later, as you said</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>How each round is reviewed</h2>
+  <div class="cols">
+    <div>
+      <h3>1. Automated checks</h3>
+      <p>A script (<code>review/harness/run.mjs</code>) opens the page on a phone, a tablet and a desktop, in light and dark, and checks:</p>
+      <ul class="plain">
+        <li>no sideways scrolling</li>
+        <li>the input and first sample are on the first screen</li>
+        <li>headline size in range</li>
+        <li>text and input-edge contrast</li>
+        <li>44px tap targets on touch</li>
+        <li>sample chips with no orphan on a line by itself</li>
+        <li>the logo on a solid sheet</li>
+        <li>the status shown before the content</li>
+        <li>banned copy: hype words, dashes, exclamations, the old slogans</li>
+      </ul>
+      <p>After round 3 a reviewer caught a phone overflow the script missed, so the script now measures against the visible screen, not the stretched page.</p>
+    </div>
+    <div>
+      <h3>2. Blind reviewer</h3>
+      <p>A fresh agent that has never seen the project gets only screenshots, labelled with letters, and scores each version from 1 to 10 on eight things:</p>
+      <ul class="plain">
+        <li>the five-second test</li>
+        <li>the first action</li>
+        <li>the result</li>
+        <li>brand</li>
+        <li>craft</li>
+        <li>copy</li>
+        <li>app feel</li>
+        <li>beauty</li>
+      </ul>
+      <p>Then it ranks the defects it can see. On that scale 5 is template work, 7 a good freelancer and 9 a top studio. Each round fixes what it finds and is judged again against the previous winner.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Rounds</h2>
+  <table>
+    <tr><th>Round</th><th>What was judged</th><th>Automated checks</th><th>Blind score</th><th>What changed after it</th></tr>
+    <tr><td class="n">1</td><td>Original brand-study mockup, the live page (hard to see), the first proposal</td><td class="n">not yet built</td><td class="n">6 · 5 · 7</td><td>Bold headline back, one big print, the input and button on one row</td></tr>
+    <tr><td class="n">2</td><td>Four heroes: A <i>Money</i>, B <i>The Shower</i> centred, C ledger, D poster</td><td class="n">by eye</td><td class="n">you picked B</td><td>Seam removed from <i>Money</i>; chips on one row</td></tr>
+    <tr><td class="n">3</td><td>B, C ledger, round-1 winner</td><td class="n">123/123 · 117/123 · 91/105</td><td class="n">6 · 5 · 7</td><td>Phone overflow found and fixed (code cards); harness fixed to catch it</td></tr>
+    <tr><td class="n">5</td><td>B built into the app</td><td class="n">83 → 87/87</td><td class="n">n/a</td><td>Header tap targets raised to 44px</td></tr>
+    <tr><td class="n">6</td><td>App vs B mockup vs round-1 winner</td><td class="n">87/87</td><td class="n">6 · 7.5 · 6</td><td>Open on a real result, more art on phones, full-width install rows</td></tr>
+    <tr><td class="n">7</td><td>App vs B mockup</td><td class="n">87/87</td><td class="n"><b>7</b> · 6.5</td><td>Empty field with a placeholder, shorter hero, plainer checkbox</td></tr>
+    <tr><td class="n">8</td><td>App round 8 vs round 7</td><td class="n">87/87</td><td class="n"><b>7.5</b> · 7</td><td>Two Sonnet agents in parallel: frontmatter folded with one "Copy Markdown" for the whole file, squarer woodcut corners, tighter phone spacing, movement-only result swap, icon swap on the theme button</td></tr>
+    <tr><td class="n">9</td><td>App round 9 vs round 8</td><td class="n">87/87</td><td class="n"><b>7.5</b> · 6.5</td><td>Final checks run once: 108/108 end-to-end, 28/28 unit</td></tr>
+  </table>
+  <p style="margin-top:14px;color:var(--muted);font-size:14px">Round 4 was a harness-only pass. Screenshots, results and the anonymised packs for every round are in <code>review/rounds/</code>.</p>
+  <h3 style="margin-top:28px">Round 2 options, for reference</h3>
+  <div class="shots four">
+    <figure><img src="img/r2-a.jpg" alt="Option A"><figcaption>A. <i>Money</i>, wide</figcaption></figure>
+    <figure><img src="img/r2-b.jpg" alt="Option B"><figcaption>B. <i>The Shower</i>, centred (picked)</figcaption></figure>
+    <figure><img src="img/r2-c.jpg" alt="Option C"><figcaption>C. Ledger</figcaption></figure>
+    <figure><img src="img/r2-d.jpg" alt="Option D"><figcaption>D. Poster</figcaption></figure>
+  </div>
+  <p style="margin-top:12px;font-size:14px">The mockups stay openable: <code>review/proposal-2.html?v=a</code>, <code>v=b</code>, <code>v=c</code> or <code>v=d</code>, plus <code>&amp;theme=dark</code>.</p>
+</section>
+
+<section>
+  <h2>Next round: what would lift it toward a 9</h2>
+  <p class="sub">From the round-9 reviewer. Not built yet.</p>
+  <ul class="plain">
+    <li>Tie the sample chips to the statuses they show, for example a status cell on each chip ("Thread with a gap" shows Partial).</li>
+    <li>Make the status in the result bigger, with one plain line on what it means for this link.</li>
+    <li>Soften the cut from the print to the result, for example with a short "Result for this sample" line.</li>
+    <li>Dark mode: give the hero sheet a hairline edge so it doesn't merge with the print's black ink.</li>
+    <li>Phone result toolbar: put the "Synthetic sample" pill on the status line and make the two buttons equal width.</li>
+    <li>Copy to revisit: "Samples are made-up posts, one for each status" (there are six samples for four statuses). Two reviewers disagreed on the thread checkbox wording.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Copy fixes</h2>
+  <p class="sub">Checked against the humanizer patterns and Rollr's voice guide: plain nouns and verbs, no slogans, no staged contrasts, no hype.</p>
+  <table>
+    <tr><th>Was</th><th>Problem</th><th>Now</th></tr>
+    <tr><td>One cell per post, coloured by what came back</td><td>A design note dressed as a slogan; it describes our layout, not what the reader gets</td><td>What the status means</td></tr>
+    <tr><td>Keep the receipt: what came back and what didn't.</td><td>Wordplay slogan</td><td>Removed</td></tr>
+    <tr><td>Turn an X post into Markdown your agent can trust</td><td>"Trust" is a claim the page doesn't back up (flagged by two reviewers)</td><td>Turn an X post into Markdown</td></tr>
+    <tr><td>Most tools return whatever they get… This one labels it.</td><td>Staged contrast and a closer</td><td>When a thread search misses posts, most converters return what they found without saying so. threadreceipt lists what is missing.</td></tr>
+    <tr><td>Use it where your agent already works</td><td>Filler</td><td>Run it from your terminal or your agent</td></tr>
+    <tr><td>One pipeline behind three ways in, so every one returns the same posts…</td><td>Internal jargon</td><td>The command line, the agent plugin and this site return the same result for the same link.</td></tr>
+    <tr><td>The package isn't on npm yet, and the repository is private.</td><td>Out of date (it's on npm and public now) and an internal note</td><td>Removed. The commands are the real ones: <code>npx threadreceipt</code> and the plugin marketplace.</td></tr>
+    <tr><td>Include the author's replies to their own post / Up to 100 replies.</td><td>Long and repeats itself</td><td>Include the author's thread / Their replies to their own post, up to 100.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>References</h2>
+  <div class="cols">
+    <figure><img src="img/oss.jpg" alt="First screens of twelve open-source project sites"><figcaption>Open-source sites: Bun, Astro, Ghostty, Zed, uv, Biome, Deno, Oxc, Excalidraw, tldraw (source-available), Ollama and Jina Reader. Jina Reader (a URL in, Markdown out) is closest to this tool. What we took: art behind the hero (Astro, Ghostty, Deno), headlines around 40 to 48px, and the tool as the page (Excalidraw, Jina Reader).</figcaption></figure>
+    <figure><img src="img/tailark-heroes.jpg" alt="Sixteen Tailark Pro hero blocks"><figcaption>Tailark Pro heroes. Hero 10 (one centred input with suggestion chips) and hero 2 (content over a full-bleed background) shaped B. Their code is not in the repo: it's built on Tailwind, which this app doesn't use, and paid source can't ship in an open-source repo.</figcaption></figure>
+  </div>
+</section>
+
+<section style="border-bottom:0">
+  <h2>Decisions for you</h2>
+  <table>
+    <tr><th>Decision</th><th>My recommendation</th></tr>
+    <tr><td>Headline weight: the brand's bold Valley Sans (now) or Arc's regular</td><td>Bold. Valley Sans has no medium, so Arc's rule renders headings regular, and you picked the bold version.</td></tr>
+    <tr><td>Run the next round (the result in the hero, the two inks in the interface)?</td><td>Yes. It is where the remaining points are.</td></tr>
+    <tr><td>Commit this work and deploy a preview?</td><td>When you are happy with it. Nothing of mine is committed.</td></tr>
+    <tr><td>Delete <code>docs/brand/</code>, the first exploration you called very bad?</td><td>Yes</td></tr>
+  </table>
+  <div class="callout">
+    <h3>Note</h3>
+    <p>Another session added share images, favicons, a web manifest and SEO metadata (commit c84f83d, its own files only). I pasted its metadata block into <code>layout.tsx</code>. That paste is uncommitted, like the rest of my work.</p>
+  </div>
+</section>
+
+<footer>Prints from the Art Institute of Chicago, public domain (CC0), in two inks: The Shower (1894), Money (1898), Box Office (1893) and Print Fanciers (1892), by Félix Vallotton. Reference screenshots were taken on 2026-12-10 and 2026-12-11.</footer>
+</div>
+</body>
+</html>

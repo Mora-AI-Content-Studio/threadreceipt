@@ -1,17 +1,49 @@
-import type { Metadata } from 'next'
-import { Geist, Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 import '@/components/arc/foundation.css'
 import './theme.css'
 import './globals.css'
+import { SITE_URL } from '@/lib/site'
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+// Valley Sans (SIL Open Font Licence), the brand face for headlines and text. See threadreceipt-brand/brand.json.
+const valley = localFont({
+  src: [
+    { path: './fonts/valley-sans-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/valley-sans-700.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-valley',
+  display: 'swap',
+})
+
+const DESCRIPTION =
+  'Turn an X post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.'
 
 export const metadata: Metadata = {
-  title: 'X post to Markdown, with an honest status',
-  description:
-    'Turn an X post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'threadreceipt: X posts to Markdown, with an honest status', template: '%s · threadreceipt' },
+  description: DESCRIPTION,
+  applicationName: 'threadreceipt',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'threadreceipt',
+    title: 'threadreceipt: a receipt for every thread',
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'threadreceipt: a receipt for every thread',
+    description: DESCRIPTION,
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fffaea' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+  ],
 }
 
 // Applies the saved or system theme before first paint. Static string, no user input.
@@ -19,7 +51,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-accent="blue" className={`${geist.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" data-accent="brand" className={valley.variable} suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: constant theme script, no user input */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

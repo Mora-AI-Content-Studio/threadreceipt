@@ -1,0 +1,6 @@
+{ "label": "Y-round1-winner",
+  "url": "file:///Users/jt/Developer/social-ingest/threadreceipt-brand/review/proposal.html?theme={theme}",
+  "sample": ".chip[data-k=\"E02\"]",
+  "sel": { "h1": "h1", "input": "#u", "inputFrame": "form", "chips": ".chip", "header": "nav", "status": "#rt", "body": "#md",
+    "taps": "button, .chip, #u, .links a, .tog",
+    "contrast": ["h1", ".lede", ".chip", ".note", ".links a", ".sub", ".label p", ".way p", "footer p"] } }

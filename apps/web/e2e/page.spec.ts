@@ -20,13 +20,17 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('first visit shows the empty result and one primary action', async ({ page }) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn an X post into Markdown your agent can trust')
-  await expect(page.getByRole('heading', { name: 'Pick a sample to see its Markdown' })).toBeVisible()
+test('first visit opens on a sample result and one primary action', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn an X post into Markdown')
+  // The page opens on the first sample's result, so the status shows before anyone acts.
+  const status = page.getByRole('status').filter({ hasText: 'Synthetic sample' })
+  await expect(status).toContainText('Complete')
   await shot(page, 'empty')
 })
 
 test('Convert with an empty field says what to paste', async ({ page }) => {
+  // The field opens holding the first sample's link; empty it first.
+  await page.getByLabel('X post link').fill('')
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByRole('main').getByRole('alert')).toContainText('Paste an X post link, like')
 })
@@ -47,7 +51,8 @@ for (const c of CASES) {
     await expect(status).toContainText(c.status)
     if (c.alert) await expect(page.getByText(c.alert, { exact: true }).first()).toBeVisible()
     else await expect(page.getByText('Some of the source is missing')).toHaveCount(0)
-    await expect(page.getByText(/schema_version: 1/).first()).toBeVisible()
+    // The frontmatter is folded under one row; its summary shows the result was rendered.
+    await expect(page.getByText(/^Frontmatter · \d+ fields$/)).toBeVisible()
     await shot(page, c.name)
   })
 }
@@ -107,7 +112,11 @@ test('Markdown copy puts the exact rendered Markdown on the clipboard', async ({
   test.skip(test.info().project.name === 'phone', 'clipboard checked on desktop')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await pickSample(page, 'Post with a quote')
-  await page.getByRole('button', { name: /^Copy code/ }).click()
+  // One control copies the whole file; the frontmatter is folded on screen but still copied.
+  await page
+    .getByRole('region', { name: 'Result' })
+    .getByRole('button', { name: /^Copy Markdown/ })
+    .click()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied.startsWith('---\nschema_version: 1\n')).toBe(true)
   expect(copied).toContain('status: complete')
@@ -115,6 +124,7 @@ test('Markdown copy puts the exact rendered Markdown on the clipboard', async ({
 
 test('keyboard only: type a link and press Enter', async ({ page }) => {
   await page.getByLabel('X post link').focus()
+  await page.keyboard.press('ControlOrMeta+A')
   await page.keyboard.type('https://x.com/ada_example/status/2060000000000000090')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status').filter({ hasText: 'Synthetic sample' })).toContainText('Unavailable')

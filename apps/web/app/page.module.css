@@ -1,76 +1,436 @@
 .page {
+  /* Woodcuts have square-cut corners: one small radius for every sheet, bar and plate. */
+  --woodcut-radius: 8px;
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 0 var(--space-8);
+  grid-template-rows: 1fr auto;
 }
 
-.header {
+/* Header: a page-colour sheet floating over the print. */
+.top {
+  position: absolute;
+  inset: var(--space-4) 0 auto;
+  z-index: 3;
+  padding: 0 var(--space-6);
+}
+
+.bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) 0;
+  gap: var(--space-6);
+  max-width: 1132px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--space-2) 0 var(--space-5);
+  background: var(--background);
+  border-radius: var(--woodcut-radius);
+  box-shadow: var(--shadow-raised);
 }
 
-.name {
-  font-size: var(--text-base);
-  font-weight: 500;
+.home {
+  display: block;
+  min-width: 0;
+  margin-right: auto;
   color: var(--foreground);
+  border-radius: 4px;
+}
+
+.logo {
+  display: block;
+  height: clamp(16px, 5vw, 20px);
+  width: auto;
+  max-width: 100%;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.nav a {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  padding: var(--space-2) 0;
+}
+
+.icons {
+  display: flex;
+  gap: 2px;
+}
+
+.iconButton {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    color: var(--foreground);
+  }
+  .iconButton:hover {
+    background: var(--surface-muted);
+    color: var(--foreground);
+  }
+}
+
+@media (pointer: coarse) {
+  .iconButton {
+    width: 44px;
+    height: 44px;
+  }
+  .home,
+  .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 .main {
-  display: grid;
-  align-content: start;
-  gap: var(--space-8);
-  padding: var(--space-12) 0 var(--space-16);
   min-width: 0;
 }
 
-.intro {
+/* Hero: The Shower full bleed, the tool on a centred sheet. */
+.hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  gap: var(--space-3);
+  place-items: center;
+  min-height: min(680px, 80svh);
+  padding: 112px var(--space-6) var(--space-12);
+  overflow: hidden;
+}
+
+.heroArt {
+  object-fit: cover;
+  object-position: center 58%;
+  z-index: -1;
+}
+
+.heroCredit,
+.credit {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  margin: 0;
+  padding: 2px var(--space-2);
+  background: var(--background);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.panel {
+  width: min(640px, 100%);
+  padding: var(--space-8);
+  background: var(--background);
+  border-radius: var(--woodcut-radius);
+  box-shadow: var(--shadow-floating);
 }
 
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-4xl);
-  font-weight: 500;
+  font-size: clamp(2.125rem, 4.2vw, 2.875rem);
+  /* Brand display weight: Valley Sans has 400 and 700 only, so Arc's 500 would fall back to 400. */
+  font-weight: 700;
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-display);
-  color: var(--foreground);
   text-wrap: balance;
 }
 
 .lede {
-  margin: 0;
-  max-width: 60ch;
-  font-size: var(--text-lg);
+  margin: var(--space-3) 0 var(--space-6);
+  max-width: 48ch;
   color: var(--text-secondary);
+  font-size: var(--text-lg);
+  text-wrap: pretty;
 }
 
-.footer {
-  padding: var(--space-6) 0;
-  border-top: 1px solid var(--border);
+/* Result and the sections share one column. */
+.result,
+.column {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+.result {
+  margin-top: var(--space-10);
+}
+
+.note {
+  margin: var(--space-4) 0 0;
+  max-width: 72ch;
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
 
-.footer p {
+.section {
+  padding-top: var(--space-24);
+  scroll-margin-top: var(--space-24);
+}
+
+.section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.sub {
+  margin: var(--space-3) 0 0;
+  max-width: 62ch;
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  text-wrap: pretty;
+}
+
+.band {
+  position: relative;
+  height: 300px;
+  margin: var(--space-8) 0 0;
+  border-radius: var(--woodcut-radius);
+  overflow: hidden;
+}
+
+.band img,
+.neverArt img {
+  object-fit: cover;
+}
+
+.band img {
+  object-position: center 28%;
+}
+
+.labels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: var(--space-6) 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.labels h3,
+.way h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.labels p,
+.way p {
+  margin: 0;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.cells {
+  display: flex;
+  gap: 3px;
+}
+
+.cells i {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+}
+
+.cells[data-status="complete"] i[data-cell="on"] {
+  background: var(--success);
+}
+
+.cells[data-status="partial"] i[data-cell="on"] {
+  background: var(--warning);
+}
+
+.cells[data-status="unknown"] i[data-cell="on"] {
+  background: var(--info);
+}
+
+.cells i[data-cell="gap"] {
+  border: 2px dashed var(--border-strong);
+}
+
+/* One row per way in: what it is on the left, the command at full width on the right, so nothing is clipped. */
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.way > * {
+  min-width: 0;
+}
+
+.way {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-6);
+  align-items: start;
+  min-width: 0;
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.way h3 {
+  margin: 0 0 var(--space-1);
+}
+
+/* The refusals sit on an ink sheet beside Print Fanciers; in dark mode the sheet turns to page colour. */
+.never {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: var(--space-8);
+  border-radius: var(--woodcut-radius);
+  overflow: hidden;
+}
+
+.neverArt {
+  position: relative;
+  min-height: 340px;
   margin: 0;
 }
 
+.never ul {
+  margin: 0;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-lg);
+}
+
+.never li {
+  margin-bottom: var(--space-4);
+}
+
+.credits {
+  margin: var(--space-24) 0 var(--space-6);
+  max-width: 90ch;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Lines the footer block's content up with the page column. */
+.page > .footer {
+  width: 100%;
+  --footer-pad: max(var(--space-6), calc((100% - 1132px) / 2));
+}
+
+.footMark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--foreground);
+}
+
+@media (max-width: 860px) {
+  .labels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .never,
+  .way {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .way {
+    gap: var(--space-3);
+  }
+}
+
 @media (max-width: 640px) {
-  .page {
+  .top {
+    inset: var(--space-3) 0 auto;
+    padding: 0 var(--space-3);
+  }
+  .bar {
+    gap: var(--space-3);
+    padding: 0 var(--space-1) 0 var(--space-4);
+  }
+  .nav {
+    display: none;
+  }
+  .hero {
+    min-height: 0;
+    /* 12px inset + 56px bar + about 140px of print above the sheet. */
+    padding: 208px var(--space-4) var(--space-6);
+  }
+  .heroArt {
+    object-position: 30% center;
+  }
+  /* Credit sits at the foot of the print, clear of the header bar. */
+  .heroCredit {
+    bottom: var(--space-1);
+    right: var(--space-2);
+  }
+  .panel {
+    padding: var(--space-5);
+    border-radius: var(--woodcut-radius);
+  }
+  .result,
+  .column {
     padding: 0 var(--space-4);
   }
-  .main {
-    padding: var(--space-6) 0 var(--space-12);
-    gap: var(--space-6);
+  .result {
+    margin-top: var(--space-6);
   }
-  .title {
-    font-size: var(--text-3xl);
+  .labels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+  }
+  .labels h3 {
+    margin-top: var(--space-2);
+  }
+  .section {
+    padding-top: var(--space-12);
+    scroll-margin-top: var(--space-20);
+  }
+  .section h2 {
+    font-size: var(--text-2xl);
+  }
+  .sub {
+    font-size: var(--text-base);
+  }
+  .band,
+  .ways,
+  .never {
+    margin-top: var(--space-6);
+  }
+  .band {
+    height: 200px;
+  }
+  .way {
+    padding: var(--space-5) 0;
+  }
+  .neverArt {
+    min-height: 220px;
+  }
+  .never ul {
+    padding: var(--space-6) var(--space-5);
+    font-size: var(--text-base);
+  }
+  .never li:last-child {
+    margin-bottom: 0;
+  }
+  .credits {
+    margin: var(--space-12) 0 var(--space-5);
+  }
+  .page > .footer {
+    --footer-pad: var(--space-4);
   }
 }

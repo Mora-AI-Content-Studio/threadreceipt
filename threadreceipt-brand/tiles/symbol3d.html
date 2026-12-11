@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../kit.css">
+<style>body{margin:0;width:1600px;height:900px;overflow:hidden;font-family:var(--font-text)}.root{position:relative;width:1600px;height:900px;overflow:hidden;background:var(--yellow)}
+.dsp{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1.02;margin:0}.root{--grain-amount:.75}
+.dgrain{position:absolute;inset:0;background:var(--grain);mix-blend-mode:screen;opacity:.16;pointer-events:none;z-index:49}</style></head>
+<body><div class="root tile lit grain"><div style="position:absolute;inset:0;display:grid;place-items:center"><div style="line-height:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)) drop-shadow(0 8px 10px rgba(70,60,0,.22)) drop-shadow(0 24px 30px rgba(70,60,0,.18))"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 84 84" width="760" height="760">
+<defs><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="0.45" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="2.8" numOctaves="1" seed="3" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.5" result="sp"/>
+<feComposite in="d" in2="sp" operator="in"/></filter></defs>
+<g fill="#0a0a09" filter="url(#ink)"><path d="M18,16v-14h14v14z"/><path d="M2,32v-14h14v14z"/><path d="M18,32v-14h14v14z"/><path d="M34,32v-14h14v14z"/><path d="M18,48v-14h14v14z"/><path d="M18,64v-14h14v14z"/><path d="M34,64v-14h14v14z"/></g></svg></div></div></div></body></html>

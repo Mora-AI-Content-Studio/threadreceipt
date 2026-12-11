@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../kit.css">
+<style>body{margin:0;width:1600px;height:900px;overflow:hidden;font-family:var(--font-text)}.root{position:relative;width:1600px;height:900px;overflow:hidden;background:var(--gradient-press-room)}
+.dsp{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1.02;margin:0}.root{--grain-amount:.75}
+.dgrain{position:absolute;inset:0;background:var(--grain);mix-blend-mode:screen;opacity:.16;pointer-events:none;z-index:49}.dot{width:12px;height:12px;border-radius:50%;background:#3a3a36;display:inline-block}.p{color:#f2e54b}.pt{color:#67c6ff}
+.c{width:20px;height:20px;display:inline-block}.miss{outline:2px dashed #a8a397;outline-offset:-2px}</style></head>
+<body><div class="root tile lit-dark grain"><div class="float" style="position:absolute;left:150px;top:80px;width:1300px;height:770px;background:#0d0d0c;border-radius:14px;overflow:hidden;border:1px solid #2a2a26">
+<div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#1a1a18"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:18px;color:#a8a397;font:15px ui-monospace,Menlo,monospace">threadreceipt</span></div>
+<div style="display:flex;gap:6px;padding:26px 36px 0"><i class="c" style="background:#67c6ff"></i><i class="c" style="background:#67c6ff"></i><i class="c" style="background:#67c6ff"></i><i class="c" style="background:#67c6ff"></i><i class="c miss"></i><i class="c miss"></i><span style="color:#a8a397;font:16px ui-monospace,monospace;margin-left:14px;align-self:center">4 posts back, the earliest replies not reached</span></div>
+<pre style="margin:0;padding:20px 36px;color:#fffaea;font:25px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap"><span class="p">$</span> threadreceipt https://x.com/ada_example/status/2060000000000000010 --thread
+---
+status: <b class="pt">partial</b>
+reasons: [thread_truncated_by_limit]
+items: 4
+---
+
+Status: partial.
+- thread_truncated_by_limit: The thread is longer than the search limit
+  (four pages), so some of its posts were not retrieved.
+
+## Ada Example (@ada_example) · 2026-11-20T10:00:00.000Z
+&gt; Thread start: four short notes on fixtures. 1/4
+<span class="p">$</span> echo $?
+3</pre></div><div class="dgrain"></div></div></body></html>

@@ -47,6 +47,7 @@ test('a live result is marked Live from X, with its status', async ({ page }) =>
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByText('Live from X', { exact: true })).toBeVisible()
   await expect(page.getByText('Synthetic sample', { exact: true })).toHaveCount(0)
+  await page.getByText(/^Frontmatter · \d+ fields$/).click()
   await expect(page.getByText(/retrieved_from: x-api/).first()).toBeVisible()
   await shot(page, 'live-result')
 })

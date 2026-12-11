@@ -1,0 +1,642 @@
+{
+  "name": "threadreceipt",
+  "descriptor": "X posts and threads as Markdown and JSON for agents",
+  "place": "Online, open source",
+  "lang": "en",
+  "seed": 1890,
+  "strategy": {
+    "audience": "Developers and agent builders who hand X links to Claude Code or a similar agent and need to know whether the text it read is the whole post or thread",
+    "category": "X to Markdown converter, agent skill and MCP tool",
+    "competitors": [
+      {
+        "name": "Thread Reader App",
+        "colour": "#3b7bbf",
+        "look": "slate and blue app chrome with a pink accent; reads threads for people, not agents",
+        "source": "https://threadreaderapp.com (captured 9 Dec 2026, audit/screens/)"
+      },
+      {
+        "name": "x-md (mdfromx.com)",
+        "colour": "#4fb27d",
+        "look": "near-black page with a green accent, terminal style",
+        "source": "https://mdfromx.com (captured 9 Dec 2026)"
+      },
+      {
+        "name": "tweet.md",
+        "colour": "#111111",
+        "look": "plain black and white developer page",
+        "source": "https://tweet.md (captured 9 Dec 2026)"
+      },
+      {
+        "name": "X",
+        "colour": "#1d9bf0",
+        "look": "black and white with X blue links",
+        "source": "https://x.com"
+      }
+    ],
+    "onliness": "The only X-to-Markdown tool that labels every result complete, partial, not verified or unavailable, and says what is missing.",
+    "idea": "One cell per post, coloured by what came back.",
+    "personality": [
+      "exact, not cold",
+      "plain, not bare",
+      "honest about gaps, not alarmed by them"
+    ],
+    "proof": [
+      "Every result carries one of five statuses and its reasons (packages/core/src/reasons.ts)",
+      "301 tests and 51 synthetic eval cases with 0 false completes (README, docs/STATUS.md)",
+      "Reads X only through the official API with the user's own key; never session cookies"
+    ],
+    "promise": "Your agent knows whether it read the whole thread."
+  },
+  "logo": {
+    "type": "symbol+wordmark",
+    "idea": "A lowercase t built from seven square cells, one per post in a thread; the same cell dots the i.",
+    "symbolIdea": "Seven 14-unit squares on a 64 grid with 2-unit gutters, arranged as a lowercase t (stem, crossbar, foot). The stem is the same width as the wordmark's stem, so mark and name read at one weight. In colour the cells take the statuses.",
+    "custom": "Valley Sans 700 outlined, tracking -6; the round dot of the i replaced by a square cell drawn at the stem's width, the same cell the symbol is built from.",
+    "files": {
+      "primary": "logo/primary.svg",
+      "mono": "logo/mono.svg",
+      "reversed": "logo/reversed.svg",
+      "favicon": "logo/favicon.svg",
+      "symbol": "logo/symbol.svg"
+    },
+    "clearspace": "the width of one cell (the dot of the i) on every side",
+    "minSize": 96,
+    "never": [
+      "round the cells",
+      "close the gutters in the primary symbol (only the favicon tightens them)",
+      "put the logo on a print without a page-colour sheet or an ink field",
+      "colour cells that do not stand for a status"
+    ]
+  },
+  "colour": {
+    "source": "Mason board by Tobia Donadon, sampled pixel by pixel from refs/mason.png; values not shifted",
+    "palette": [
+      {
+        "name": "Yellow",
+        "hex": "#f2e54b",
+        "role": "brand",
+        "share": 24,
+        "use": "avatar plate, card and poster grounds, the print's light ink, highlights; never a status"
+      },
+      {
+        "name": "Black",
+        "hex": "#000000",
+        "role": "ink",
+        "share": 18,
+        "use": "logo, text, the print's dark ink; the unavailable status"
+      },
+      {
+        "name": "Page",
+        "hex": "#fffaea",
+        "role": "ground",
+        "share": 30,
+        "use": "site page, sheets that hold the logo on a print"
+      },
+      {
+        "name": "Cream",
+        "hex": "#f6ecd3",
+        "role": "support",
+        "share": 12,
+        "use": "second ground, poster paper, borders"
+      },
+      {
+        "name": "Forest",
+        "hex": "#196118",
+        "role": "accent",
+        "share": 10,
+        "use": "buttons and links; the complete status; the print's dark ink"
+      },
+      {
+        "name": "Cobalt",
+        "hex": "#0e80c7",
+        "role": "accent",
+        "share": 3,
+        "use": "the partial status only; one print ink"
+      },
+      {
+        "name": "Graphite",
+        "hex": "#464646",
+        "role": "support",
+        "share": 3,
+        "use": "secondary text; the not verified status"
+      }
+    ],
+    "pairs": [
+      {
+        "fg": "#000000",
+        "bg": "#fffaea",
+        "use": "text"
+      },
+      {
+        "fg": "#000000",
+        "bg": "#f2e54b",
+        "use": "text"
+      },
+      {
+        "fg": "#000000",
+        "bg": "#f6ecd3",
+        "use": "text"
+      },
+      {
+        "fg": "#fffaea",
+        "bg": "#000000",
+        "use": "text"
+      },
+      {
+        "fg": "#f2e54b",
+        "bg": "#000000",
+        "use": "text"
+      },
+      {
+        "fg": "#fffaea",
+        "bg": "#196118",
+        "use": "text"
+      },
+      {
+        "fg": "#196118",
+        "bg": "#fffaea",
+        "use": "text"
+      },
+      {
+        "fg": "#464646",
+        "bg": "#fffaea",
+        "use": "text"
+      },
+      {
+        "fg": "#0e80c7",
+        "bg": "#fffaea",
+        "use": "ui"
+      }
+    ],
+    "arc": {
+      "note": "Overrides existing Arc tokens only; the same values as apps/web/app/theme.css (2026-12-10 contrast pass). Inputs are white sheets with a 3.6:1 edge on the cream page; the light neutrals are warm greys taken toward the page colour, a stated departure from Arc's achromatic rule. The accent is ink in light and yellow in dark, set under data-accent=\"brand\"; green is never an accent because it means complete. Errors keep Arc's own rose (--danger).",
+      "light": {
+        "--background": "#fffaea",
+        "--surface": "#ffffff",
+        "--surface-raised": "#ffffff",
+        "--surface-muted": "#f6ecd3",
+        "--foreground": "#000000",
+        "--text-secondary": "#464646",
+        "--text-muted": "#5f5b50",
+        "--border": "#cbbf9f",
+        "--border-subtle": "#e6dcc2",
+        "--border-strong": "#8a8474",
+        "--success": "#196118",
+        "--warning": "#0071b3",
+        "--info": "#464646",
+        "--logo-cell": "#196118",
+        "--control-on": "#000000",
+        "--control-glyph": "#fffaea",
+        "--control-track": "#d9cfb4",
+        "--control-track-hover": "#cbbf9f",
+        "--accent": "#000000",
+        "--accent-strong": "#000000",
+        "--accent-subtle": "rgb(0 0 0 / 0.07)",
+        "--accent-foreground": "#fffaea"
+      },
+      "dark": {
+        "--background": "#000000",
+        "--surface": "#161616",
+        "--surface-raised": "#1c1c1c",
+        "--surface-muted": "#222222",
+        "--foreground": "#fffaea",
+        "--text-secondary": "#e6dcc2",
+        "--text-muted": "#a8a397",
+        "--border": "#3d3d3d",
+        "--border-subtle": "#2a2a2a",
+        "--border-strong": "#8a8a8a",
+        "--success": "#4eab50",
+        "--warning": "#67c6ff",
+        "--info": "#bcb5a3",
+        "--logo-cell": "#f2e54b",
+        "--control-on": "#f2e54b",
+        "--control-glyph": "#000000",
+        "--control-fill": "#f2e54b",
+        "--control-track": "#3d3d3d",
+        "--control-track-hover": "#4a4a4a",
+        "--accent": "#f2e54b",
+        "--accent-strong": "#fff58b",
+        "--accent-subtle": "rgb(242 229 75 / 0.16)",
+        "--accent-foreground": "#000000"
+      }
+    }
+  },
+  "type": {
+    "display": {
+      "family": "Valley Sans",
+      "weight": 700,
+      "licence": "OFL-1.1",
+      "files": [
+        "fonts/valley-sans-700.ttf"
+      ],
+      "tracking": "-0.015em",
+      "chosenFrom": [
+        "Valley Sans",
+        "42dot Sans",
+        "M PLUS 2",
+        "Encode Sans Semi Condensed",
+        "Quattrocento Sans",
+        "Fira Sans Extra Condensed",
+        "Yaldevi"
+      ],
+      "why": "Broad, even letters with flat-ended t's whose stems match the cell width; the 13 letters of the name hold together as one block at README size, and the square cell dot sits naturally on its i."
+    },
+    "text": {
+      "family": "Valley Sans",
+      "weight": 400,
+      "licence": "OFL-1.1",
+      "files": [
+        "fonts/valley-sans-400.ttf"
+      ]
+    },
+    "sample": "Missing text stays missing."
+  },
+  "gradients": [
+    {
+      "name": "Lamp",
+      "type": "linear",
+      "angle": 180,
+      "stops": [
+        {
+          "hex": "#f3efb0",
+          "at": 0
+        },
+        {
+          "hex": "#f2e54b",
+          "at": 55
+        },
+        {
+          "hex": "#cbc259",
+          "at": 100
+        }
+      ],
+      "grain": 0.3,
+      "use": "yellow plates: the lockup tile, the avatar ground, poster backs"
+    },
+    {
+      "name": "Press room",
+      "type": "radial",
+      "centre": [
+        28,
+        18
+      ],
+      "stops": [
+        {
+          "hex": "#2b2a24",
+          "at": 0
+        },
+        {
+          "hex": "#000000",
+          "at": 72
+        }
+      ],
+      "grain": 0.32,
+      "use": "every dark plate: the reversed lockup, the terminal, the dark site"
+    },
+    {
+      "name": "Proof sheet",
+      "type": "mesh",
+      "base": "#f6ecd3",
+      "points": [
+        {
+          "hex": "#fffaea",
+          "x": 20,
+          "y": 18,
+          "size": 60
+        },
+        {
+          "hex": "#f3efb0",
+          "x": 82,
+          "y": 78,
+          "size": 55
+        }
+      ],
+      "grain": 0.28,
+      "use": "the wall behind posters, the page behind the README"
+    }
+  ],
+  "element": {
+    "name": "The status cell",
+    "what": "The square from the symbol and the dot of the i, used as one cell per post. Forest is complete, cobalt is partial, graphite is not verified, a dashed outline is a post that is missing.",
+    "rule": "A cell always stands for a post and its colour always means its status. Cells sit in rows (one row per thread) with the same gutter as the symbol. Never decorative, never rounded, never in yellow.",
+    "file": "element/cells.png"
+  },
+  "voice": {
+    "tagline": "A receipt for every thread.",
+    "principles": [
+      {
+        "we": "Exact",
+        "not": "Vague or hopeful",
+        "example": "Partial: 2 of 9 posts are missing because the thread search stopped at 7 days."
+      },
+      {
+        "we": "Plain",
+        "not": "Clever or salesy",
+        "example": "Paste a link to an X post. You get Markdown or JSON, and a status."
+      },
+      {
+        "we": "Honest about gaps",
+        "not": "Alarmed or apologetic",
+        "example": "Not verified: this may be the whole thread, but X gives no way to check its end."
+      }
+    ],
+    "lines": {
+      "headline": "Turn an X post into Markdown your agent can trust",
+      "about": "threadreceipt reads X posts and threads through the official API and turns them into Markdown or JSON for an agent. Every result says whether it is the whole source, and if not, what is missing.",
+      "button": "Convert",
+      "error": "Nothing came back this time. X did not answer; try again in a minute.",
+      "closed": "Live conversion is off in this preview. The samples still work, and the command line converts real posts with your own X API key.",
+      "readme": "Turns an X post or thread into Markdown or JSON for an agent, and says whether the result is the whole source."
+    },
+    "words": {
+      "use": [
+        "complete",
+        "partial",
+        "not verified",
+        "unavailable",
+        "missing",
+        "your own key",
+        "the whole thread"
+      ],
+      "never": [
+        "seamless",
+        "powerful",
+        "magic",
+        "effortless",
+        "revolutionary",
+        "scrape"
+      ]
+    }
+  },
+  "imagery": {
+    "idea": "Public-domain prints from about 1830 to 1900 of people waiting, reading and carrying messages, each printed in two Mason inks.",
+    "rule": "Prints only (woodcut, zincograph, lithograph, woodblock), never paintings; two ink pairs only, forest on yellow or black on yellow, a third green ink only for a real middle tone; cobalt is never a print ink because it means partial; one print per surface; the logo never sits on the print, only on a page-colour sheet or an ink field beside it; every print credited.",
+    "model": "none",
+    "style": "Flat two-ink relief print on uncoated paper, solid areas of ink with slightly broken edges, fine paper tooth and ink grain, even flat light, quiet and exact.",
+    "shots": [
+      {
+        "id": "symbol3d",
+        "kind": "symbol3d",
+        "subject": "The attached shape as seven separate square tiles of black enamelled steel set into a yellow-painted wall, flush, lit from the upper left",
+        "ground": "yellow #F2E54B",
+        "ref": "logo/png/symbol.png"
+      },
+      {
+        "id": "posters",
+        "kind": "scene",
+        "subject": "Three blank paper posters pasted side by side on a plain cream plaster wall, seen straight on",
+        "straight": true
+      },
+      {
+        "id": "tote",
+        "kind": "object",
+        "subject": "A blank cream cotton tote bag hanging flat, seen exactly front-on",
+        "ground": "page #FFFAEA"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Shower",
+        "credit": "The Shower, Félix Edouard Vallotton, 1894. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/52822",
+        "licence": "CC0"
+      },
+      {
+        "title": "Cancellation sheet",
+        "credit": "Cancellation sheet, fragments of ten woodblocks from Intimacies, Félix Edouard Vallotton, 1898. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/62168",
+        "licence": "CC0"
+      },
+      {
+        "title": "Money",
+        "credit": "Money, plate five from Intimacies, Félix Edouard Vallotton, 1898. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/62162",
+        "licence": "CC0"
+      },
+      {
+        "title": "Box Office",
+        "credit": "Box Office, Félix Edouard Vallotton, 1893, published 1894. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/52819",
+        "licence": "CC0"
+      },
+      {
+        "title": "The Little Errand Girl",
+        "credit": "The Little Errand Girl, Henri de Toulouse-Lautrec, 1893. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/7604",
+        "licence": "CC0"
+      },
+      {
+        "title": "Tying Thread",
+        "credit": "Tying Thread, from the series Women's Handicrafts: Models of Dexterity, Kitagawa Utamaro, c. 1797/98. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/90453",
+        "licence": "CC0"
+      },
+      {
+        "title": "Print Fanciers",
+        "credit": "Print Fanciers, Félix Edouard Vallotton, 1892. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/44446",
+        "licence": "CC0"
+      },
+      {
+        "title": "Kanbara: Evening Snow",
+        "credit": "Kanbara: Evening Snow, from the series Fifty-three Stations of the Tokaido (Hoeido Tokaido), Utagawa Hiroshige, c. 1833/34. The Art Institute of Chicago, public domain (CC0).",
+        "url": "https://www.artic.edu/artworks/25613",
+        "licence": "CC0"
+      }
+    ],
+    "ruleOnTheWeb": "On the site, one print per section: The Shower full bleed behind the hero, Box Office as the status band, Print Fanciers beside the refusals. The logo sits on a page-colour sheet over the print, never on the picture. Prints are fixed two-ink plates and are not recoloured in dark mode."
+  },
+  "visuals": [
+    {
+      "name": "Cover",
+      "file": "tiles/cover.html"
+    },
+    {
+      "name": "Key visual",
+      "file": "tiles/key.html"
+    },
+    {
+      "name": "Fragments",
+      "file": "tiles/fragments.html"
+    },
+    {
+      "name": "Status cells",
+      "file": "tiles/cells.html"
+    },
+    {
+      "name": "Posters",
+      "file": "tiles/posters.html",
+      "size": [
+        1600,
+        680
+      ]
+    },
+    {
+      "name": "Lockup",
+      "file": "tiles/lockup.html"
+    }
+  ],
+  "applications": [
+    {
+      "name": "Site",
+      "file": "tiles/site.html"
+    },
+    {
+      "name": "README",
+      "file": "tiles/readme.html"
+    },
+    {
+      "name": "Terminal",
+      "file": "tiles/terminal.html"
+    },
+    {
+      "name": "Social card",
+      "file": "tiles/social.html"
+    },
+    {
+      "name": "GitHub profile",
+      "file": "tiles/profile.html"
+    },
+    {
+      "name": "Printed receipt",
+      "file": "tiles/receipt.html"
+    }
+  ],
+  "board": {
+    "layout": "bento",
+    "mat": "#ece8dc",
+    "tiles": [
+      "visual1",
+      "visual5",
+      "symbol3d",
+      "app0",
+      "visual2",
+      "visual4",
+      "app1",
+      "app3",
+      "app5",
+      "type",
+      "app2",
+      "visual3",
+      "palette"
+    ],
+    "rows": [
+      [
+        "visual1",
+        "visual5"
+      ],
+      [
+        "symbol3d",
+        "app0",
+        "visual2"
+      ],
+      [
+        "visual4"
+      ],
+      [
+        "app1",
+        "app3",
+        "app5"
+      ],
+      [
+        "type",
+        "app2",
+        "visual3"
+      ]
+    ]
+  },
+  "review": {
+    "accepted": [
+      "WARN board silhouette: the Fragments tile is the symbol as a window onto Vallotton's Cancellation sheet, built from logo/symbol.svg; the generated silhouette tile would show the symbol a third time.",
+      "WARN logo 7.9 times wider than tall: the symbol alone is the avatar, favicon and app icon; the 13-letter name is never squeezed into a square.",
+      "WARN no image model: the project asks before calling a paid provider; the prints are the brand world, the lit symbol is a code-built tile. Prompts for /brand pictures are in imagery/prompts.md.",
+      "WARN favicon 46% survives erosion at 128 px: the gutters between cells are the mark; at 16 px it was looked at in light and dark tabs and reads as a t.",
+      "WARN lockup and crop flat/no grain: these generated tiles are not on the board; the board uses tiles/lockup.html on the Press room plate.",
+      "WARN profile grain: the tile is mostly a white GitHub page, as GitHub draws it; the grain is on the lamp ground around it.",
+      "Stopped after three judge rounds as the skill sets; round 3 scored 6.5. Its defects are listed for the next pass."
+    ],
+    "blind": {
+      "asked": "What kind of business is this? Who is it for? Three words for its character. Expected price against competitors? The one thing you remember? Anything generic or machine-made?",
+      "answers": "A developer tool converting X posts and threads to Markdown or JSON for AI agents, labelling each result complete, partial, not verified or unavailable; for developers building agents; 'candid, literate, exact'; free or close to it, more crafted than a free GitHub utility; remembers the acid-yellow and forest-green woodcut prints with 'Partial says what's missing'; generic: the glossy 3D symbol, the lockup on a glowing dark plate, the status-cell chart, the type specimen, small UI mockups. Note from the agent: its context included the project's instructions, so answers 1 and 2 were not a clean first read.",
+      "matched": true
+    },
+    "judge": [
+      {
+        "round": 1,
+        "score": 6.5,
+        "defects": [
+          "wordmark i-dot only visibly square on the dark tile",
+          "symbol blurs at small lockup sizes",
+          "social card flat with print debris at the edge",
+          "UI tiles half empty",
+          "cell chart misread and empty below",
+          "fragments caption did not match",
+          "four ink pairs, cobalt used as print ink",
+          "red outside the palette",
+          "glossy 3D symbol on a banded gradient",
+          "headline card over a figure"
+        ],
+        "fixed": [
+          "lockups enlarged on posters",
+          "social card recropped to the figure, edge label cut off",
+          "README, profile cards cropped to content; terminal type enlarged",
+          "cell chart rebuilt as labelled rows from the 65 fixtures",
+          "caption rewritten",
+          "two ink pairs only; cobalt never a print ink; two new prints (Vallotton Print Fanciers, Hiroshige Kanbara)",
+          "unavailable shown in ink, rose not in the palette",
+          "symbol rebuilt as matte inked cells on an even yellow ground",
+          "headline card moved over the street"
+        ]
+      },
+      {
+        "round": 2,
+        "score": 6,
+        "defects": [
+          "symbol generic and smaller than the h",
+          "square i-dot invisible in light lockups",
+          "art from many sources with a third green",
+          "social card dead side, card over figure, tiny legend",
+          "posters misaligned, Lautrec lettering cut",
+          "terminal cells green for a partial result",
+          "palette strip widths not to share",
+          "type tile cramped",
+          "symbol tile fuzzy and small",
+          "every application is a screen"
+        ],
+        "fixed": [
+          "symbol set to the h's height",
+          "i-dot cell coloured forest (complete) on light grounds",
+          "Utamaro and Lautrec re-inked in strict two inks, full lettering kept",
+          "social card recomposed: print anchored left, sheet over the empty green, legend at 24 px",
+          "poster text blocks fixed height, lockup anchored to the foot",
+          "terminal cells in partial blue",
+          "symbol tile larger with cleaner stamped edges",
+          "a printed thermal receipt tile added"
+        ]
+      },
+      {
+        "round": 3,
+        "score": 6.5,
+        "defects": [
+          "wordmark changed only at the i-dot",
+          "symbol reads as a cross at about 20 px in lockups",
+          "symbol tile edges ragged, no light direction",
+          "yellow gradients go olive at the bottom",
+          "hero print enlarged until blobby, card crosses heads",
+          "poster tile mostly margin, widows, middle print unframed",
+          "palette strip widths not to share",
+          "test-grid row labels too small",
+          "social headline strands 'didn't.', legend omits unavailable",
+          "fragments caption too small",
+          "type tile is a template"
+        ],
+        "fixed": []
+      }
+    ]
+  },
+  "assumed": [
+    "The palette is Tobia Donadon's Mason board, used exactly; the founder asked for one designer's scheme exactly and this was read as Tobia (unconfirmed).",
+    "No image model was used: the project asks before calling a paid provider. Prints from the Art Institute of Chicago (CC0) are the brand world; the lit symbol is code-made with visual.mjs emboss.",
+    "Graphite (#464646) is Mason's own grey tint, promoted to a status colour so yellow never carries one."
+  ]
+}

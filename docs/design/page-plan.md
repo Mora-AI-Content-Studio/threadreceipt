@@ -165,3 +165,26 @@ components and `lib`: no hits. Review lines all pass, with two recorded exceptio
 - one local change to installed Arc source (`code-block` plain text, above);
 - the second accent was not checked visually; the page uses the accent only on the selected segment, selected chip,
   checkbox and focus outline, all of which Arc tunes per accent.
+
+## Brand pass (2026-12-10 to 12-11): one page for the tool and the project
+
+The landing page and the tool are one page at `/`. Design rounds, scores and screenshots are in
+`threadreceipt-brand/review/` (sheet `index.html`, harness `harness/run.mjs`, rounds `rounds/`).
+
+| Region | Arc items | Notes |
+| --- | --- | --- |
+| Header | plain links, icon buttons | A page-colour bar floating over the print, so the logo never sits on the picture. GitHub and theme are icon buttons. |
+| Hero | input, button, checkbox, chip-group | The Shower (Vallotton, 1894) full bleed via next/image; the tool on a centred sheet. |
+| Result | badge, alert, segmented-control, copy-button, json-viewer, skeleton, empty-state | Opens on the first sample, rendered on the server from its fixture. Status cells and the status come first; the frontmatter is folded, and "Copy Markdown" copies the whole file. |
+| Statuses | none | Box Office band and one cell per post in the status colours. |
+| Use it | code-block | `npx threadreceipt`, the Claude Code plugin, and the remote MCP address from `SITE_URL`. |
+| What it won't do | none | Print Fanciers beside an ink plate. |
+| Footer | `site-footer` (free block, minimal) | |
+
+No Arc Pro or Tailark Pro source is in the repository. Tailark Pro hero blocks were studied as layout references only.
+
+Deviations from Arc rules, kept on purpose: warm neutrals on the cream page (light theme), and display headings in
+Valley Sans 700 because the face has no 500. Motion is movement only on result swaps, so text never passes through
+partial opacity, and every animation has a reduced-motion branch.
+
+Contrast is checked by the harness on every round; the measured pairs are in `app/theme.css`.

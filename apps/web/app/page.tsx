@@ -1,38 +1,239 @@
+import Image from 'next/image'
 import { REASONS } from 'threadreceipt'
+import { SiteFooter } from '@/components/arc/blocks/site-footer/site-footer'
+import { CodeBlock } from '@/components/arc/code-block/code-block'
 import { Converter } from '@/components/converter'
+import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { SAMPLES } from '@/lib/convert'
+import { convertUrl, SAMPLES } from '@/lib/convert'
+import { SITE_URL } from '@/lib/site'
+import { STATUS_VIEW } from '@/lib/status'
 import styles from './page.module.css'
 
 // Reads the live switch at request time, so turning LIVE_CONVERSION off and redeploying takes effect at once.
 export const dynamic = 'force-dynamic'
 
-export default function Page() {
+const REPO = 'https://github.com/Mora-AI-Content-Studio/threadreceipt'
+
+// One cell per post; a dashed cell is a post that is missing. Wording follows the README's status list.
+const LABELS = [
+  {
+    status: 'complete',
+    cells: ['on', 'on', 'on'],
+    text: 'Every post in scope came back. Only single posts can be complete.',
+  },
+  { status: 'partial', cells: ['on', 'on', 'gap'], text: 'Some posts are missing. The result lists which, and why.' },
+  {
+    status: 'unknown',
+    cells: ['on', 'on', 'on'],
+    text: 'X search can miss replies, so a thread may be whole but cannot be proven whole.',
+  },
+  {
+    status: 'unavailable',
+    cells: ['gap'],
+    text: 'Nothing came back. The result says why: deleted, protected or rate limited.',
+  },
+] as const
+
+const CLI = `export X_BEARER_TOKEN=...
+npx threadreceipt https://x.com/user/status/123`
+
+const SKILL = `/plugin marketplace add Mora-AI-Content-Studio/threadreceipt
+/plugin install threadreceipt@threadreceipt`
+
+const MCP = `${SITE_URL}/api/mcp`
+
+const CREDITS =
+  'Prints from the Art Institute of Chicago, public domain (CC0), in two inks: The Shower (1894), Box Office (1893) and Print Fanciers (1892), by Félix Vallotton.'
+
+export default async function Page() {
   const live = process.env.LIVE_CONVERSION === 'on' && Boolean(process.env.X_BEARER_TOKEN?.trim())
   const samples = SAMPLES.map(({ id, label, url, thread }) => ({ id, label, url, thread }))
   const reasonText = Object.fromEntries(REASONS.map((r) => [r.code, r.text]))
+  // Open on the first sample's result. Samples replay a fixture recording, so this never calls X.
+  const first = samples[0]
+  const initial = first ? { sample: first, state: await convertUrl(first.url, first.thread) } : undefined
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <span className={styles.name}>threadreceipt</span>
-        <ThemeToggle />
-      </header>
-      <main className={styles.main}>
-        <div className={styles.intro}>
-          <h1 className={styles.title}>Turn an X post into Markdown your agent can trust</h1>
-          <p className={styles.lede}>
-            Every result says whether it is the whole source. When something is missing, it says what and why.
-          </p>
+      {/* The bar is a page-colour sheet over the print, so the logo never sits on the picture. */}
+      <header className={styles.top}>
+        <div className={styles.bar}>
+          <a href="/" className={styles.home} aria-label="threadreceipt, home">
+            <Logo className={styles.logo} />
+          </a>
+          <nav className={styles.nav} aria-label="Sections">
+            <a href="#statuses">Statuses</a>
+            <a href="#use">Command line</a>
+          </nav>
+          <div className={styles.icons}>
+            <a className={styles.iconButton} href={REPO} aria-label="threadreceipt on GitHub">
+              <GithubMark />
+            </a>
+            <ThemeToggle className={styles.iconButton} />
+          </div>
         </div>
-        <Converter samples={samples} reasonText={reasonText} live={live} />
+      </header>
+
+      <main className={styles.main}>
+        <Converter
+          samples={samples}
+          reasonText={reasonText}
+          live={live}
+          initial={initial}
+          layout={{
+            hero: styles.hero,
+            panel: styles.panel,
+            result: styles.result,
+            heroArt: (
+              <>
+                <Image
+                  className={styles.heroArt}
+                  src="/prints/shower-black-yellow.webp"
+                  alt=""
+                  fill
+                  priority
+                  sizes="100vw"
+                />
+                <span className={styles.heroCredit}>The Shower, Félix Vallotton, 1894</span>
+              </>
+            ),
+          }}
+          intro={
+            <>
+              <h1 className={styles.title}>Turn an X post into Markdown</h1>
+              <p className={styles.lede}>
+                Paste a link to a post or thread. You get Markdown or JSON for your agent, with a status that says
+                whether any posts are missing.
+              </p>
+            </>
+          }
+        />
+
+        <div className={styles.column}>
+          <p className={styles.note}>
+            {live
+              ? 'Posts are read through the official X API and nothing is stored. Post text is quoted word for word. Not affiliated with X.'
+              : 'This preview converts the samples only and stores nothing. Post text is quoted word for word. Not affiliated with X.'}
+          </p>
+
+          <section id="statuses" className={styles.section} aria-labelledby="statuses-title">
+            <h2 id="statuses-title">What the status means</h2>
+            <p className={styles.sub}>
+              Every result gets one of four statuses. When a thread search misses posts, most converters return what
+              they found without saying so. threadreceipt lists what is missing.
+            </p>
+            <figure className={styles.band}>
+              <Image
+                src="/prints/boxoffice-green-yellow.webp"
+                alt="A crowd pressed against a barrier at a theatre box office, a woodcut printed in green on yellow"
+                fill
+                sizes="(max-width: 1180px) 100vw, 1132px"
+              />
+              <figcaption className={styles.credit}>Box Office, Félix Vallotton, 1893</figcaption>
+            </figure>
+            <ul className={styles.labels}>
+              {LABELS.map((l) => (
+                <li key={l.status}>
+                  <span className={styles.cells} data-status={l.status} aria-hidden="true">
+                    {l.cells.map((c, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative row
+                      <i key={i} data-cell={c} />
+                    ))}
+                  </span>
+                  <h3>{STATUS_VIEW[l.status].label}</h3>
+                  <p>{l.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="use" className={styles.section} aria-labelledby="use-title">
+            <h2 id="use-title">Run it from your terminal or your agent</h2>
+            <p className={styles.sub}>
+              The command line, the agent plugin and this site return the same result for the same link.
+            </p>
+            <div className={styles.ways}>
+              <div className={styles.way}>
+                <div>
+                  <h3>Command line</h3>
+                  <p>Node 22.12 or later and an X API token. X bills your account per request.</p>
+                </div>
+                <CodeBlock code={CLI} filename="Terminal" language="bash" />
+              </div>
+              <div className={styles.way}>
+                <div>
+                  <h3>Claude Code plugin</h3>
+                  <p>Claude reads X links through threadreceipt and acts on each status.</p>
+                </div>
+                <CodeBlock code={SKILL} filename="Claude Code" language="text" />
+              </div>
+              <div className={styles.way}>
+                <div>
+                  <h3>Remote MCP</h3>
+                  <p>Add this address to an MCP client. It has one tool, read_post.</p>
+                </div>
+                <CodeBlock code={MCP} filename="MCP server" language="text" />
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.section} aria-labelledby="never-title">
+            <h2 id="never-title">What it won&apos;t do</h2>
+            <div className={styles.never}>
+              <figure className={styles.neverArt}>
+                <Image
+                  src="/prints/fanciers-black-yellow.webp"
+                  alt="Men in hats crowding a print dealer's window, a woodcut in black on yellow"
+                  fill
+                  sizes="(max-width: 860px) 100vw, 560px"
+                />
+                <figcaption className={styles.credit}>Print Fanciers, Félix Vallotton, 1892</figcaption>
+              </figure>
+              <ul>
+                <li>Fill a missing post with generated text.</li>
+                <li>Use session cookies or unofficial endpoints. It reads X only through the official API.</li>
+                <li>Call a result complete when it can&apos;t check.</li>
+              </ul>
+            </div>
+          </section>
+
+          <p className={styles.credits}>{CREDITS}</p>
+        </div>
       </main>
-      <footer className={styles.footer}>
-        <p>
-          {live
-            ? 'Posts are read through the official X API and nothing is stored. Post text is quoted word for word. Not affiliated with X.'
-            : 'This preview converts synthetic samples only and stores nothing. Post text is quoted word for word. Not affiliated with X.'}
-        </p>
-      </footer>
+
+      <SiteFooter
+        variant="minimal"
+        className={styles.footer}
+        brand={{ name: 'threadreceipt', href: '/', mark: <CellMark /> }}
+        tagline="MIT licence. X content stays under X's terms."
+        links={[
+          { label: 'Statuses', href: '#statuses' },
+          { label: 'Command line', href: '#use' },
+          { label: 'GitHub', href: REPO, external: true },
+        ]}
+        legal={[]}
+        socials={[]}
+        newsletter={null}
+        status={null}
+      />
     </div>
+  )
+}
+
+/** The cell t in ink, for the footer's brand row. */
+function CellMark() {
+  return (
+    <svg className={styles.footMark} viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+      <path d="M18,16v-14h14v14zM2,32v-14h14v14zM18,32v-14h14v14zM34,32v-14h14v14zM18,48v-14h14v14zM18,64v-14h14v14zM34,64v-14h14v14z" />
+    </svg>
+  )
+}
+
+/** GitHub's mark, drawn inline because the icon set has no brand icons. */
+function GithubMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z" />
+    </svg>
   )
 }

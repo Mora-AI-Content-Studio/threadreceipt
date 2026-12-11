@@ -1,0 +1,82 @@
+[
+  {
+    "family": "Faustina",
+    "id": "faustina",
+    "weight": 500,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/google/fonts",
+    "ttf": "faustina-500.ttf",
+    "woff2": "faustina-500.woff2"
+  },
+  {
+    "family": "Faustina",
+    "id": "faustina",
+    "weight": 700,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/google/fonts",
+    "ttf": "faustina-700.ttf",
+    "woff2": "faustina-700.woff2"
+  },
+  {
+    "family": "Valley Sans",
+    "id": "valley-sans",
+    "weight": 400,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/google/fonts",
+    "ttf": "valley-sans-400.ttf",
+    "woff2": "valley-sans-400.woff2"
+  },
+  {
+    "family": "Valley Sans",
+    "id": "valley-sans",
+    "weight": 700,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/google/fonts",
+    "ttf": "valley-sans-700.ttf",
+    "woff2": "valley-sans-700.woff2"
+  },
+  {
+    "family": "Iosevka Etoile",
+    "id": "iosevka-etoile",
+    "weight": 400,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/be5invis/Iosevka",
+    "ttf": "iosevka-etoile-400.ttf",
+    "woff2": "iosevka-etoile-400.woff2"
+  },
+  {
+    "family": "Iosevka Etoile",
+    "id": "iosevka-etoile",
+    "weight": 700,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/be5invis/Iosevka",
+    "ttf": "iosevka-etoile-700.ttf",
+    "woff2": "iosevka-etoile-700.woff2"
+  },
+  {
+    "family": "Iosevka Aile",
+    "id": "iosevka-aile",
+    "weight": 400,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/be5invis/Iosevka",
+    "ttf": "iosevka-aile-400.ttf",
+    "woff2": "iosevka-aile-400.woff2"
+  },
+  {
+    "family": "Iosevka Aile",
+    "id": "iosevka-aile",
+    "weight": 700,
+    "style": "normal",
+    "licence": "OFL-1.1",
+    "source": "https://github.com/be5invis/Iosevka",
+    "ttf": "iosevka-aile-700.ttf",
+    "woff2": "iosevka-aile-700.woff2"
+  }
+]
