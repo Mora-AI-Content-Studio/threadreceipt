@@ -24,6 +24,7 @@ const STRUCTURED_DATA = JSON.stringify({
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   sameAs: ['https://github.com/Mora-AI-Content-Studio/threadreceipt', 'https://www.npmjs.com/package/threadreceipt'],
 }).replace(/</g, '\\u003c')
+
 import styles from './page.module.css'
 
 // Reads the live switch at request time, so turning LIVE_CONVERSION off and redeploying takes effect at once.
