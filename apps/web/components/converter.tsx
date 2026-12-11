@@ -1,6 +1,6 @@
 'use client'
 
-import { Clock, FileText, Gauge, Link2Off } from 'lucide-react'
+import { Clock, FileText, Gauge, Link, Link2Off } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { convert } from '@/app/actions'
@@ -103,23 +103,23 @@ export function Converter({
               submit(url, thread)
             }}
           >
-            <div className={styles.inputRow}>
-              <div className={styles.field}>
-                <Input
-                  label="X post link"
-                  name="url"
-                  type="text"
-                  inputMode="url"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder={'https://x.com/user/status/123'}
-                  value={url}
-                  maxLength={2048}
-                  onChange={(event) => setUrl(event.target.value)}
-                  error={state.kind === 'input-error' ? state.message : undefined}
-                />
-              </div>
-              <Button type="submit" loading={pending}>
+            <div className={styles.group}>
+              <Link className={styles.groupIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+              <Input
+                className={styles.groupInput}
+                label="X post link"
+                name="url"
+                type="text"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={'https://x.com/user/status/123'}
+                value={url}
+                maxLength={2048}
+                onChange={(event) => setUrl(event.target.value)}
+                error={state.kind === 'input-error' ? state.message : undefined}
+              />
+              <Button className={styles.groupButton} type="submit" loading={pending}>
                 Convert
               </Button>
             </div>

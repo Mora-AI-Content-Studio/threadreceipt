@@ -8,6 +8,22 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { convertUrl, SAMPLES } from '@/lib/convert'
 import { SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
+
+// Structured data for search engines: what the tool is and where its source lives. Facts only, no ratings.
+const STRUCTURED_DATA = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'threadreceipt',
+  url: SITE_URL,
+  description:
+    'Turn an X post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  license: 'https://opensource.org/licenses/MIT',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  sameAs: ['https://github.com/Mora-AI-Content-Studio/threadreceipt', 'https://www.npmjs.com/package/threadreceipt'],
+}).replace(/</g, '\\u003c')
 import styles from './page.module.css'
 
 // Reads the live switch at request time, so turning LIVE_CONVERSION off and redeploying takes effect at once.
@@ -74,6 +90,11 @@ export default async function Page() {
         </div>
       </header>
 
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from constants, '<' escaped
+        dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
+      />
       <main className={styles.main}>
         <Converter
           samples={samples}

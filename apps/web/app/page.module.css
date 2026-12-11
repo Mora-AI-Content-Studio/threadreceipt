@@ -314,7 +314,8 @@
 
 .never ul {
   margin: 0;
-  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
+  padding: var(--space-8);
+  list-style: none;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -330,7 +331,25 @@
 }
 
 .never li {
+  position: relative;
   margin-bottom: var(--space-4);
+  padding-left: calc(10px + var(--space-3));
+}
+
+.never li:last-child {
+  margin-bottom: 0;
+}
+
+/* Square cells as bullets, the brand's unit, set on the first line's x-height. */
+.never li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.5lh - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
 }
 
 .credits {
@@ -436,11 +455,8 @@
     min-height: 220px;
   }
   .never ul {
-    padding: var(--space-6) var(--space-5);
+    padding: var(--space-6);
     font-size: var(--text-base);
-  }
-  .never li:last-child {
-    margin-bottom: 0;
   }
   .credits {
     margin: var(--space-12) 0 var(--space-5);
