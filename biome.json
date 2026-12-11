@@ -10,6 +10,7 @@
       "!fixtures/manifest.json",
       "!audit/*.json",
       "!artifacts",
+      "!threadreceipt-brand",
       "!evals/threadreceipt/cases/results",
       "!plugins/threadreceipt/dist",
       "!**/.next",
