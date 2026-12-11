@@ -36,12 +36,12 @@
       "key": "symbol3d",
       "kind": "made",
       "flat": 0.715,
-      "grain": 0.98,
-      "light": 153.8,
+      "grain": 1,
+      "light": 148,
       "palette": 1,
       "mean": [
         224,
-        214,
+        215,
         81
       ],
       "file": "board/symbol3d.png",
@@ -217,14 +217,14 @@
     {
       "key": "app0",
       "kind": "tile",
-      "flat": 0.535,
-      "grain": 0.48,
-      "light": 222.4,
+      "flat": 0.541,
+      "grain": 0.45,
+      "light": 222.3,
       "palette": 1,
       "mean": [
         197,
-        192,
-        147
+        193,
+        148
       ],
       "file": "tiles/site.png",
       "verdict": []
@@ -310,7 +310,7 @@
     }
   ],
   "shape": {
-    "iou": 0.958,
+    "iou": 0.957,
     "ratioSymbol": 0.74,
     "ratioObject": 0.74
   },

@@ -50,7 +50,7 @@
   "logo": {
     "type": "symbol+wordmark",
     "idea": "A lowercase t built from seven square cells, one per post in a thread; the same cell dots the i.",
-    "symbolIdea": "Seven 14-unit squares on a 64 grid with 2-unit gutters, arranged as a lowercase t (stem, crossbar, foot). The stem is the same width as the wordmark's stem, so mark and name read at one weight. In colour the cells take the statuses.",
+    "symbolIdea": "Seven 14-unit squares on a 64 grid with 2-unit gutters, arranged as a lowercase t (stem, crossbar, foot). The stem is the same width as the wordmark's stem, so mark and name read at one weight. In colour the cells take the statuses. Standing alone as the favicon, app icon or avatar, it colours one cell: the foot in forest, the last post came back.",
     "custom": "Valley Sans 700 outlined, tracking -6; the round dot of the i replaced by a square cell drawn at the stem's width, the same cell the symbol is built from.",
     "files": {
       "primary": "logo/primary.svg",
