@@ -17,7 +17,9 @@ the alternative was asking users to `npm install -g`. Comparable tools (audit/ve
   Claude Code starts the server with `node`; nothing is installed or downloaded at run time, and the code is pinned
   to the plugin version. CI checks the bundle matches the source.
 - The X token is `userConfig.x_bearer_token` (`sensitive: true`, `required: true`), passed to the server's
-  environment only. `network.hosts` declares `api.x.com`.
+  environment only (as `CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN`, the name the plugin directory accepts). 2026-12-11:
+  the directory accepts local MCP servers and bundled programs only from Verified organizations; Mora's request is
+  open, so the directory listing waits on it.
 - The npm package keeps the CLI and gains `threadreceipt-mcp` (0.2.0) for people outside Claude Code.
 
 ## Consequences

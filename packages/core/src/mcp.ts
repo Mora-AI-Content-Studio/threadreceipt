@@ -93,7 +93,8 @@ export async function handle(msg: Rpc, token: string | undefined, fetchImpl?: ty
 }
 
 export function serve(): void {
-  const token = process.env.X_BEARER_TOKEN?.trim() || undefined
+  // The plugin passes the setting as CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN (the directory's accepted name); npm users set X_BEARER_TOKEN.
+  const token = (process.env.CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN || process.env.X_BEARER_TOKEN)?.trim() || undefined
   const rl = createInterface({ input: process.stdin, crlfDelay: Number.POSITIVE_INFINITY })
   rl.on('line', async (line) => {
     if (!line.trim()) return

@@ -1,6 +1,6 @@
 ---
 name: threadreceipt
-description: Fetches an X (Twitter) post, thread or article link as Markdown with a completeness status, so you know whether you have the whole source. Use when the user shares an x.com or twitter.com link, or a saved X API response for one, or asks you to read, quote, summarise or cite a post or thread. Use it rather than reading the API JSON yourself: it rebuilds threads and reports what is missing.
+description: "Fetches an X (Twitter) post, thread or article link as Markdown with a completeness status, so you know whether you have the whole source. Use when the user shares an x.com or twitter.com link, or a saved X API response for one, or asks you to read, quote, summarise or cite a post or thread. Use it rather than reading the API JSON yourself: it rebuilds threads and reports what is missing."
 ---
 
 # Reading X links with threadreceipt

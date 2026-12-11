@@ -1,6 +1,5 @@
-#!/usr/bin/env node
 // threadreceipt 0.2.0, bundled from packages/core/src/mcp.ts by packages/core/scripts/bundle-plugin.mjs. MIT.
-// Source: https://github.com/Mora-AI-Content-Studio/threadreceipt
+// Source: packages/core/src in the threadreceipt repository.
 import { createInterface } from "node:readline";
 // packages/core/src/errors.ts
 /** The caller gave input we can't use (bad URL, bad recording, missing source). Upstream failures are never thrown;
@@ -6425,7 +6424,7 @@ async function handle(msg, token, fetchImpl) {
 	}
 }
 function serve() {
-	const token = process.env.X_BEARER_TOKEN?.trim() || void 0;
+	const token = (process.env.CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN || process.env.X_BEARER_TOKEN)?.trim() || void 0;
 	createInterface({
 		input: process.stdin,
 		crlfDelay: Number.POSITIVE_INFINITY

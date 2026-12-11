@@ -29,11 +29,12 @@ try {
       format: 'esm',
       entryFileNames: name,
       codeSplitting: false,
-      banner: `// threadreceipt ${version}, bundled from packages/core/${entry} by packages/core/scripts/bundle-plugin.mjs. MIT.\n// Source: https://github.com/Mora-AI-Content-Studio/threadreceipt`,
+      banner: `// threadreceipt ${version}, bundled from packages/core/${entry} by packages/core/scripts/bundle-plugin.mjs. MIT.\n// Source: packages/core/src in the threadreceipt repository.`,
     })
     await bundle.close()
-    // The bundler keeps the source's shebang; the plugin runs these with `node <file>`, so it is harmless.
-    const built = readFileSync(join(dir, name), 'utf8')
+    // The plugin runs these with `node <file>`, so the source's shebang is dropped (the directory refuses files that
+    // start with #!).
+    const built = readFileSync(join(dir, name), 'utf8').replace(/^#![^\n]*\n/, '')
     const target = join(outDir, name)
     if (check) {
       let committed = ''

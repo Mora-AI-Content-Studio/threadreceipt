@@ -1,10 +1,10 @@
 {
   "name": "threadreceipt",
   "displayName": "threadreceipt: read X posts and threads",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Read X (Twitter) posts, threads and articles in Claude as Markdown: the author's exact words, threads in order, and a status that says plainly what is missing. Official X API with your own token; nothing stored.",
   "author": {
-    "name": "Mora AI",
+    "name": "Mora AI Content Studio",
     "url": "https://www.mora-marketer.com"
   },
   "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
@@ -19,8 +19,5 @@
       "sensitive": true,
       "required": true
     }
-  },
-  "network": {
-    "hosts": ["api.x.com"]
   }
 }

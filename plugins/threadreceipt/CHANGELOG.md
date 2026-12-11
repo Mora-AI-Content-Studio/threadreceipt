@@ -1,8 +1,15 @@
 # Changelog
 
+## 0.2.3 (2026-12-11)
+
+- Ready for the Claude plugin directory's checks: the server reads its token as
+  `CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN` (the directory's accepted name), the bundled files no longer carry a URL in
+  their header, the author name is the full organization name, and the unused `network` field is gone (the README
+  states the one host it reaches, `api.x.com`).
+
 ## 0.2.2 (2026-12-11)
 
-- Listing icon: the seven-square "t" on yellow (`.claude-plugin/icon.png`, 512 px).
+- Listing icon: the seven-square "t" on yellow, 512 px.
 
 ## 0.2.1 (2026-12-11)
 
