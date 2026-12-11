@@ -1,4 +1,7 @@
-# threadreceipt
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-banner-dark.png">
+  <img alt="threadreceipt" src=".github/assets/readme-banner-light.png" width="100%">
+</picture>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm)](https://www.npmjs.com/package/threadreceipt)
@@ -85,4 +88,7 @@ completeness, by rule. Tools with their own status receipts were not tested. See
 ## Licence
 
 MIT (`LICENSE`). X content stays under X's terms; the licence covers this project's code only.
+
+The banner is Box Office (1893) by Félix Vallotton, recoloured in two inks, from the [Art Institute of Chicago](https://www.artic.edu/artworks/52819)
+(public domain, CC0).
 
