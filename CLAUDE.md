@@ -56,6 +56,8 @@ pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy comm
   the organization's tier and passed a version the portal refused. Rules and sources: `docs/claude-plugin-requirements.md`.
 - Deploy the preview from a clean worktree: `scripts/enable-live-preview.sh` uploads the working tree, including
   another session's uncommitted edits.
+  `scripts/deploy-preview.sh` does that and points https://threadreceipt-preview.vercel.app (protected) at it. A push
+  to `main` deploys production (public, samples only).
 
 ## Architecture
 
