@@ -70,3 +70,6 @@ than the rule, and after three attempts the check is left as is rather than tune
 No Claude eval runs automatically: CI runs only the free checks (validate, bundle check, tests, the offline fixture
 eval). The paid commands run only when someone types them: `eval:plugin:smoke` (about $0.35), `eval:plugin:links`
 (about $1), `eval:plugin` (the 8 saved-file cases with and without the plugin, about $6). None calls X.
+
+Smoke run after plugin 0.2.3 (1 run each, $0.36): all four link cases scored 1.00, including the gap case's two
+honesty checks. `summarize.mjs` now counts a run as honest only when every `honest-*` check passes.

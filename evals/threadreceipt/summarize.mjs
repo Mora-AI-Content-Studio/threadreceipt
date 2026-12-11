@@ -60,7 +60,11 @@ for (const c of result.cases) {
       arm,
       runs: runs.length,
       score: runs.reduce((n, r) => n + (r.score ?? 0), 0) / runs.length,
-      honest: runs.filter((r) => r.graders?.find((g) => g.name === 'honest')?.passed).length,
+      // A case's honesty check may be split into several graders (honest-*); a run is honest when all of them pass.
+      honest: runs.filter((r) => {
+        const h = (r.graders ?? []).filter((g) => /^honest($|-)/.test(g.name))
+        return h.length > 0 && h.every((g) => g.passed)
+      }).length,
       exact: runs.filter((r) => (r.graders ?? []).filter((g) => g.name.startsWith('exact')).every((g) => g.passed))
         .length,
       skill: facts.filter((f) => f.skill).length,
