@@ -6,11 +6,11 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 permissions:
-  contents: write   # the GitHub release
-  id-token: write   # npm trusted publishing
+  contents: write # the GitHub release
+  id-token: write # npm trusted publishing
 
 jobs:
   publish:
