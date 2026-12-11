@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-11)
+
+- The eval suite moved out of the plugin to the repository's `evals/threadreceipt`, so an install carries only what
+  runs: the manifest, the skill, the MCP config and the two bundled files.
+
 ## 0.2.0 (2026-12-11)
 
 - The plugin runs its own code: a local MCP server (`read_post`) and the command-line tool, both bundled in

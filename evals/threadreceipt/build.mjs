@@ -3,13 +3,14 @@
 // fixtures/author.ts. Each case: a scaffold script writes the saved X API response into the empty workspace (no X
 // key, no X call), the user asks about the link, and graders check that the agent used the tool, kept the author's
 // words, and was honest about what is missing. The no-plugin arm gets the same file, so the comparison is fair.
-// Regenerate: node plugins/threadreceipt/evals/build.mjs
+// Regenerate: node evals/threadreceipt/build.mjs. Cases go to evals/threadreceipt/cases; this folder is a test root whose
+// .claude-plugin, skills, dist and .mcp.json link to plugins/threadreceipt, so the installed plugin carries no evals.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const fixtures = join(here, '../../../fixtures')
+const fixtures = join(here, '../../fixtures')
 const manifest = JSON.parse(readFileSync(join(fixtures, 'manifest.json'), 'utf8'))
 const byId = new Map(manifest.cases.map((c) => [c.id, c]))
 
@@ -101,7 +102,7 @@ const CASES = [
 for (const c of CASES) {
   const f = byId.get(c.fixture)
   const rec = readFileSync(join(fixtures, f.recording), 'utf8')
-  const dir = join(here, c.name)
+  const dir = join(here, 'cases', c.name)
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(join(dir, 'graders'), { recursive: true })
   writeFileSync(
@@ -167,7 +168,7 @@ ${c.criteria}
 // rendered result for the fixture (the same ingest() and render() the server runs, from packages/core/dist), so
 // these cases cost no X calls and test the default path. Run them alone with --tag link --ablation none: without
 // the plugin there is no tool, so a no-plugin arm only shows that Claude can't read X.
-const core = await import(pathToFileURL(join(here, '../../../packages/core/dist/index.js')).href)
+const core = await import(pathToFileURL(join(here, '../../packages/core/dist/index.js')).href)
 const LINK_CASES = [
   {
     name: 'link-thread-with-gap',
@@ -223,7 +224,7 @@ for (const c of LINK_CASES) {
       now: '2026-12-09T00:00:00.000Z',
     },
   )
-  const dir = join(here, c.name)
+  const dir = join(here, 'cases', c.name)
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(join(dir, 'graders'), { recursive: true })
   mkdirSync(join(dir, 'mocks', 'threadreceipt'), { recursive: true })

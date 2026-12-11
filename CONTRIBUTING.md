@@ -48,7 +48,7 @@ changelog entry, merge, then push the tag `v<version>`; GitHub Actions publishes
   true thread.
 - `pnpm eval:honesty`: the same recordings through threadreceipt and another open-source X-to-Markdown tool
   (`docs/eval-report.md` names it and gives the method).
-- `plugins/threadreceipt/evals/`: agent evals for the plugin, run with `claude plugin eval plugins/threadreceipt`
+- `evals/threadreceipt/`: agent evals for the plugin, run with `claude plugin eval plugins/threadreceipt`
   (uses Claude, not the X API; see the plugin README).
 - Scripts that call X append to `audit/spend-ledger.jsonl`; `pnpm spend` prints the total.
 

@@ -1,11 +1,11 @@
 # threadreceipt for Claude
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-f2e54b.svg?labelColor=000000)](./LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-f2e54b.svg?labelColor=000000)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.1-f2e54b.svg?labelColor=000000)](./CHANGELOG.md)
 [![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm&labelColor=000000&color=f2e54b)](https://www.npmjs.com/package/threadreceipt)
 [![Skills](https://img.shields.io/badge/skills-1-f2e54b.svg?labelColor=000000)](#what-it-adds)
 [![Tools](https://img.shields.io/badge/MCP%20tools-1-f2e54b.svg?labelColor=000000)](#what-it-adds)
-[![Evals](https://img.shields.io/badge/evals-8%20cases-196118.svg?labelColor=000000)](#evals)
+[![Evals](https://img.shields.io/badge/evals-12%20cases-196118.svg?labelColor=000000)](#evals)
 
 Share an X (Twitter) link and Claude reads the post, thread or article through the official X API: the author's
 exact words, the thread in order, and a status that says plainly what is missing. It never calls a thread complete
@@ -98,9 +98,11 @@ and adds an entry to [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Evals
 
-`evals/` holds eight cases for `claude plugin eval`: each is a user sharing an X link with a saved API response (no
-X calls), checked for using the tool, keeping the author's exact words, and being honest about what is missing, with
-and without the plugin.
+The eval suite lives in the repository, not in the plugin you install
+([`evals/threadreceipt`](https://github.com/Mora-AI-Content-Studio/threadreceipt/tree/main/evals/threadreceipt)).
+Eight cases give Claude a saved X API response and compare it with and without the plugin; four more give only a
+link, with `read_post` mocked. None calls X. Each checks that Claude used the tool, kept the author's exact words,
+and was honest about what is missing.
 
 What they show: on single posts, deleted posts and posts that fake another author, Claude is already honest reading
 the raw API response; the plugin doesn't change that. Where a raw read looks whole but isn't, it does: on a numbered
@@ -110,9 +112,10 @@ before the run, because Claude alone is already honest on single posts. The rest
 convenience: one tool call for a link, threads rebuilt in order, and the token kept out of the chat.
 
 These eight cases were also used to tune the skill, and the judge is a Claude model, so treat the scores as an
-internal check, not a benchmark. The bars were written down before the run (`evals/PREREG.md`); the full results are
+internal check, not a benchmark. The bars were written down before the run ([`evals/threadreceipt/PREREG.md`](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/evals/threadreceipt/PREREG.md)); the full results are
 in [`docs/plugin-eval.md`](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/docs/plugin-eval.md). Run
-them with `pnpm eval:plugin` from the repository root; it uses Claude, not the X API.
+them from the repository root: `pnpm eval:plugin:smoke` (about $0.35 of Claude usage), `pnpm eval:plugin:links`
+(about $1) or `pnpm eval:plugin` (about $6). They use Claude, not the X API, and never run automatically.
 
 ## More
 

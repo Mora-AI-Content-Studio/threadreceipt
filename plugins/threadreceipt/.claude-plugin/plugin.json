@@ -1,6 +1,6 @@
 {
   "name": "threadreceipt",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read an X post, thread or article as Markdown your agent can trust: the author's exact words, plus a status that says what is missing. Official X API only, with your own token.",
   "author": {
     "name": "Mora AI",

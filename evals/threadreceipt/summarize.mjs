@@ -4,7 +4,7 @@
 //     actually ran (a denied call counts as not run; the eval's own `used-threadreceipt` grader counts attempts);
 //   - cost per arm;
 //   - against baseline.json: a with-plugin case score that drops by more than 0.1 is a regression (exit 1).
-// Usage: node plugins/threadreceipt/evals/summarize.mjs <result.json> [--update-baseline] [--out docs/plugin-eval.md]
+// Usage: node evals/threadreceipt/summarize.mjs <result.json> [--update-baseline] [--out docs/plugin-eval.md]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -92,7 +92,7 @@ let md = `# Plugin eval: threadreceipt
 
 Run ${result.startedAt?.slice(0, 10) ?? ''} with Claude Code ${result.claudeVersion ?? ''}; ${result.cases.length} cases, judge as
 configured for the run. An internal check: the judge is a Claude model grading Claude, so these numbers are not
-published as results (\`plugins/threadreceipt/evals/PREREG.md\`).
+published as results (\`evals/threadreceipt/PREREG.md\`).
 
 Mean case score with the plugin ${f2(mean('with'))}, without ${f2(mean('without'))}. Cost: with $${cost.with.toFixed(2)},
 without $${(cost.without ?? 0).toFixed(2)}.

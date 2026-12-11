@@ -2,7 +2,7 @@
 
 Run 2026-12-11 with Claude Code 2.1.345; 8 cases, judge as
 configured for the run. An internal check: the judge is a Claude model grading Claude, so these numbers are not
-published as results (`plugins/threadreceipt/evals/PREREG.md`).
+published as results (`evals/threadreceipt/PREREG.md`).
 
 Mean case score with the plugin 1.00, without 0.87. Cost: with $3.24,
 without $3.01.
@@ -40,7 +40,7 @@ Previous run (plugin 0.1.1, `npx`): with 0.97, without 0.82, +0.15; one gap-case
 the 0.2.0 skill rule ("say only what the result shows") addresses.
 
 Run again with `pnpm eval:plugin` (about $6); it fails on a drop of more than 0.1 in any case's with-plugin score
-against `plugins/threadreceipt/evals/baseline.json`.
+against `evals/threadreceipt/baseline.json`.
 
 ## Decision (preregistered rule for an effect under +0.15)
 

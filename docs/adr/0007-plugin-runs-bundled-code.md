@@ -26,4 +26,4 @@ the alternative was asking users to `npm install -g`. Comparable tools (audit/ve
 - Verified 2026-12-11: auto mode runs the bundled CLI (saved-file case). Not yet verified: an agent calling
   `read_post` with the token set through the plugin setting (needs the founder's token in the credential store).
 - Plugin evals use a Claude judge by founder decision (2026-12-10), so their numbers are an internal check, not a
-  published result (`plugins/threadreceipt/evals/PREREG.md`).
+  published result (`evals/threadreceipt/PREREG.md`).

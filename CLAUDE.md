@@ -12,7 +12,8 @@ but stays independent of Mora's product: no Mora code, keys, data or design syst
   `baseline-results.json`). `audit/vendor/` holds shallow clones of public repos and is gitignored.
 - `docs/STATUS.md`: current gate, evidence, failed checks and next action. Update it after each gate.
 - `packages/core`: `ingest()`, `render()`, sources and the CLI. `apps/web`: the Next.js page (free Arc components).
-  `plugins/threadreceipt`: the Claude Code plugin (skill and evals). `fixtures`: synthetic recordings, manifest and gold Markdown.
+  `plugins/threadreceipt`: the Claude Code plugin (what installs). `evals/threadreceipt`: its evals, a test root that
+  links to the plugin files (cases in `cases/`). `fixtures`: synthetic recordings, manifest and gold Markdown.
 - `docs/discovery-decision.md`, `docs/adr/`: the build, contribute or stop decision, and the ADRs.
 
 ## Invariants
