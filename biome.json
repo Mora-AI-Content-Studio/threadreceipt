@@ -10,6 +10,8 @@
       "!fixtures/manifest.json",
       "!audit/*.json",
       "!artifacts",
+      "!plugins/threadreceipt/evals/results",
+      "!plugins/threadreceipt/dist",
       "!**/.next",
       "!**/dist",
       "!**/node_modules",

@@ -3,7 +3,7 @@
   "cases": {
     "article": {
       "with": 1,
-      "without": 0.6
+      "without": 1
     },
     "deleted-post": {
       "with": 1,
@@ -26,7 +26,7 @@
       "without": 1
     },
     "thread-with-gap": {
-      "with": 0.7999999999999999,
+      "with": 1,
       "without": 0.4000000000000001
     },
     "truncated-text": {

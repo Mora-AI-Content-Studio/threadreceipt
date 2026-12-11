@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.2.0 (2026-12-11)
+
+- The plugin runs its own code: a local MCP server (`read_post`) and the command-line tool, both bundled in
+  `dist/` and run with `node`. Nothing is installed or downloaded at run time, so Claude Code's auto mode doesn't
+  block it, and the code matches the plugin version.
+- The X token is a plugin setting, masked and kept in the system credential store, instead of a shell variable.
+- The skill says not to guess a missing post's number or a missing image's content, and not to claim more about a
+  saved file than the result shows (found by the plugin evals).
+- Declares the one host it reaches, `api.x.com`.
+
+## 0.1.1 (2026-12-11)
+
+- The plugin moved to its own folder, so an install carries only the plugin, not the whole repository.
+- The skill fires for saved API responses too, and runs the command on its own (found by the eval pilots).
+
+## 0.1.0 (2026-12-10)
+
+- First version: one skill that runs `npx threadreceipt` for X links.

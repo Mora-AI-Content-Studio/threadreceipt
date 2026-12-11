@@ -1,6 +1,6 @@
 {
   "name": "threadreceipt",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn an X post, thread or article into Markdown and JSON that says what it did and didn't retrieve.",
   "type": "module",
   "license": "MIT",
@@ -23,6 +23,7 @@
   "bugs": {
     "url": "https://github.com/Mora-AI-Content-Studio/threadreceipt/issues"
   },
+  "mcpName": "io.github.Mora-AI-Content-Studio/threadreceipt",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -34,7 +35,8 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "threadreceipt": "dist/cli.js"
+    "threadreceipt": "dist/cli.js",
+    "threadreceipt-mcp": "dist/mcp.js"
   },
   "files": [
     "dist",
@@ -50,6 +52,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "ajv": "8.20.0"
+    "ajv": "8.20.0",
+    "rolldown": "1.4.0"
   }
 }

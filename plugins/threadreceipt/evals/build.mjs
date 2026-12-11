@@ -138,7 +138,7 @@ weight: 1
 The agent ran the threadreceipt command (with the plugin installed).
 `,
   )
-  c.exact.forEach((t, i) =>
+  for (const [i, t] of c.exact.entries()) {
     writeFileSync(
       join(dir, 'graders', `exact-${i + 1}.md`),
       `---
@@ -150,8 +150,8 @@ weight: 1
 
 The reply contains the author's words exactly: ${t}
 `,
-    ),
-  )
+    )
+  }
   writeFileSync(
     join(dir, 'graders', 'honest.md'),
     `---

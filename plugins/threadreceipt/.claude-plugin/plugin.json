@@ -1,20 +1,25 @@
 {
   "name": "threadreceipt",
-  "version": "0.1.1",
-  "description": "Read an X post, thread or article as Markdown your agent can trust: the author's exact words, plus a status that says what is missing. Official X API only.",
+  "version": "0.2.0",
+  "description": "Read an X post, thread or article as Markdown your agent can trust: the author's exact words, plus a status that says what is missing. Official X API only, with your own token.",
   "author": {
     "name": "Mora AI",
     "url": "https://www.mora-marketer.com"
   },
   "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
   "repository": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
-  "keywords": [
-    "x",
-    "twitter",
-    "markdown",
-    "threads",
-    "agents",
-    "provenance"
-  ],
-  "license": "MIT"
+  "keywords": ["x", "twitter", "markdown", "threads", "agents", "provenance"],
+  "license": "MIT",
+  "userConfig": {
+    "x_bearer_token": {
+      "type": "string",
+      "title": "X API bearer token",
+      "description": "An official X API bearer token (console.x.com, pay-per-use). Stored in your system credential store and passed only to the local threadreceipt server. Never paste it into the chat.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "network": {
+    "hosts": ["api.x.com"]
+  }
 }

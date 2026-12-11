@@ -1,5 +1,11 @@
 # threadreceipt
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm)](https://www.npmjs.com/package/threadreceipt)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-blueviolet.svg)](./plugins/threadreceipt)
+[![Honesty eval](https://img.shields.io/badge/honesty%20eval-0%20false%20completes-464646.svg)](./docs/eval-report.md)
+[![Node](https://img.shields.io/badge/node-%E2%89%A522.12-0c3a46.svg)](./packages/core/package.json)
+
 Turns an X post or thread into Markdown or JSON for an agent, and says whether the result is the whole source.
 
 Most X-to-Markdown tools return whatever they get: when a thread search fails or an article comes back as a preview,
@@ -29,7 +35,8 @@ npx threadreceipt https://x.com/user/status/123
 npx threadreceipt https://x.com/user/status/123 --thread --json -o post.json
 ```
 
-From a clone, `pnpm install && pnpm build`, then `node packages/core/dist/cli.js` runs the same CLI.
+From a clone, `pnpm install && pnpm build`, then `node packages/core/dist/cli.js` runs the same CLI. The package also
+has a local MCP server for any MCP client, `threadreceipt-mcp` (one tool, `read_post`; reads `X_BEARER_TOKEN`).
 
 Exit codes: 0 complete, 3 partial, not verified or pasted, 4 unavailable, 2 bad input, 1 internal error.
 `--reasons` lists every reason code. `--import file.json` reads a saved response instead of calling X: either the raw
@@ -38,8 +45,9 @@ JSON from `GET /2/tweets/:id`, or a recording (`{ "lookups": { "<id>": { "status
 
 ## Claude Code plugin
 
-`plugins/threadreceipt/` is a Claude Code plugin with one skill that tells Claude to call the CLI for X links and how
-to act on each status. The repository is its own marketplace (private for now, so you need read access and git
+`plugins/threadreceipt/` is a Claude Code plugin: a local MCP server with one tool, `read_post`, and a skill that
+tells Claude how to act on each status. Both run from files bundled in the plugin, so nothing is installed at run
+time, and the X token is a masked plugin setting. The repository is its own marketplace (private for now, so you need read access and git
 credentials for GitHub):
 
 ```

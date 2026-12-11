@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "threadreceipt": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/threadreceipt-mcp.mjs"],
+      "env": {
+        "X_BEARER_TOKEN": "${user_config.x_bearer_token}"
+      }
+    }
+  }
+}

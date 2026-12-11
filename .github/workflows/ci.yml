@@ -24,6 +24,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm eval:offline
+      # The plugin's bundled CLI and MCP server must match the source.
+      - run: node packages/core/scripts/bundle-plugin.mjs --check
       # Plugin and marketplace manifests, skill frontmatter and plugin-directory rules. No model calls.
       - run: npx -y @anthropic-ai/claude-code plugin validate plugins/threadreceipt --strict
       - run: npx -y @anthropic-ai/claude-code plugin validate .
