@@ -81,10 +81,9 @@ checks at desktop and phone sizes, including WCAG 2.2 AA with axe in both themes
 written by the same team as the code, so they show the rules are implemented, not how often real results are
 complete. A live audit of 15 real posts (`audit/live-audit.md`) found no false completes.
 
-A side-by-side eval on recorded failures (`docs/eval-report.md`, `pnpm eval:honesty`) compares it with
-heyjello/x-to-markdown, the other open-source tool on the official X API: on single posts and articles,
-threadreceipt flagged all 10 incomplete cases where heyjello missed 4. On threads threadreceipt never claims
-completeness, by rule. Tools with their own status receipts were not tested. See `docs/STATUS.md`.
+In a side-by-side eval on recorded failures (`docs/eval-report.md`, `pnpm eval:honesty`), threadreceipt flagged all
+10 incomplete single posts and articles; the other open-source tool on the official X API flagged 6. Threads are
+never called complete, by rule. Tools with their own status receipts were not tested. See `docs/STATUS.md`.
 
 ## Licence
 
