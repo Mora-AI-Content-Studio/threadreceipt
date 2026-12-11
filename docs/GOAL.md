@@ -1,4 +1,19 @@
-# Goal: launch-ready threadreceipt
+# Goal: threadreceipt listed in the Claude plugin directory, first time right
+
+Written 2026-12-11. The launch-ready goal below is done except founder steps; its limits on a private repo no longer
+apply (the repository is public).
+
+## The condition (paste after `/goal`)
+
+```
+threadreceipt is submitted once to the Claude plugin directory and passes, with nothing to rename later: the portal's own Validate shows no blocking findings for plugins/threadreceipt at the submitted commit; name, display name, author, description, keywords and icon match the final brand and the READMEs; a fresh agent with the plugin installed from this repo's marketplace and the founder's token saved in the plugin setting reads a real thread through read_post and acts on its status; CI is green and docs/STATUS.md, GOAL and both READMEs say what was submitted and when.
+
+Preconditions only the founder or Anthropic can meet (listed as WAITING with the one step until met): Mora's Verified request approved (CASE-FEBF5CC6); the brand final (palette and mark); the X token saved in /plugin → threadreceipt → Configure; rotated X keys.
+
+Or done when what is left only waits on a precondition, written in docs/STATUS.md with its step. Before submitting: run the portal's Validate, read docs/claude-plugin-requirements.md, and show the founder the final listing (name, icon, text) for a yes. Limits: no production deploy without the founder's yes; X spend at or under $10 by the ledger; keys never printed or committed; Claude eval spend is fine (Max plan), X spend is not.
+```
+
+# Earlier goal (2026-12-10): launch-ready threadreceipt
 
 Written 2026-12-10 after the founder's "yes to all" on Q1–Q6 (see `.scratch/launch-ready/spec.md`). The previous goal
 (private preview) closed with every clause shown except an exact per-app spend figure, which the X console may not
