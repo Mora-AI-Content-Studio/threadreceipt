@@ -19,6 +19,11 @@ token is a masked plugin setting (ADR 0007). Installs from the private GitHub ma
 CI. Plugin evals (48 runs, Claude judge, internal): with the plugin 24 of 24 honest, without 0.87
 (`docs/plugin-eval.md`). Not yet shown: an agent calling `read_post` with the token set through the plugin setting.
 
+**2026-12-11 later.** Repository made public (founder approved after a gitleaks scan of all 77 commits: one hit, a
+fake `next_token` in a fixture). Plugin evals gained four link-only cases with `read_post` mocked (no X calls):
+`pnpm eval:plugin:smoke` (about $0.35) and `pnpm eval:plugin:links` (about $1); no Claude eval runs in CI. Tests: 375
+pass. Plugin directory submission is ready but not sent (Chrome connection down; answers prepared).
+
 **WAITING on the founder** (the goal can't finish these alone):
 0. Decide: make the repository public (Glama, the Claude plugin directory and the MCP registry all need it);
    the plugin icon (the brand kit's 800 px "t" avatar is ready, and the first icon submitted is permanent);
