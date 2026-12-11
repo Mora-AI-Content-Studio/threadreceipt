@@ -3,10 +3,11 @@
 The npm package `threadreceipt` (command line, library and MCP server). The Claude Code plugin has its own
 changelog: [`plugins/threadreceipt/CHANGELOG.md`](./plugins/threadreceipt/CHANGELOG.md).
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-11)
 
 - New command `threadreceipt-mcp`: a local MCP server over stdio for any MCP client, with one read-only tool,
-  `read_post` (a link, an optional thread flag, Markdown or JSON). It reads `X_BEARER_TOKEN`.
+  `read_post` (a link, an optional thread flag, Markdown or JSON). It reads `X_BEARER_TOKEN` (or
+  `CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN`, the name the Claude Code plugin uses).
 
 ## 0.1.0 (2026-12-10)
 
