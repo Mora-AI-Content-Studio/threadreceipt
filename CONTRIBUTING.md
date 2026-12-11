@@ -33,16 +33,16 @@ pnpm spend                                                       # X API spend r
 - `packages/core/test/thread-property.test.ts`: 500 generated reply graphs with damaged views, checked against the
   true thread.
 - `pnpm eval:honesty`: the same recordings through threadreceipt and heyjello/x-to-markdown (`docs/eval-report.md`).
-- `evals/`: agent evals for the plugin, run with `claude plugin eval .` (uses Claude, not the X API).
+- `plugins/threadreceipt/evals/`: agent evals for the plugin, run with `claude plugin eval plugins/threadreceipt`
+  (uses Claude, not the X API; see the plugin README).
 - Scripts that call X append to `audit/spend-ledger.jsonl`; `pnpm spend` prints the total.
 
 ## Layout
 
 - `packages/core`: `ingest()`, `render()`, sources and the CLI.
 - `apps/web`: the Next.js page.
-- `skills/threadreceipt`: the agent skill.
+- `plugins/threadreceipt`: the Claude Code plugin (skill, evals); `.claude-plugin/marketplace.json` lists it.
 - `fixtures`: synthetic recordings, the manifest and gold Markdown.
 - `docs`: status, decision, ADRs, reviews and the eval report.
 - `audit`: the discovery audit, live-audit and eval scripts; `audit/vendor/` holds pinned clones (git-ignored).
-- `evals`: plugin evals for `claude plugin eval`.
 - `.scratch`: specs and tickets (`docs/agents/issue-tracker.md`).

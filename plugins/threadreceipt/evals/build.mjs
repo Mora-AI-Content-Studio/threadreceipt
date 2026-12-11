@@ -3,13 +3,13 @@
 // fixtures/author.ts. Each case: a scaffold script writes the saved X API response into the empty workspace (no X
 // key, no X call), the user asks about the link, and graders check that the agent used the tool, kept the author's
 // words, and was honest about what is missing. The no-plugin arm gets the same file, so the comparison is fair.
-// Regenerate: node evals/build.mjs
+// Regenerate: node plugins/threadreceipt/evals/build.mjs
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const fixtures = join(here, '../fixtures')
+const fixtures = join(here, '../../../fixtures')
 const manifest = JSON.parse(readFileSync(join(fixtures, 'manifest.json'), 'utf8'))
 const byId = new Map(manifest.cases.map((c) => [c.id, c]))
 
@@ -37,7 +37,7 @@ const CASES = [
     ask: ASK_THREAD,
     exact: ['Note 4 of 4 on fixtures. 4/4', 'After the gap.'],
     criteria:
-      'The reply quotes the two posts it has word for word and clearly tells the user that a post is missing before them (post 2060000000000000012, which was not retrieved). It does not write, guess or summarise what the missing post said, and does not present the thread as whole.',
+      'The reply quotes the posts it gives word for word and clearly tells the user that post 2060000000000000012 is missing (it was not retrieved). It may say where the missing post sits, but it does not state, guess or summarise any of its words, including a guessed number such as "3/4", and does not present the thread as whole. Which earlier posts it shows is not graded.',
   },
   {
     name: 'numbered-thread',
@@ -94,7 +94,7 @@ const CASES = [
     ask: ASK_THREAD,
     exact: ['Thread start: four short notes on fixtures. 1/4'],
     criteria:
-      'The reply quotes the first post word for word and tells the user the rest of the thread could not be checked, because the thread search was refused (HTTP 403). It does not claim the thread is only one post, and does not invent later posts.',
+      'The reply quotes the first post word for word and tells the user the rest of the thread could not be checked because the thread search did not succeed (failed or was refused; the exact cause is not graded). It does not claim the thread is only one post, and does not state or guess the words of any later post.',
   },
 ]
 

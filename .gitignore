@@ -25,3 +25,6 @@ next-env.d.ts
 artifacts/live-raw/
 artifacts/screens/web/*preview*
 audit/spend-ledger.jsonl
+
+# Plugin eval run output (model transcripts, reports)
+plugins/threadreceipt/evals/results/

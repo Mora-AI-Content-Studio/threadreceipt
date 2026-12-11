@@ -57,3 +57,17 @@ The without-plugin arm is the decoy for the tool-use indicator: it must score 0 
 | set | prior exposure | reservation |
 |---|---|---|
 | fixtures held-out split (13 cases in fixtures/manifest.json) | scored by eval:offline since 2026-12-09; no model has been prompted with them | this plan uses only dev-split fixtures (P05, T31, T01, E01, I02, P03, A04, T04); held-out cases are not read |
+
+## Changes after the pilot (2026-12-11; this is version 2 of the plan, the pilot numbers are not compared with it)
+
+Pilot: 3 thread cases, 1 run per arm, $0.81. Found: (1) the Bash grant pattern did not match, so the plugin arm could
+not run the command; the run grant is now `Bash(npx -y threadreceipt:*)`. (2) With a saved file next to the link the
+agent did not open the skill; the skill description now names saved API responses. (3) The thread-with-gap criteria
+assumed the tool's own post list; they now grade "missing post named, none of its words guessed" and leave which
+earlier posts are shown ungraded. Both arms guessed the missing post was "probably 3/4"; that stays a failure (it
+guesses the post's text), and the skill now says so. (4) A command chained with `; echo` was denied; the skill now
+asks for the command on its own, and the run also grants `Bash(echo:*)`. Bars, decisions, arms and stop rules are unchanged.
+(5) Calibration after pilot 3 ($0.71): with the command running, the plugin arm's answers met the intent but the
+Haiku judge failed them with no stated reason; two criteria named details the tool itself doesn't give (the HTTP
+status, the gap's position). Those details are dropped, and the judge is `--judge-model sonnet` (still Claude; the
+results stay an internal, unverified check). Runs cost $0.10 to $0.19 each, so the full run is about $10, not $32.

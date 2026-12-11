@@ -36,14 +36,18 @@ Exit codes: 0 complete, 3 partial, not verified or pasted, 4 unavailable, 2 bad 
 JSON from `GET /2/tweets/:id`, or a recording (`{ "lookups": { "<id>": { "status": 200, "body": ... } },
 "conversation": ... }`) that can include a thread search. Imported results are never marked complete.
 
-## Agent skill
+## Claude Code plugin
 
-`skills/threadreceipt/SKILL.md` tells Claude Code and similar agents to call the CLI for X links and how to act on
-each status. In Claude Code, install it as a plugin (the repository is private for now, so this needs access to it):
+`plugins/threadreceipt/` is a Claude Code plugin with one skill that tells Claude to call the CLI for X links and how
+to act on each status. The repository is its own marketplace (private for now, so you need read access and git
+credentials for GitHub):
 
 ```
-/plugin install threadreceipt --marketplace Mora-AI-Content-Studio/threadreceipt
+/plugin marketplace add Mora-AI-Content-Studio/threadreceipt
+/plugin install threadreceipt@threadreceipt
 ```
+
+Setup, permissions, updates and the plugin evals: `plugins/threadreceipt/README.md`.
 
 ## Output
 

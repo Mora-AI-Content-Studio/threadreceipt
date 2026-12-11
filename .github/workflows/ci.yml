@@ -24,6 +24,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm eval:offline
+      # Plugin and marketplace manifests, skill frontmatter and plugin-directory rules. No model calls.
+      - run: npx -y @anthropic-ai/claude-code plugin validate plugins/threadreceipt --strict
+      - run: npx -y @anthropic-ai/claude-code plugin validate .
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/web
       # Builds first, then runs Playwright against next start (synthetic samples; live mode uses a fake token and
