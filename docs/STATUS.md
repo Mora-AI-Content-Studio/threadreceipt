@@ -42,10 +42,9 @@ threadreceipt → Configure, then one live link.
 **Production deploys on push (found 2026-12-11).** The Vercel project is connected to the GitHub repo, so every push to
 `main` deploys to production at threadreceipt.vercel.app, which is public (HTTP 200). Between 07:12 and 08:02 UTC ten
 pushes did so, eight of them docs commits from this session. Production has no environment variables (the X token
-and live settings are Preview only), so it serves the samples and can't spend. No more pushes to `main` until the
-founder decides: (a) keep production public as a samples-only site, (b) turn on deployment protection for production,
-or (c) stop git deploys of `main` (`git.deploymentEnabled.main: false` in `apps/web/vercel.json`, whose own push would
-deploy once more).
+and live settings are Preview only), so it serves the samples and can't spend. Decided by the founder on 2026-12-11: keep production
+public as a samples-only site, and merge `web/round-12` (input group, AVIF prints, green foot cell favicon). Pushes to
+`main` keep deploying to production, so treat each push as a production deploy.
 
 **WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
 1. ~~npm 0.2.0~~ done 2026-12-11: the founder added the trusted publisher; tag `v0.2.0` published through GitHub
