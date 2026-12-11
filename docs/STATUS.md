@@ -40,10 +40,9 @@ it doesn't start the server at all (read_post absent), so this needs the founder
 threadreceipt → Configure, then one live link.
 
 **WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
-1. **npm 0.2.0** is ready (changelog dated, `node .github/scripts/check-release.mjs v0.2.0` passes, GitHub
-   environment `npm` created). In your own terminal (npm asks for the passkey; an agent shell can't approve it):
-   `npm trust github threadreceipt --file release.yml --repo Mora-AI-Content-Studio/threadreceipt --env npm --allow-publish -y`,
-   then `git tag v0.2.0 && git push origin v0.2.0`. The release workflow publishes with provenance.
+1. ~~npm 0.2.0~~ done 2026-12-11: the founder added the trusted publisher; tag `v0.2.0` published through GitHub
+   Actions with provenance (sigstore log 4343777642). Checked from an empty folder: `npx threadreceipt@0.2.0 --help`
+   and `threadreceipt-mcp` (tools/list returns `read_post`). Later releases: bump, date the changelog, push a tag.
 2. **Claude plugin directory**: waits on Anthropic deciding Mora's Verified request (CASE-FEBF5CC6; domain already
    proven, nothing missing). Once Verified, resubmit `plugins/threadreceipt` (contact support@mora-marketer.com,
    data handling as in SECURITY.md, auto-publish off). Rules: `docs/claude-plugin-requirements.md`.

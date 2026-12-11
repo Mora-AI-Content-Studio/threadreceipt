@@ -33,7 +33,7 @@ Limits: repo stays private, preview stays private (no shared budget store yet), 
 | 02 Thread rewrite | done; fresh Opus diff review: no critical or high | T22–T31, property test (500 graphs), live replay unchanged, eval 0 false complete |
 | 03 Spend ledger | done (f62a0c8) | `pnpm spend` |
 | 04 Honesty eval | done; fresh method review: sound with changes, all ten taken | `docs/eval-report.md`: posts and articles 0/10 vs 4/10 presented whole; threads by rule |
-| 05 npm publish | 0.1.0 on npm (latest); 0.2.0 ready, waits on the founder adding the trusted publisher (`npm trust`, passkey) | `npx -y threadreceipt@0.1.0` converts a saved and a live post from an empty folder; `check-release.mjs v0.2.0` passes |
+| 05 npm publish | done: 0.1.0 (2026-12-10), 0.2.0 (2026-12-11, trusted publishing with provenance) | `npx threadreceipt@0.2.0 --help` and `threadreceipt-mcp` from an empty folder |
 | 06 Plugin from marketplace | 0.2.3 installs from this repo's marketplace (8 files, strict validation clean); the bundled CLI runs in auto mode; read_post with the token setting not yet run by an agent (needs the founder's token). Claude directory: validated, not submitted; waits on Mora's Verified request | ADR 0007, `docs/claude-plugin-requirements.md` |
 | 08 Plugin evals | 48 runs: with plugin 24/24 honest; effect +0.13 (bar +0.15, preregistered decision applied). Link cases with read_post mocked: smoke 4/4 after 0.2.3 | `docs/plugin-eval.md` |
 | 07 Floor | green at 20e1adb (CI); preview redeployed with the new thread code | |
