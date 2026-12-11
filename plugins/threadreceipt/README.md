@@ -42,6 +42,10 @@ You need Claude Code and Node 22.12 or later on your PATH.
 Or from a terminal: `claude plugin marketplace add Mora-AI-Content-Studio/threadreceipt`, then
 `claude plugin install threadreceipt@threadreceipt`.
 
+It isn't in Claude's plugin directory yet: the directory accepts plugins that run their own local server only from
+verified organizations, and Mora's verification is pending. Installing from this repository's marketplace works
+today and gets the same plugin.
+
 ## Set your X token
 
 When you enable the plugin, Claude Code asks for an **X API bearer token** (from an app you create at console.x.com,

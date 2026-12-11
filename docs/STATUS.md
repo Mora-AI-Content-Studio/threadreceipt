@@ -39,22 +39,24 @@ Not yet shown: Claude Code starting the plugin's server with the token setting. 
 it doesn't start the server at all (read_post absent), so this needs the founder's token saved in `/plugin` →
 threadreceipt → Configure, then one live link.
 
-**WAITING on the founder** (the goal can't finish these alone):
-0. Directory: wait for Anthropic to decide the Verified request (domain already proven); once Verified, resubmit `plugins/threadreceipt` (answers in the session notes: contact
-   support@mora-marketer.com, data handling as in SECURITY.md, auto-publish off). npm 0.2.0: everything is ready (changelog dated,
-   `node .github/scripts/check-release.mjs v0.2.0` passes, GitHub environment `npm` created). The founder runs, in
-   their own terminal (npm asks for the passkey; an agent shell can't approve it):
-   `npm trust github threadreceipt --file release.yml --repo Mora-AI-Content-Studio/threadreceipt --env npm --allow-publish -y`
-   then `git tag v0.2.0 && git push origin v0.2.0`; the release workflow publishes with provenance. Site: approve an Upstash store, a monthly cap
-   and a production deploy, or keep the preview private.
-   Done: repository public (2026-12-11), plugin icon chosen. Earlier: make the repository public (Glama, the Claude plugin directory and the MCP registry all need it);
-   the plugin icon (the brand kit's 800 px "t" avatar is ready, and the first icon submitted is permanent);
-   publish npm 0.2.0 (`threadreceipt-mcp`; passkey in your own terminal); and what "submit it to my repo" means
-   (the Claude directory portal, or adding threadreceipt to the Mora plugin's own marketplace).
-1. Rotate the X keys (ticket 01): X console → `threadreceipt.` app → Keys and tokens → regenerate the Bearer Token
+**WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
+1. **npm 0.2.0** is ready (changelog dated, `node .github/scripts/check-release.mjs v0.2.0` passes, GitHub
+   environment `npm` created). In your own terminal (npm asks for the passkey; an agent shell can't approve it):
+   `npm trust github threadreceipt --file release.yml --repo Mora-AI-Content-Studio/threadreceipt --env npm --allow-publish -y`,
+   then `git tag v0.2.0 && git push origin v0.2.0`. The release workflow publishes with provenance.
+2. **Claude plugin directory**: waits on Anthropic deciding Mora's Verified request (CASE-FEBF5CC6; domain already
+   proven, nothing missing). Once Verified, resubmit `plugins/threadreceipt` (contact support@mora-marketer.com,
+   data handling as in SECURITY.md, auto-publish off). Rules: `docs/claude-plugin-requirements.md`.
+3. **X token in the plugin setting** (`/plugin` → threadreceipt → Configure), so one live link can show Claude Code
+   handing the setting to the server.
+4. **Website**: approve a shared budget store (Upstash, free tier), a monthly cap and a production deploy, or keep
+   the preview private.
+5. **Rotate the X keys** (ticket 01): X console → `threadreceipt.` app → Keys and tokens → regenerate the Bearer Token
    and Consumer Key; put the new values in `.env.local` yourself. The agent then redeploys and shows the old token
    gets 401.
-2. ~~Publish to npm~~ done 2026-12-11: threadreceipt@0.1.0 is on npm.
+
+Done: npm 0.1.0 published (2026-12-10); repository public, plugin icon and listing text chosen, directory answers
+prepared (2026-12-11).
 
 ## Earlier gate: 3, local slice done (core, CLI, skill, web)
 

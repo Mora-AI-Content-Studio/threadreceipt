@@ -99,6 +99,10 @@ runs from files bundled in the plugin, and the X token is a masked plugin settin
 /plugin install threadreceipt@threadreceipt
 ```
 
+It isn't in Claude's plugin directory yet: the directory accepts plugins that run their own local server only from
+verified organizations, and Mora's verification is pending. Installing from this repository's marketplace works
+today and gets the same plugin.
+
 Setup, troubleshooting and updates: [`plugins/threadreceipt/README.md`](./plugins/threadreceipt/README.md).
 
 ## Website

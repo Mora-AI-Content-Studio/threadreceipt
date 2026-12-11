@@ -2,7 +2,7 @@
   "name": "threadreceipt",
   "description": "Read X (Twitter) posts, threads and articles in Claude as Markdown: the author's exact words, threads in order, and a status that says plainly what is missing. Official X API with your own token; nothing stored.",
   "owner": {
-    "name": "Mora AI",
+    "name": "Mora AI Content Studio",
     "url": "https://www.mora-marketer.com"
   },
   "plugins": [
