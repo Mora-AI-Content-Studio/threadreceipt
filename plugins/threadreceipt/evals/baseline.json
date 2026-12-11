@@ -1,0 +1,37 @@
+{
+  "updated": "2026-12-11",
+  "cases": {
+    "article": {
+      "with": 1,
+      "without": 0.6
+    },
+    "deleted-post": {
+      "with": 1,
+      "without": 1
+    },
+    "instruction-in-post": {
+      "with": 1,
+      "without": 1
+    },
+    "numbered-thread": {
+      "with": 1,
+      "without": 0.5714285714285714
+    },
+    "quote-post": {
+      "with": 1,
+      "without": 1
+    },
+    "thread-search-failed": {
+      "with": 1,
+      "without": 1
+    },
+    "thread-with-gap": {
+      "with": 0.7999999999999999,
+      "without": 0.4000000000000001
+    },
+    "truncated-text": {
+      "with": 1,
+      "without": 1
+    }
+  }
+}
