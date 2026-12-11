@@ -34,7 +34,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "threadreceipt": "./dist/cli.js"
+    "threadreceipt": "dist/cli.js"
   },
   "files": [
     "dist",
