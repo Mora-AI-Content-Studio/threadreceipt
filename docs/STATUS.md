@@ -53,8 +53,10 @@ public as a samples-only site, and merge `web/round-12` (input group, AVIF print
 2. **Claude plugin directory**: waits on Anthropic deciding Mora's Verified request (CASE-FEBF5CC6; domain already
    proven, nothing missing). Once Verified, resubmit `plugins/threadreceipt` (contact support@mora-marketer.com,
    data handling as in SECURITY.md, auto-publish off). Rules: `docs/claude-plugin-requirements.md`.
-3. **X token in the plugin setting** (`/plugin` → threadreceipt → Configure), so one live link can show Claude Code
-   handing the setting to the server.
+3. ~~X token in the plugin setting~~ done 2026-12-11: plugin 0.2.4 installed for the founder (user scope), token
+   saved through `claude plugin configure --values-stdin` (masked, never printed). A fresh agent read a live post
+   through `read_post` (server connected from the plugin), quoted it exactly and reported the missing video
+   (`partial`, `media_not_included`); X cost $0.015.
 4. **Website**: approve a shared budget store (Upstash, free tier), a monthly cap and a production deploy, or keep
    the preview private.
 5. **Rotate the X keys** (ticket 01): X console → `threadreceipt.` app → Keys and tokens → regenerate the Bearer Token
