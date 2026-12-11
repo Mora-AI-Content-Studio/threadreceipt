@@ -217,14 +217,14 @@
     {
       "key": "app0",
       "kind": "tile",
-      "flat": 0.503,
+      "flat": 0.535,
       "grain": 0.48,
-      "light": 106.2,
+      "light": 222.4,
       "palette": 1,
       "mean": [
-        216,
-        220,
-        155
+        197,
+        192,
+        147
       ],
       "file": "tiles/site.png",
       "verdict": []

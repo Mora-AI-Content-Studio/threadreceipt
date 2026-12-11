@@ -239,7 +239,8 @@
         "Fira Sans Extra Condensed",
         "Yaldevi"
       ],
-      "why": "Broad, even letters with flat-ended t's whose stems match the cell width; the 13 letters of the name hold together as one block at README size, and the square cell dot sits naturally on its i."
+      "why": "Broad, even letters with flat-ended t's whose stems match the cell width; the 13 letters of the name hold together as one block at README size, and the square cell dot sits naturally on its i.",
+      "web": "On the site, headings use Valley Sans 700 (the face has no 500, so Arc's 400/500 rule would render them regular); body and controls use 400."
     },
     "text": {
       "family": "Valley Sans",
@@ -479,7 +480,8 @@
   "applications": [
     {
       "name": "Site",
-      "file": "tiles/site.html"
+      "file": "tiles/site.html",
+      "note": "The site as built (apps/web): The Shower full bleed behind a centred page-colour sheet holding the tool; the result opens below it, status first. Rendered from a screenshot of the production build."
     },
     {
       "name": "README",

@@ -16,7 +16,7 @@ visual2      tile     0.47   1.21   107    1.00     ok
 visual3      tile     0.85   0.86   54     -        ok
 visual4      tile     0.47   1.52   163    1.00     ok
 visual5      tile     0.59   4.55   125    -        ok
-app0         tile     0.50   0.48   106    1.00     ok
+app0         tile     0.54   0.48   222    1.00     ok
 app1         tile     0.68   0.73   240    1.00     ok
 app2         tile     0.81   5.00   44     -        ok
 app3         tile     0.44   0.73   154    1.00     ok
