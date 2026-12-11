@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-11)
+
+- Listing icon: the seven-square "t" on yellow (`.claude-plugin/icon.png`, 512 px).
+
 ## 0.2.1 (2026-12-11)
 
 - The eval suite moved out of the plugin to the repository's `evals/threadreceipt`, so an install carries only what

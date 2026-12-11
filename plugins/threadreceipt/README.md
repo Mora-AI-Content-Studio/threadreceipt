@@ -1,7 +1,7 @@
 # threadreceipt for Claude
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-f2e54b.svg?labelColor=000000)](./LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.1-f2e54b.svg?labelColor=000000)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.2-f2e54b.svg?labelColor=000000)](./CHANGELOG.md)
 [![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm&labelColor=000000&color=f2e54b)](https://www.npmjs.com/package/threadreceipt)
 [![Skills](https://img.shields.io/badge/skills-1-f2e54b.svg?labelColor=000000)](#what-it-adds)
 [![Tools](https://img.shields.io/badge/MCP%20tools-1-f2e54b.svg?labelColor=000000)](#what-it-adds)
