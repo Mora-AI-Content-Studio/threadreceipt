@@ -4,6 +4,8 @@
 
 - The eval suite moved out of the plugin to the repository's `evals/threadreceipt`, so an install carries only what
   runs: the manifest, the skill, the MCP config and the two bundled files.
+- A display name ("threadreceipt: read X posts and threads"), a plainer description and search keywords for the
+  plugin directory.
 
 ## 0.2.0 (2026-12-11)
 
