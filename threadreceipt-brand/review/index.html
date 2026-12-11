@@ -148,16 +148,14 @@ footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
 </section>
 
 <section>
-  <h2>Next round: what would lift it toward a 9</h2>
-  <p class="sub">From the round-9 reviewer. Not built yet.</p>
-  <ul class="plain">
-    <li>Tie the sample chips to the statuses they show, for example a status cell on each chip ("Thread with a gap" shows Partial).</li>
-    <li>Make the status in the result bigger, with one plain line on what it means for this link.</li>
-    <li>Soften the cut from the print to the result, for example with a short "Result for this sample" line.</li>
-    <li>Dark mode: give the hero sheet a hairline edge so it doesn't merge with the print's black ink.</li>
-    <li>Phone result toolbar: put the "Synthetic sample" pill on the status line and make the two buttons equal width.</li>
-    <li>Copy to revisit: "Samples are made-up posts, one for each status" (there are six samples for four statuses). Two reviewers disagreed on the thread checkbox wording.</li>
-  </ul>
+  <h2>Rounds 10 and 11: paired blind comparison</h2>
+  <p class="sub">Single scores were too noisy (the same build scored 7.5, then 6.5), so each round is now shot next to the previous build with the labels shuffled, and three fresh reviewers pick the better one per criterion.</p>
+  <table>
+    <tr><th>Round</th><th>What changed</th><th>Result</th></tr>
+    <tr><td>10</td><td>A status square on each sample chip, a larger status with its meaning, the result sheet overlapping the foot of the print, a dark-mode edge on the hero sheet</td><td>Lost 0 to 3. Reviewers found the chip squares noisy, the taller status head pushed the result down, and the overlap looked like an accidental lip. Reverted.</td></tr>
+    <tr><td>11</td><td>Kept only the dark-mode edge on the hero sheet. "What it won't do" stays dark in dark mode, with the list centred beside the print.</td><td>Won 3 to 0. Shipped.</td></tr>
+  </table>
+  <p style="margin-top:12px;font-size:14px">Left for a later round: the "What it won't do" panel is taller than its three lines need on desktop.</p>
 </section>
 
 <section>
@@ -189,13 +187,12 @@ footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
   <table>
     <tr><th>Decision</th><th>My recommendation</th></tr>
     <tr><td>Headline weight: the brand's bold Valley Sans (now) or Arc's regular</td><td>Bold. Valley Sans has no medium, so Arc's rule renders headings regular, and you picked the bold version.</td></tr>
-    <tr><td>Run the next round (the result in the hero, the two inks in the interface)?</td><td>Yes. It is where the remaining points are.</td></tr>
-    <tr><td>Commit this work and deploy a preview?</td><td>When you are happy with it. Nothing of mine is committed.</td></tr>
-    <tr><td>Delete <code>docs/brand/</code>, the first exploration you called very bad?</td><td>Yes</td></tr>
+        <tr><td>Preview</td><td>Deployed and protected: threadreceipt-j5mx1ptas-justin-ts-projects-447b32f2.vercel.app (commit de6465d). Production stays as it is until you say so.</td></tr>
+    <tr><td>Name</td><td>Keep threadreceipt. social-ingest is only the folder name on the laptop; a new name would mean a new brand.</td></tr>
   </table>
   <div class="callout">
     <h3>Note</h3>
-    <p>Another session added share images, favicons, a web manifest and SEO metadata (commit c84f83d, its own files only). I pasted its metadata block into <code>layout.tsx</code>. That paste is uncommitted, like the rest of my work.</p>
+    <p>Another session added share images, favicons, a web manifest and SEO metadata (commit c84f83d, its own files only). I pasted its metadata block into <code>layout.tsx</code>. It is committed with the rest of this work.</p>
   </div>
 </section>
 
