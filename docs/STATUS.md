@@ -26,20 +26,21 @@ pass. Plugin directory submission is ready but not sent (Chrome connection down;
 
 **Claude plugin directory (2026-12-11, night).** Validated in the developer portal (claude.ai/directory/manage,
 founder's account) but NOT submitted: the directory accepts local MCP servers and bundled programs only from Verified
-organizations, and Mora's Verified request (CASE-FEBF5CC6, opened 2026-12-06) is still open with no domain proof on
-file. Plugin 0.2.3 fixed every other finding (token variable name, shebang, header URL, author name, icon path in
+organizations, and Mora's Verified request (CASE-FEBF5CC6, opened 2026-12-06: Respired.io, Corp., proven domain
+mora-marketer.com) is still open, waiting on Anthropic; nothing is missing from it. Plugin 0.2.3 fixed every other finding (token variable name, shebang, header URL, author name, icon path in
 the changelog, unknown `network` field, skill frontmatter quoting): validation went from 3 blocking, 8 refused and 1
 warning to 2 blocking and 4 refused, all from the Verified rule plus zod's bundled IPv6 check (`http://[${value}]`,
 never fetched; explain in an appeal if it is still refused once Verified). Plugin installs from our own marketplace
 today: `/plugin marketplace add Mora-AI-Content-Studio/threadreceipt`. Smoke eval after 0.2.3: 4 of 4 link cases
-1.00 ($0.36). Checked after the eval move: a saved-file case runs the bundled CLI through the eval root (1.00).
+1.00 ($0.36). Why the local checks missed it: `claude plugin validate --strict --profile directory` runs "a subset"
+of the portal's checks and doesn't know the organization's tier, so it passes the refused version too; only the
+portal's Validate step shows Verified-only rules. Run it before any directory change. Checked after the eval move: a saved-file case runs the bundled CLI through the eval root (1.00).
 Not yet shown: Claude Code starting the plugin's server with the token setting. With the required setting unset
 it doesn't start the server at all (read_post absent), so this needs the founder's token saved in `/plugin` →
 threadreceipt → Configure, then one live link.
 
 **WAITING on the founder** (the goal can't finish these alone):
-0. Directory: add a DNS TXT record for mora-marketer.com under Help and appeals → Ownership proof (backs the open
-   Verified request); once Verified, resubmit `plugins/threadreceipt` (answers in the session notes: contact
+0. Directory: wait for Anthropic to decide the Verified request (domain already proven); once Verified, resubmit `plugins/threadreceipt` (answers in the session notes: contact
    support@mora-marketer.com, data handling as in SECURITY.md, auto-publish off). npm 0.2.0: add the trusted
    publisher on npmjs.com (`.github/RELEASING.md`), then tag `v0.2.0`. Site: approve an Upstash store, a monthly cap
    and a production deploy, or keep the preview private.
