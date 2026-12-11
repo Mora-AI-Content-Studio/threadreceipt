@@ -41,8 +41,11 @@ threadreceipt → Configure, then one live link.
 
 **WAITING on the founder** (the goal can't finish these alone):
 0. Directory: wait for Anthropic to decide the Verified request (domain already proven); once Verified, resubmit `plugins/threadreceipt` (answers in the session notes: contact
-   support@mora-marketer.com, data handling as in SECURITY.md, auto-publish off). npm 0.2.0: add the trusted
-   publisher on npmjs.com (`.github/RELEASING.md`), then tag `v0.2.0`. Site: approve an Upstash store, a monthly cap
+   support@mora-marketer.com, data handling as in SECURITY.md, auto-publish off). npm 0.2.0: everything is ready (changelog dated,
+   `node .github/scripts/check-release.mjs v0.2.0` passes, GitHub environment `npm` created). The founder runs, in
+   their own terminal (npm asks for the passkey; an agent shell can't approve it):
+   `npm trust github threadreceipt --file release.yml --repo Mora-AI-Content-Studio/threadreceipt --env npm --allow-publish -y`
+   then `git tag v0.2.0 && git push origin v0.2.0`; the release workflow publishes with provenance. Site: approve an Upstash store, a monthly cap
    and a production deploy, or keep the preview private.
    Done: repository public (2026-12-11), plugin icon chosen. Earlier: make the repository public (Glama, the Claude plugin directory and the MCP registry all need it);
    the plugin icon (the brand kit's 800 px "t" avatar is ready, and the first icon submitted is permanent);
