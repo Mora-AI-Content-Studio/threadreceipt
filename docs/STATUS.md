@@ -14,7 +14,16 @@ posts are unchanged. Reversible (ticket 07). The 15 saved live responses replay 
 (`docs/eval-report.md`, method reviewed: posts and articles 0/10 vs heyjello 4/10 presented whole); 0.1.0 package
 prepared (tarball converts a real post from an empty folder); preview redeployed with the new thread code; CI green.
 
+**Plugin (2026-12-11).** 0.2.0 runs a bundled local MCP server (`read_post`) and the bundled CLI with `node`; the X
+token is a masked plugin setting (ADR 0007). Installs from the private GitHub marketplace; validated `--strict` in
+CI. Plugin evals (48 runs, Claude judge, internal): with the plugin 24 of 24 honest, without 0.87
+(`docs/plugin-eval.md`). Not yet shown: an agent calling `read_post` with the token set through the plugin setting.
+
 **WAITING on the founder** (the goal can't finish these alone):
+0. Decide: make the repository public (Glama, the Claude plugin directory and the MCP registry all need it);
+   the plugin icon (the brand kit's 800 px "t" avatar is ready, and the first icon submitted is permanent);
+   publish npm 0.2.0 (`threadreceipt-mcp`; passkey in your own terminal); and what "submit it to my repo" means
+   (the Claude directory portal, or adding threadreceipt to the Mora plugin's own marketplace).
 1. Rotate the X keys (ticket 01): X console → `threadreceipt.` app → Keys and tokens → regenerate the Bearer Token
    and Consumer Key; put the new values in `.env.local` yourself. The agent then redeploys and shows the old token
    gets 401.

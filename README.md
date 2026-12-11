@@ -3,11 +3,11 @@
   <img alt="threadreceipt" src=".github/assets/readme-banner-light.png" width="100%">
 </picture>
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm)](https://www.npmjs.com/package/threadreceipt)
-[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-blueviolet.svg)](./plugins/threadreceipt)
-[![Honesty eval](https://img.shields.io/badge/honesty%20eval-0%20false%20completes-464646.svg)](./docs/eval-report.md)
-[![Node](https://img.shields.io/badge/node-%E2%89%A522.12-0c3a46.svg)](./packages/core/package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-f2e54b.svg?labelColor=000000)](./LICENSE)
+[![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm&labelColor=000000&color=f2e54b)](https://www.npmjs.com/package/threadreceipt)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-f2e54b.svg?labelColor=000000)](./plugins/threadreceipt)
+[![Honesty eval](https://img.shields.io/badge/honesty%20eval-0%20false%20completes-196118.svg?labelColor=000000)](./docs/eval-report.md)
+[![Node](https://img.shields.io/badge/node-%E2%89%A522.12-f2e54b.svg?labelColor=000000)](./packages/core/package.json)
 
 Turns an X post or thread into Markdown or JSON for an agent, and says whether the result is the whole source.
 
@@ -38,8 +38,9 @@ npx threadreceipt https://x.com/user/status/123
 npx threadreceipt https://x.com/user/status/123 --thread --json -o post.json
 ```
 
-From a clone, `pnpm install && pnpm build`, then `node packages/core/dist/cli.js` runs the same CLI. The package also
-has a local MCP server for any MCP client, `threadreceipt-mcp` (one tool, `read_post`; reads `X_BEARER_TOKEN`).
+From a clone, `pnpm install && pnpm build`, then `node packages/core/dist/cli.js` runs the same CLI. From version 0.2.0
+the package also has a local MCP server for any MCP client, `threadreceipt-mcp` (one tool, `read_post`; reads
+`X_BEARER_TOKEN`).
 
 Exit codes: 0 complete, 3 partial, not verified or pasted, 4 unavailable, 2 bad input, 1 internal error.
 `--reasons` lists every reason code. `--import file.json` reads a saved response instead of calling X: either the raw
@@ -74,7 +75,7 @@ per-visitor limit set; otherwise the page converts synthetic samples.
 
 ## How it was checked
 
-`pnpm test` (366 tests, including a property test over 500 generated reply graphs), `pnpm eval:offline` (65
+`pnpm test` (375 tests, including a property test over 500 generated reply graphs), `pnpm eval:offline` (65
 synthetic cases, 0 false completes) and `pnpm e2e` (108 Playwright
 checks at desktop and phone sizes, including WCAG 2.2 AA with axe in both themes). The cases are synthetic and
 written by the same team as the code, so they show the rules are implemented, not how often real results are

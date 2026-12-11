@@ -21,6 +21,11 @@ the repository goes public, GitHub's private vulnerability reporting will be tur
   first, and enforced at write time with `O_NOFOLLOW`). Symbolic links in the parent folders you name are followed,
   as with any command-line tool.
 
+- **The plugin's token.** The Claude Code plugin keeps the X token as a `sensitive` plugin setting (the system
+  credential store, masked on entry) and passes it only to its local MCP server as `X_BEARER_TOKEN`. The skill tells
+  Claude never to ask for it in the chat or print it. The plugin runs only its own bundled files with `node`, and
+  declares `api.x.com` as the one host it reaches.
+
 ## What it doesn't do
 
 - It doesn't defend against instructions written in plain language inside a post. The output says the text is

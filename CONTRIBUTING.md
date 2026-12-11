@@ -22,6 +22,9 @@ pnpm spend                                                       # X API spend r
   `docs/adr/0002-document-model-and-status.md` says so.
 - **No generated text.** The tool never fills missing source text.
 - **Official API only.** No cookies, guest tokens or unofficial endpoints (`docs/adr/0001-provider-access.md`).
+- **The plugin bundle** (`plugins/threadreceipt/dist/`) is built from `packages/core/src`: run `pnpm bundle:plugin`
+  after a core change and commit it, or CI fails. Bump `version` in the plugin's `plugin.json` (and its CHANGELOG)
+  for every plugin release, or installed copies never update.
 - **Reasons** live in one list, `packages/core/src/reasons.ts`. The CLI, site and skill read from it.
 - **Arc components** in `apps/web/components/arc/` are installed with the shadcn CLI. Don't edit them, except for
   the local change recorded in `docs/design/page-plan.md`.

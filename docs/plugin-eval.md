@@ -41,3 +41,10 @@ the 0.2.0 skill rule ("say only what the result shows") addresses.
 
 Run again with `pnpm eval:plugin` (about $6); it fails on a drop of more than 0.1 in any case's with-plugin score
 against `plugins/threadreceipt/evals/baseline.json`.
+
+## Decision (preregistered rule for an effect under +0.15)
+
+The README says plainly that on single posts Claude is already honest with the raw API response, and positions the
+plugin on the cases it decides (numbered and gapped threads: 6 of 6 honest with it, 0 of 6 without) and on
+convenience. The skill and criteria were tuned on these eight cases, so 24 of 24 is a check, not general evidence;
+the next eval adds link-only cases with a mocked `read_post` and cases the skill wasn't tuned on.

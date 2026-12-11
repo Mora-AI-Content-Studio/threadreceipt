@@ -45,10 +45,18 @@ pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy comm
 - Vercel: project `threadreceipt` (root `apps/web`). Deploy only with `vercel deploy --target preview`; without
   `--target` the CLI can deploy to production, which removes deployment protection from `threadreceipt.vercel.app`.
 - Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
+- `pnpm bundle:plugin`: rebuilds `plugins/threadreceipt/dist/` from `packages/core/src`. Run it after any core source
+  change and commit the result; CI fails when the bundle is stale (`--check`).
+- `pnpm eval:honesty` (side-by-side, offline), `pnpm eval:plugin` (Claude plugin evals, about $6 of Claude usage;
+  network-bound, so not through machine-lock), `pnpm spend` (X spend from `audit/spend-ledger.jsonl`).
+- `claude plugin validate plugins/threadreceipt --strict` and `claude plugin validate .` (also in CI).
+- Deploy the preview from a clean worktree: `scripts/enable-live-preview.sh` uploads the working tree, including
+  another session's uncommitted edits.
 
 ## Architecture
 
-One pipeline, `ingest()` then `render()`, sits behind three transports: the CLI, the web server action and `/api/mcp`.
+One pipeline, `ingest()` then `render()`, sits behind four transports: the CLI, the web server action, `/api/mcp`
+and the local stdio MCP server (`packages/core/src/mcp.ts`, bundled into the plugin; ADR 0007).
 No transport holds conversion logic.
 
 - **Sources** (`packages/core/src/sources.ts`): an `XSource` returns raw official X API responses and never
