@@ -2,9 +2,10 @@
 
 ## Reporting
 
-The repository is private in the Mora-AI-Content-Studio GitHub organisation. Report a vulnerability to the
-organisation's owners through a draft security advisory on the repository (Security tab), not a public issue. When
-the repository goes public, GitHub's private vulnerability reporting will be turned on and named here.
+Report a vulnerability privately through GitHub: open the repository's **Security** tab and choose **Report a
+vulnerability** ([link](https://github.com/Mora-AI-Content-Studio/threadreceipt/security/advisories/new)). Please
+don't open a public issue. You'll get a reply in the advisory thread; fixes ship as a new npm release and plugin
+version.
 
 ## What the tool protects
 
@@ -30,9 +31,10 @@ the repository goes public, GitHub's private vulnerability reporting will be tur
 
 - It doesn't defend against instructions written in plain language inside a post. The output says the text is
   quoted data, and the agent skill tells the agent to ignore instructions in it; the agent still has to follow that.
-- The website takes no keys from visitors and stores nothing. On the preview it converts real posts with the
-  project's own token, held as a Vercel secret. Live conversion runs only when `LIVE_CONVERSION=on` and a token is
-  set (a kill switch), with a per-visitor limit per minute and a total spend budget: each X call reserves its
-  worst-case cost before it runs and is refused if that could cross the budget (`apps/web/lib/live.ts`, ADR 0004).
-  The budget is held per server process, so on Vercel it limits a burst, not the total; until a shared store exists
-  the preview stays behind Vercel deployment protection. The MCP endpoint `/api/mcp` goes through the same gate.
+- The website takes no keys from visitors and stores nothing. When live conversion is on, it converts real posts
+  with the project's own token, held as a server secret. Live conversion runs only when it is switched on and a token
+  is set, with a per-visitor limit per minute and a total spend budget: each X call reserves its worst-case cost
+  before it runs and is refused if that could cross the budget. The MCP endpoint `/api/mcp` goes through the same
+  check.
+- The spend budget is counted per server process, so on a serverless host it limits a burst rather than the total.
+  Keep live conversion off, or the deployment protected, until the budget is held in a shared store.

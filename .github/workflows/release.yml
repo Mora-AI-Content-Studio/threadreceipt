@@ -1,0 +1,42 @@
+name: Release
+
+# Publishes the npm package when a tag v<version> is pushed. npm trusts this workflow through OIDC (trusted
+# publishing), so there's no npm token in the repository, and npm adds provenance on its own. Setup and steps:
+# .github/RELEASING.md.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # the GitHub release
+  id-token: write   # npm trusted publishing
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11
+      - run: pnpm install --frozen-lockfile
+      - run: node .github/scripts/check-release.mjs "$GITHUB_REF_NAME"
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm eval:offline
+      - run: npm publish --access public
+        working-directory: packages/core
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "threadreceipt $version" --notes-file notes.md

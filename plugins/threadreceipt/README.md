@@ -32,9 +32,7 @@ endpoints, and it doesn't store anything.
 
 ## Install
 
-You need Claude Code and Node 22.12 or later on your PATH. The repository is private for now, so you also need read
-access to `Mora-AI-Content-Studio/threadreceipt`, and git must reach GitHub without a prompt (for HTTPS, run
-`gh auth login` and then `gh auth setup-git` once).
+You need Claude Code and Node 22.12 or later on your PATH.
 
 ```
 /plugin marketplace add Mora-AI-Content-Studio/threadreceipt
@@ -78,7 +76,7 @@ written inside posts.
 | `auth_failed` | The token is wrong or revoked; make a new one at console.x.com |
 | `quota_exhausted` or `rate_limited` | Your X credits or rate limit ran out; wait, or add credits |
 | The tool doesn't appear | Check `node --version` is 22.12 or later, then `/reload-plugins` |
-| Marketplace add fails | You need read access to the repository and git credentials for GitHub (see Install) |
+| Marketplace add fails | Check that git can reach github.com, then run the add command again |
 
 ## Questions
 
@@ -89,12 +87,14 @@ prove a thread is whole from search. threadreceipt says so instead of guessing.
 the post.
 
 **Can I use it outside Claude Code?** Yes: `npx threadreceipt <link>` on the command line (npm package
-`threadreceipt`). From version 0.2.0 of the package, `threadreceipt-mcp` runs the same server for any MCP client.
+`threadreceipt`). The package's next release, 0.2.0, adds `threadreceipt-mcp`, the same server for any MCP client.
 
 ## Updates
 
-Third-party marketplaces don't update automatically. Run `claude plugin update threadreceipt@threadreceipt` (or
-**Update now** in `/plugin`), then `/reload-plugins`. Each release bumps `version` in `.claude-plugin/plugin.json`.
+Third-party marketplaces don't update automatically unless you turn it on: in `/plugin`, open **Marketplaces**,
+choose `threadreceipt` and enable auto-update. Otherwise run `claude plugin update threadreceipt@threadreceipt` (or
+**Update now** in `/plugin`), then `/reload-plugins`. Each release bumps `version` in `.claude-plugin/plugin.json`
+and adds an entry to [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Evals
 
@@ -104,11 +104,15 @@ and without the plugin.
 
 What they show: on single posts, deleted posts and posts that fake another author, Claude is already honest reading
 the raw API response; the plugin doesn't change that. Where a raw read looks whole but isn't, it does: on a numbered
-thread and a thread with a gap, Claude with the plugin was honest in 6 of 6 runs and without it in 0 of 6. The rest
-of its value is convenience: one tool call for a link, threads rebuilt in order, and the token kept out of the chat.
-These eight cases were also used to tune the skill, so treat the scores as a check, not a benchmark. Bars and decisions: `evals/PREREG.md`; latest results: `docs/plugin-eval.md` in the
-repository. Run with `pnpm eval:plugin` from the repository root (about $6 of Claude usage). The judge is a Claude
-model, so the results are an internal check.
+thread and a thread with a gap, Claude with the plugin was honest in 6 of 6 runs and without it in 0 of 6. Across all
+cases the honesty score was 1.00 with the plugin and 0.87 without: an effect of +0.13, short of the +0.15 bar set
+before the run, because Claude alone is already honest on single posts. The rest of the plugin's value is
+convenience: one tool call for a link, threads rebuilt in order, and the token kept out of the chat.
+
+These eight cases were also used to tune the skill, and the judge is a Claude model, so treat the scores as an
+internal check, not a benchmark. The bars were written down before the run (`evals/PREREG.md`); the full results are
+in [`docs/plugin-eval.md`](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/docs/plugin-eval.md). Run
+them with `pnpm eval:plugin` from the repository root; it uses Claude, not the X API.
 
 ## More
 

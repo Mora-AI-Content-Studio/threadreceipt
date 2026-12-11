@@ -9,7 +9,7 @@ pnpm install
 pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline   # typecheck builds the core first
 pnpm e2e                                                         # builds everything, then runs Playwright
 pnpm eval:honesty                                                # side-by-side eval (after pnpm build)
-pnpm spend                                                       # X API spend recorded by the scripts
+pnpm spend                                                       # maintainers: X API spend logged by live scripts
 ```
 
 ## How changes are made
@@ -29,13 +29,25 @@ pnpm spend                                                       # X API spend r
 - **Arc components** in `apps/web/components/arc/` are installed with the shadcn CLI. Don't edit them, except for
   the local change recorded in `docs/design/page-plan.md`.
 
+## Issues and pull requests
+
+Open an issue for a bug or an idea first; a bug report is most useful with the link, the status and reasons you got,
+and what you expected (never include your token). Pull requests run CI (typecheck, lint, tests, the offline eval and
+plugin validation) and need it green.
+
+## Releases
+
+See [`.github/RELEASING.md`](./.github/RELEASING.md). In short: bump `version` in `packages/core/package.json`, add a
+changelog entry, merge, then push the tag `v<version>`; GitHub Actions publishes to npm.
+
 ## Evals
 
 - `pnpm eval:offline`: every fixture against its expected status, reasons and items; fails on any regression from
   `artifacts/evals/baseline.json` (update it only with a reason in the commit).
 - `packages/core/test/thread-property.test.ts`: 500 generated reply graphs with damaged views, checked against the
   true thread.
-- `pnpm eval:honesty`: the same recordings through threadreceipt and heyjello/x-to-markdown (`docs/eval-report.md`).
+- `pnpm eval:honesty`: the same recordings through threadreceipt and another open-source X-to-Markdown tool
+  (`docs/eval-report.md` names it and gives the method).
 - `plugins/threadreceipt/evals/`: agent evals for the plugin, run with `claude plugin eval plugins/threadreceipt`
   (uses Claude, not the X API; see the plugin README).
 - Scripts that call X append to `audit/spend-ledger.jsonl`; `pnpm spend` prints the total.
