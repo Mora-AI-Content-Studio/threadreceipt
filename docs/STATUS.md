@@ -46,6 +46,15 @@ and live settings are Preview only), so it serves the samples and can't spend. D
 public as a samples-only site, and merge `web/round-12` (input group, AVIF prints, green foot cell favicon). Pushes to
 `main` keep deploying to production, so treat each push as a production deploy.
 
+**Production converts real links (2026-12-11).** Founder decision, later the same day: real X links on production with
+the current token, a $5 monthly and $2 daily cap held in a shared Upstash Redis counter (`threadreceipt-budget`, free
+plan; ADR 0004 amendment, commit abb4d3d). Fresh-context Opus review before switch-on: no must-fix. Verified on
+production: the page says posts are read through the X API, and one real post through `/api/mcp` came back from X
+with both counters at 15000 micro-dollars ($0.015 billed, the $0.195 reservation settled). The counter covers the site
+only (Production and Preview together); the plugin, the CLI and maintenance checks bill the same X account outside it
+(`pnpm spend`). Turn live off: remove `LIVE_CONVERSION` from Production and redeploy. After a key rotation, put the new
+token in Production, Preview and the plugin setting.
+
 **Custom domain (founder's call, a purchase).** Available on 2026-12-11 through Vercel: threadreceipt.com ($11.90 a
 year, renews $11.90), threadreceipt.dev ($9.99, renews $13), threadreceipt.app ($9.99, renews $15), threadreceipt.io
 ($14.99, renews $66.70). Switching means setting `NEXT_PUBLIC_SITE_URL`, which also moves the canonical URL, the
