@@ -1,7 +1,7 @@
 # threadreceipt
 
 An open-source tool that turns an X post, thread or article into agent-readable Markdown and JSON, if discovery
-shows it's worth building. It ships as a private repo in the `Mora-AI-Content-Studio` org (founder, 2026-12-10)
+shows it's worth building. It ships as a public repo in the `Mora-AI-Content-Studio` org (private from 2026-12-10, public since 2026-12-11)
 but stays independent of Mora's product: no Mora code, keys, data or design system. Current goal: `docs/GOAL.md`.
 
 ## Where things are

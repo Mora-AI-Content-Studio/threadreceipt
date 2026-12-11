@@ -32,7 +32,10 @@ the changelog, unknown `network` field, skill frontmatter quoting): validation w
 warning to 2 blocking and 4 refused, all from the Verified rule plus zod's bundled IPv6 check (`http://[${value}]`,
 never fetched; explain in an appeal if it is still refused once Verified). Plugin installs from our own marketplace
 today: `/plugin marketplace add Mora-AI-Content-Studio/threadreceipt`. Smoke eval after 0.2.3: 4 of 4 link cases
-1.00 ($0.36).
+1.00 ($0.36). Checked after the eval move: a saved-file case runs the bundled CLI through the eval root (1.00).
+Not yet shown: Claude Code starting the plugin's server with the token setting. With the required setting unset
+it doesn't start the server at all (read_post absent), so this needs the founder's token saved in `/plugin` →
+threadreceipt → Configure, then one live link.
 
 **WAITING on the founder** (the goal can't finish these alone):
 0. Directory: add a DNS TXT record for mora-marketer.com under Help and appeals → Ownership proof (backs the open
