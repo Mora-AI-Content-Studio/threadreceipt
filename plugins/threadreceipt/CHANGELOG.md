@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 (2026-12-11)
+
+- Listing icon: the final brand mark, the seven-square "t" with its foot cell in forest green.
+
 ## 0.2.3 (2026-12-11)
 
 - Ready for the Claude plugin directory's checks: the server reads its token as
