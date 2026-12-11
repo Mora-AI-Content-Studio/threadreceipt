@@ -2,6 +2,7 @@
 
 import { Clock, FileText, Gauge, Link, Link2Off } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import dynamic from 'next/dynamic'
 import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
@@ -12,13 +13,17 @@ import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { CopyButton } from '@/components/arc/copy-button/copy-button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { Input } from '@/components/arc/input/input'
-import { JsonViewer } from '@/components/arc/json-viewer/json-viewer'
 import { motionTokens } from '@/components/arc/lib/motion-tokens'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import type { ConvertState } from '@/lib/convert'
 import { fileBase, STATUS_VIEW, summary } from '@/lib/status'
 import styles from './converter.module.css'
+
+// The JSON view only renders after someone picks the JSON tab, so its code loads then, not with the page.
+const JsonViewer = dynamic(() => import('@/components/arc/json-viewer/json-viewer').then((m) => m.JsonViewer), {
+  loading: () => <Skeleton label="Loading JSON" lines={6} />,
+})
 
 type SampleOption = { id: string; label: string; url: string; thread: boolean }
 type ReasonText = Record<string, string>
