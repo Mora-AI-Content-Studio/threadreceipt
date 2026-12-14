@@ -101,12 +101,12 @@ export function Install({
   example: { url: string; handle: string; excerpt: string; summary: string }
 }) {
   return (
-    <>
+    <div className={styles.layout}>
       <div className={styles.agent}>
-        <h3 className={styles.title}>What Claude sees for the example post</h3>
+        <h3 className={styles.title}>Example: what Claude sees for a post that quotes an article</h3>
         <p className={styles.muted}>
-          Claude asks threadreceipt for the post, reads the status first, and says what is missing before it quotes
-          anything.
+          Claude asks threadreceipt for the post. The receipt opens with the status ({example.summary.toLowerCase()}),
+          so Claude says what is missing before it quotes anything.
         </p>
         <ToolCall
           id="read-post-example"
@@ -114,7 +114,7 @@ export function Install({
           title={`Read @${example.handle}'s post from X`}
           titles={{ running: `Reading @${example.handle}'s post from X` }}
           status="success"
-          summary={example.summary}
+          summary="returned its receipt"
           input={{ url: example.url }}
           output={{ type: 'text', text: example.excerpt }}
           defaultOpen
@@ -152,6 +152,6 @@ export function Install({
           </TabsContent>
         ))}
       </Tabs>
-    </>
+    </div>
   )
 }

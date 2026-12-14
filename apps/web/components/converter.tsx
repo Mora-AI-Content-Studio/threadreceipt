@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck, Clock, FileText, Gauge, Info, Link2Off } from
 import { motion, useReducedMotion } from 'motion/react'
 import dynamic from 'next/dynamic'
 import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
-import type { Block, IngestResult, Item } from 'threadreceipt'
+import { type Block, type IngestResult, type Item, parseXUrl } from 'threadreceipt'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -62,6 +62,7 @@ export function Converter({
   const [url, setUrl] = useState('')
   const [thread, setThread] = useState(false)
   const resultRef = useRef<HTMLElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reduced = useReducedMotion() ?? false
 
@@ -70,15 +71,25 @@ export function Converter({
     form.set('url', nextUrl)
     if (nextThread) form.set('thread', 'on')
     startTransition(() => dispatch(form))
-    // The result lands below the hero, so bring it into view at once: the loading state shows where it will appear.
-    resultRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    // A link that parses lands a result below the hero, so bring that into view at once: the loading state shows where
+    // it will appear. A link that doesn't parse stays put, so its error under the field stays in view.
+    let parses = true
+    try {
+      parseXUrl(nextUrl)
+    } catch {
+      parses = false
+    }
+    if (parses) resultRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
   }
 
   // When the result arrives, move focus to it so keyboard and screen-reader users land on it too.
   const settled = !pending && state.kind !== 'idle'
+  const inputError = state.kind === 'input-error'
   useEffect(() => {
-    if (settled) headingRef.current?.focus({ preventScroll: true })
-  }, [settled])
+    if (!settled) return
+    if (inputError) inputRef.current?.focus()
+    else headingRef.current?.focus({ preventScroll: true })
+  }, [settled, inputError])
 
   return (
     <>
@@ -97,6 +108,7 @@ export function Converter({
             <div className={styles.group}>
               <XMark className={styles.groupIcon} size={16} />
               <Input
+                ref={inputRef}
                 className={styles.groupInput}
                 label="X post link"
                 name="url"
@@ -157,9 +169,9 @@ export function Converter({
             live={live}
             thread={thread}
             onRetry={() => submit(url, thread)}
-            onThread={() => {
+            onThread={(link) => {
               setThread(true)
-              submit(url, true)
+              submit(link, true)
             }}
           />
         )}
@@ -181,7 +193,7 @@ function ResultView({
   live: boolean
   thread: boolean
   onRetry: () => void
-  onThread: () => void
+  onThread: (link: string) => void
 }) {
   const reduced = useReducedMotion() ?? false
   const cliLink = (
@@ -285,7 +297,7 @@ function ResultView({
             </span>
           </p>
           <div className={styles.pill}>
-            <Badge tone={status.tone} dot pill>
+            <Badge tone={status.tone} pill icon={statusIcon(rows)}>
               {status.text}
             </Badge>
           </div>
@@ -295,16 +307,26 @@ function ResultView({
       <div className={styles.body}>
         <div>
           <h3 className={styles.h3}>What your agent gets</h3>
-          <p className={styles.key}>
-            <span className={styles.limit}>
-              <Info size={14} aria-hidden="true" />
-            </span>
-            a limit of what X shares or what can be checked
-            <span className={styles.warn}>
-              <CircleAlert size={14} aria-hidden="true" />
-            </span>
-            something X didn't send
-          </p>
+          {rows.some((r) => r.level !== 'ok') ? (
+            <p className={styles.key}>
+              {rows.some((r) => r.level === 'limit') ? (
+                <span className={styles.keyItem}>
+                  <span className={styles.limit}>
+                    <Info size={14} aria-hidden="true" />
+                  </span>
+                  a limit of what X shares or what can be checked
+                </span>
+              ) : null}
+              {rows.some((r) => r.level === 'lost') ? (
+                <span className={styles.keyItem}>
+                  <span className={styles.warn}>
+                    <CircleAlert size={14} aria-hidden="true" />
+                  </span>
+                  something X didn't send
+                </span>
+              ) : null}
+            </p>
+          ) : null}
           <ul className={styles.receipt}>
             {rows.map((r) => (
               <ReceiptRow key={r.key} row={r} />
@@ -315,14 +337,14 @@ function ResultView({
             <Button variant="secondary" onClick={() => download(`${base}.md`, markdown, 'text/markdown')}>
               Download .md
             </Button>
-            <Button variant="ghost" onClick={() => download(`${base}.json`, json, 'application/json')}>
+            <Button variant="secondary" onClick={() => download(`${base}.json`, json, 'application/json')}>
               Download .json
             </Button>
           </div>
           {canThread ? (
             <div className={styles.followUp}>
               <p>Part of a thread? Fetch the author's replies to this post. It uses one more X request.</p>
-              <Button variant="secondary" size="sm" onClick={onThread}>
+              <Button variant="secondary" size="sm" onClick={() => onThread(state.url)}>
                 Fetch replies
               </Button>
             </div>
@@ -348,6 +370,13 @@ function ResultView({
       </div>
     </motion.div>
   )
+}
+
+/** The pill's mark matches the most serious row, so the pill and its row read as one. */
+function statusIcon(rows: Row[]) {
+  if (rows.some((r) => r.level === 'lost')) return <CircleAlert size={14} aria-hidden="true" />
+  if (rows.some((r) => r.level === 'limit')) return <Info size={14} aria-hidden="true" />
+  return <CircleCheck size={14} aria-hidden="true" />
 }
 
 function ReceiptRow({ row }: { row: Row }) {
@@ -429,7 +458,7 @@ function Reader({ result }: { result: IngestResult }) {
       {result.items.map((item) => (
         <article key={item.id} className={styles.readItem}>
           {item.missingParentId ? <p className={styles.gapNote}>A post is missing here.</p> : null}
-          {result.items.length > 1 ? (
+          {result.items.length > 1 || item.quoted ? (
             <p className={styles.muted}>
               {item.author.handle ? `@${item.author.handle}` : 'Unknown author'}
               {item.createdAt ? ` · ${formatDate(item.createdAt)}` : ''}

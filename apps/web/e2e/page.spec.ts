@@ -132,3 +132,19 @@ test('no horizontal scroll, in light and dark', async ({ page }) => {
   await sample(page, 'Thread with a gap')
   await shot(page, 'partial-dark')
 })
+
+test.describe('scroll and focus, with motion on', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('Convert brings the result into view', async ({ page }) => {
+    await page.getByRole('button', { name: 'Try an example' }).click()
+    await expect(page.getByText('What your agent gets')).toBeInViewport()
+  })
+
+  test('an invalid link keeps its error in view and focuses the field', async ({ page }) => {
+    await page.getByLabel('X post link').fill('not a link at all')
+    await page.getByRole('button', { name: 'Convert' }).click()
+    await expect(page.getByRole('main').getByRole('alert')).toBeInViewport()
+    await expect(page.getByLabel('X post link')).toBeFocused()
+  })
+})

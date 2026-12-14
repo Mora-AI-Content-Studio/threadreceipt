@@ -205,6 +205,12 @@
   font-size: var(--text-xs);
 }
 
+.keyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .receipt {
   list-style: none;
   margin: 0;
@@ -342,5 +348,12 @@
   .followUp {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Touch screens: the view tabs are full 44px targets (Arc's tabs land a fraction under on some phones). */
+@media (pointer: coarse) {
+  .tabs :global([role="tab"]) {
+    min-height: 44px;
   }
 }

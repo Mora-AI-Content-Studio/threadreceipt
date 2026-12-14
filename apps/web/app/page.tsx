@@ -130,8 +130,8 @@ export default async function Page() {
               <h1 className={styles.title}>Turn an X post into Markdown</h1>
               <p className={styles.lede}>
                 Paste a link to an X (Twitter) post. Your agent gets the exact words and a note on anything X didn&apos;t
-                send, so it knows whether it has the whole post before it quotes it. Post text is marked as quoted data,
-                so it can&apos;t give your agent instructions.
+                send, so it knows whether it has the whole post before it quotes it. Post text is quoted line by line
+                and labelled as data, so it can&apos;t pass itself off as a heading or a status line.
               </p>
             </>
           }
@@ -181,7 +181,9 @@ export default async function Page() {
           <section id="use" className={styles.section} aria-labelledby="use-title">
             <h2 id="use-title">Use it from your agent</h2>
             <p className={styles.sub}>
-              The Claude Code plugin, the command line and this site return the same result for the same link.
+              The Claude Code plugin and the command line return the same result as this site. They run on your own X
+              developer account, which X bills a few cents per post. threadreceipt is open source, maintained by Mora AI
+              Content Studio.
             </p>
             <Install mcpUrl={MCP} example={example} />
           </section>

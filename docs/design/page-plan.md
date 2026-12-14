@@ -56,7 +56,7 @@ the page may look like a live result.
 | Samples | `chip-group` (free), single choice, "Try a sample" | Five synthetic cases, one per status. Picking one fills the input and converts |
 | Result header | `badge` (free) for status, then the author, kind, post count and "Synthetic sample" `badge` (neutral) | The status badge morph is the page's one memorable detail |
 | Status reasons | `alert` (free), tone from the table, title is the status sentence, body lists each reason's text | Hidden when complete. Same reason text as the CLI (`REASONS`) |
-| Output | `segmented-control` (free): Markdown, JSON. Markdown in `code-block` (free) with copy; JSON in `json-viewer` (free) | Segmented, not tabs (same data, two views). No rendered preview: it would render untrusted Markdown |
+| Output | `segmented-control` (free): Markdown, JSON. Markdown in `code-block` (free) with copy; JSON in `json-viewer` (free) | Superseded 2026-12-13: tabs Reading view, Markdown, JSON. The Reading view shows source text as escaped plain text (React text nodes), never rendered Markdown, so the original concern holds |
 | Actions | `copy-button` (free) "Copy Markdown" or "Copy JSON", `button` (secondary) "Download .md" or ".json" | Copy confirms in place, no toast |
 | Use it from your agent | `code-block` (free) with the real CLI command, shown only once the CLI is published | Replaces the mockup's three empty cards |
 | Footer | Plain text: what the tool does with data (nothing stored), source licence, "Not affiliated with X" | |

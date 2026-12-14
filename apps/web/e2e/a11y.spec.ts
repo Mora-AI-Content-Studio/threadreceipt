@@ -102,13 +102,15 @@ test('touch: controls are at least 44px tall on phones', async ({ page }) => {
   test.skip(test.info().project.name !== 'phone', 'touch targets checked on phone')
   await page.goto('/')
   await sample(page, 'Thread with a gap')
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll('main button, main input, header button')]
-      .map((el) => ({ el, r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.height > 0 && r.height < 44)
-      .map(({ el, r }) => `${el.getAttribute('aria-label') || el.textContent?.trim()}: ${Math.round(r.height)}px`),
-  )
-  expect(small).toEqual([])
+  // Measured once the result's entry motion has finished: mid-spring, the tabs read a fraction of a pixel short.
+  const small = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('main button, main input, header button')]
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.height > 0 && r.height < 44)
+        .map(({ el, r }) => `${el.getAttribute('aria-label') || el.textContent?.trim()}: ${r.height.toFixed(1)}px`),
+    )
+  await expect.poll(small, { timeout: 5_000 }).toEqual([])
 })
 
 test('reflow: no sideways scroll at 320px', async ({ page }) => {
