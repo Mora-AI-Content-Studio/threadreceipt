@@ -1,8 +1,36 @@
-import { defineConfig } from '@playwright/test'
+import { existsSync, readdirSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { chromium, defineConfig } from '@playwright/test'
 
-// One browser, one worker (machine rules). Uses a locally cached headless shell when PW_CHROMIUM_PATH is set.
-const executablePath = process.env.PW_CHROMIUM_PATH || undefined
-const PORT = 3417
+// One browser, one worker (machine rules).
+// Browser: PW_CHROMIUM_PATH if set; else Playwright's pinned build; else, when that build isn't downloaded (the
+// lockfile moved ahead of the local cache), the newest cached headless shell, so a run never downloads one.
+function cachedHeadlessShell(): string | undefined {
+  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH || join(homedir(), 'Library', 'Caches', 'ms-playwright')
+  if (!existsSync(cache)) return undefined
+  const builds = readdirSync(cache)
+    .filter((d) => /^chromium_headless_shell-\d+$/.test(d))
+    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+  for (const b of builds) {
+    for (const sub of [
+      'chrome-headless-shell-mac-arm64',
+      'chrome-headless-shell-mac-x64',
+      'chrome-headless-shell-linux64',
+    ]) {
+      const exe = join(cache, b, sub, 'chrome-headless-shell')
+      if (existsSync(exe)) return exe
+    }
+  }
+  return undefined
+}
+const executablePath =
+  process.env.PW_CHROMIUM_PATH || (existsSync(chromium.executablePath()) ? undefined : cachedHeadlessShell())
+
+// Ports: E2E_PORT (default 3417) and the next three for the app servers, E2E_PORT + 82 for the X stand-in. Set a
+// different base to run beside another session's e2e run.
+const PORT = Number(process.env.E2E_PORT) || 3417
+const MOCK_X = PORT + 82
 
 export default defineConfig({
   testDir: 'e2e',
@@ -20,7 +48,7 @@ export default defineConfig({
   // The main server runs with live conversion off. Two more run live with a fake token and limits set so the gate
   // refuses before any request to X: one with no budget, one with a per-address limit of zero.
   webServer: [
-    { command: 'node e2e/mock-x.mjs 3499', url: 'http://127.0.0.1:3499/health', reuseExistingServer: false },
+    { command: `node e2e/mock-x.mjs ${MOCK_X}`, url: `http://127.0.0.1:${MOCK_X}/health`, reuseExistingServer: false },
     {
       command: `pnpm exec next start -H 127.0.0.1 -p ${PORT}`,
       url: `http://127.0.0.1:${PORT}`,
@@ -62,7 +90,7 @@ export default defineConfig({
         X_BEARER_TOKEN: 'e2e-fake',
         LIVE_BUDGET_USD: '5',
         LIVE_PER_IP_PER_MIN: '100',
-        X_API_BASE_URL: 'http://127.0.0.1:3499',
+        X_API_BASE_URL: `http://127.0.0.1:${MOCK_X}`,
       },
     },
   ],

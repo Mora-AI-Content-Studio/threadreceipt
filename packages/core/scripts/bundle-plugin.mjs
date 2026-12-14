@@ -34,7 +34,12 @@ try {
     await bundle.close()
     // The plugin runs these with `node <file>`, so the source's shebang is dropped (the directory refuses files that
     // start with #!).
-    const built = readFileSync(join(dir, name), 'utf8').replace(/^#![^\n]*\n/, '')
+    // rolldown names each bundled module in a comment, as a path from the current directory. In a worktree whose
+    // node_modules links to another checkout that path runs through the other checkout, so it is written back to
+    // node_modules/... here and the output is the same wherever it is built.
+    const built = readFileSync(join(dir, name), 'utf8')
+      .replace(/^#![^\n]*\n/, '')
+      .replace(/^\/\/ [^\n]*?\/?(node_modules\/\.pnpm\/)/gm, '// $1')
     const target = join(outDir, name)
     if (check) {
       let committed = ''

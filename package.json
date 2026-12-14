@@ -7,6 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "check": "node scripts/check-repo.mjs && pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline && node packages/core/scripts/bundle-plugin.mjs --check",
     "typecheck": "pnpm --filter threadreceipt run build && pnpm -r --parallel run typecheck && tsc -p fixtures",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

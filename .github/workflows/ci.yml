@@ -20,12 +20,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm eval:offline
-      # The plugin's bundled CLI and MCP server must match the source.
-      - run: node packages/core/scripts/bundle-plugin.mjs --check
+      # Everything a session runs locally before a push: repo hygiene (scripts/check-repo.mjs), typecheck, lint,
+      # tests, the offline eval and the plugin bundle check. One script, so local and CI can't drift apart.
+      - run: pnpm check
       # Plugin and marketplace manifests, skill frontmatter and plugin-directory rules. No model calls.
       - run: npx -y @anthropic-ai/claude-code plugin validate plugins/threadreceipt --strict
       - run: npx -y @anthropic-ai/claude-code plugin validate .

@@ -9,6 +9,11 @@ const shot = async (page: Page, name: string) => {
   await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png`, fullPage: true })
 }
 const LINK = 'https://x.com/someone/status/1234567890'
+// The live servers sit on the ports after E2E_PORT (playwright.config.ts): +1 no budget, +2 no per-address quota,
+// +3 live against the X stand-in.
+const BASE = Number(process.env.E2E_PORT) || 3417
+const NO_BUDGET = `http://127.0.0.1:${BASE + 1}/`
+const NO_QUOTA = `http://127.0.0.1:${BASE + 2}/`
 
 // Captures show the settled page (Arc's reduced-motion branch).
 test.use({ reducedMotion: 'reduce' })
@@ -20,26 +25,26 @@ async function convert(page: Page, origin: string) {
 }
 
 test('with the budget spent, a real link says so and points to the samples and the CLI', async ({ page }) => {
-  await convert(page, 'http://127.0.0.1:3418/')
+  await convert(page, NO_BUDGET)
   await expect(page.getByRole('heading', { name: "This site's free conversions are used up" })).toBeVisible()
   await expect(page.getByText(/Free on this site/)).toBeVisible()
   await shot(page, 'budget-used')
 })
 
 test('over the per-address limit, a real link asks to wait a minute', async ({ page }) => {
-  await convert(page, 'http://127.0.0.1:3419/')
+  await convert(page, NO_QUOTA)
   await expect(page.getByRole('heading', { name: 'Too many conversions from your connection' })).toBeVisible()
   await shot(page, 'rate-limited')
 })
 
 test('the example still converts in live mode, labelled as an example', async ({ page }) => {
-  await page.goto('http://127.0.0.1:3418/')
+  await page.goto(NO_BUDGET)
   await page.getByRole('button', { name: 'Try an example' }).click()
   await expect(page.getByText('Example post', { exact: true })).toBeVisible()
   await expect(page.getByText('Live from X', { exact: true })).toHaveCount(0)
 })
 
-const LIVE = 'http://127.0.0.1:3420/'
+const LIVE = `http://127.0.0.1:${BASE + 3}/`
 
 test('a live result is marked Live from X, with its status', async ({ page }) => {
   await page.goto(LIVE)
@@ -71,8 +76,8 @@ for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme })
     for (const [name, origin] of [
-      ['budget-used', 'http://127.0.0.1:3418/'],
-      ['rate-limited', 'http://127.0.0.1:3419/'],
+      ['budget-used', NO_BUDGET],
+      ['rate-limited', NO_QUOTA],
       ['live-result', LIVE],
       ['live-error', LIVE],
     ] as const) {

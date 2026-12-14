@@ -1,0 +1,5 @@
+#!/bin/sh
+# Enabled for every checkout and worktree by: git config core.hooksPath .githooks (scripts/worktree.sh sets it).
+# Fast: reads the git index. Skipped in a checkout older than the check itself.
+[ -f scripts/check-repo.mjs ] || exit 0
+exec node scripts/check-repo.mjs
