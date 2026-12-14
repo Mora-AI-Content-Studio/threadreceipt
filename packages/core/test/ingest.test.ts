@@ -129,6 +129,9 @@ describe('ingest invariants', () => {
 
   it('every live request uses only parameter values in the X OpenAPI spec', async () => {
     const allowed = JSON.parse(readFileSync(join(fixturesDir, 'schema/x-api-params.json'), 'utf8'))
+    // Not in OpenAPI 2.175, but X accepted it on lookup and full-archive search and returned the quoted post's author
+    // (2026-12-13, spend ledger scripts quote-article-probe and quote-author-search-probe).
+    allowed.expansions.push('referenced_posts.id.author_id')
     const urls: URL[] = []
     const fake = (async (u: URL | string) => {
       urls.push(new URL(u))

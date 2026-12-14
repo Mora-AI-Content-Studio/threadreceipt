@@ -1179,6 +1179,42 @@
         ]
       },
       "recording": "recordings/A04.json"
+    },
+    {
+      "id": "A05",
+      "split": "dev",
+      "covers": "post quoting an article, live shape (2026-12-13): the quoted article body arrives inside the quoted post, and its author with referenced_posts.id.author_id",
+      "url": "https://x.com/ada_example/status/2060000000000000053",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "media_not_included",
+          "article_structure_unavailable",
+          "article_text_unverified"
+        ],
+        "items": [
+          "2060000000000000053"
+        ]
+      },
+      "recording": "recordings/A05.json"
+    },
+    {
+      "id": "A06",
+      "split": "dev",
+      "covers": "post quoting an article whose body X did not send: the quoted article is reported missing",
+      "url": "https://x.com/ada_example/status/2060000000000000055",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "article_body_missing"
+        ],
+        "items": [
+          "2060000000000000055"
+        ]
+      },
+      "recording": "recordings/A06.json"
     }
   ]
 }

@@ -71,6 +71,9 @@ function renderItem(item: Item): string {
   else parts.push('*No text was returned for this post.*')
   if (item.quoted) {
     parts.push(`Quoted post: ${byline(item.quoted.author)} · ${item.quoted.url}`)
+    if (item.quoted.article?.title) {
+      parts.push(`Quoted article title:\n\n${quote([{ type: 'paragraph', text: item.quoted.article.title }])}`)
+    }
     parts.push(item.quoted.blocks.length ? quote(item.quoted.blocks) : '*No text was returned for the quoted post.*')
   }
   return parts.join('\n\n')

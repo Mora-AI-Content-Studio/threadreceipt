@@ -10,7 +10,14 @@ export type Block = { type: 'paragraph'; text: string } | { type: 'markdown'; te
 
 export type Author = { id: string; name: string | null; handle: string | null }
 
-export type QuotedPost = { id: string; url: string; author: Author; blocks: Block[] }
+/** `article` is set when the quoted post is an X Article; its body is in `blocks`. */
+export type QuotedPost = {
+  id: string
+  url: string
+  author: Author
+  article: { title: string | null } | null
+  blocks: Block[]
+}
 
 export type Item = {
   id: string

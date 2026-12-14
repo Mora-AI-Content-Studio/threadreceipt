@@ -124,13 +124,14 @@ export function toItem(
     if (q) {
       const qAuthor = authorOf(q, users)
       contentChecks(q, users, reasons)
-      // A quoted article's body is never fetched.
-      if (isArticle(q)) reasons.push('article_body_missing')
+      // X sends a quoted article's body inside the quoted post (live check 2026-12-13), so it is read like any article.
+      const qArticle = isArticle(q) ? articleBlocks(q, reasons) : null
       quoted = {
         id: q.id,
         url: postUrl(q.id, qAuthor.handle),
         author: qAuthor,
-        blocks: paragraphs(postText(q, reasons)),
+        article: qArticle ? { title: qArticle.title } : null,
+        blocks: qArticle ? qArticle.blocks : paragraphs(postText(q, reasons)),
       }
     } else {
       reasons.push('quoted_post_unavailable')

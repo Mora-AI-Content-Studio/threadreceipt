@@ -1248,6 +1248,83 @@ const cases: Case[] = [
       items: [id(51)],
     },
   },
+  {
+    id: 'A05',
+    split: 'dev',
+    covers:
+      'post quoting an article, live shape (2026-12-13): the quoted article body arrives inside the quoted post, and its author with referenced_posts.id.author_id',
+    url: url(ada, id(53)),
+    shapeVerified: true,
+    recording: {
+      lookups: {
+        [id(53)]: ok(
+          post({
+            id: id(53),
+            author: ada,
+            createdAt: T,
+            text: 'Seven notes on shipping search. https://t.co/q53',
+            notePost: 'Seven notes on shipping search, and the long version is in the article I quoted.',
+            refs: [{ type: 'quoted', id: id(54) }],
+            mediaKeys: ['3_530'],
+          }),
+          {
+            users: [ada, ben],
+            posts: [
+              {
+                ...post({ id: id(54), author: ben, createdAt: T, text: 'https://t.co/art54' }),
+                article_title: { title: 'What we learned shipping search' },
+                article: {
+                  title: 'What we learned shipping search',
+                  preview_text: 'We expected people to use the filters.',
+                  plain_text:
+                    "We expected people to use the filters.\n\nThey didn't, and the empty state did the work.",
+                  cover_media: '3_540',
+                  media_entities: ['3_541'],
+                  entities: { mentions: [], urls: [] },
+                },
+              },
+            ],
+          },
+        ),
+      },
+    },
+    expect: {
+      status: 'partial',
+      reasons: ['media_not_included', 'article_structure_unavailable', 'article_text_unverified'],
+      items: [id(53)],
+    },
+  },
+  {
+    id: 'A06',
+    split: 'dev',
+    covers: 'post quoting an article whose body X did not send: the quoted article is reported missing',
+    url: url(ada, id(55)),
+    shapeVerified: false,
+    recording: {
+      lookups: {
+        [id(55)]: ok(
+          post({
+            id: id(55),
+            author: ada,
+            createdAt: T,
+            text: 'Worth reading.',
+            refs: [{ type: 'quoted', id: id(56) }],
+          }),
+          {
+            users: [ada, ben],
+            posts: [
+              {
+                ...post({ id: id(56), author: ben, createdAt: T, text: 'https://t.co/art56' }),
+                article_title: { title: 'An article X sent without its body' },
+                article: { title: 'An article X sent without its body' },
+              },
+            ],
+          },
+        ),
+      },
+    },
+    expect: { status: 'partial', reasons: ['article_body_missing'], items: [id(55)] },
+  },
 ]
 
 const out = join(here, 'recordings')

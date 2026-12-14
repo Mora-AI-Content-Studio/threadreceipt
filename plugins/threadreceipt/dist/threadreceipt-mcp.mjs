@@ -5639,12 +5639,13 @@ function toItem(post, users, includedPosts, reasons) {
 		if (q) {
 			const qAuthor = authorOf(q, users);
 			contentChecks(q, users, reasons);
-			if (isArticle(q)) reasons.push("article_body_missing");
+			const qArticle = isArticle(q) ? articleBlocks(q, reasons) : null;
 			quoted = {
 				id: q.id,
 				url: postUrl(q.id, qAuthor.handle),
 				author: qAuthor,
-				blocks: paragraphs(postText(q, reasons))
+				article: qArticle ? { title: qArticle.title } : null,
+				blocks: qArticle ? qArticle.blocks : paragraphs(postText(q, reasons))
 			};
 		} else reasons.push("quoted_post_unavailable");
 	}
@@ -6204,6 +6205,10 @@ function renderItem(item) {
 	else parts.push("*No text was returned for this post.*");
 	if (item.quoted) {
 		parts.push(`Quoted post: ${byline(item.quoted.author)} · ${item.quoted.url}`);
+		if (item.quoted.article?.title) parts.push(`Quoted article title:\n\n${quote([{
+			type: "paragraph",
+			text: item.quoted.article.title
+		}])}`);
 		parts.push(item.quoted.blocks.length ? quote(item.quoted.blocks) : "*No text was returned for the quoted post.*");
 	}
 	return parts.join("\n\n");
@@ -6250,7 +6255,7 @@ object({
 	conversation: union([Response, array(Response)]).optional()
 });
 const POST_FIELDS = "article,article_title,note_post,conversation_id,created_at,entities,attachments";
-const EXPANSIONS = "author_id,referenced_posts,in_reply_to_user_id";
+const EXPANSIONS = "author_id,referenced_posts,referenced_posts.id.author_id,in_reply_to_user_id";
 const USER_FIELDS = "name,username";
 const TIMEOUT_MS = 1e4;
 /** X IDs carry their creation time (ms since 2010-11-04T01:42:54.657Z, shifted left 22 bits). One second earlier. */

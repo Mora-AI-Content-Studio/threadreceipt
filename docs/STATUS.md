@@ -2,6 +2,20 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**Quoted posts and quoted articles, 2026-12-13.** The founder pasted a live post that quotes an X Article and got
+`partial` with `author_missing` and `article_body_missing`. One capped live read (spend ledger, script
+`quote-article-probe`, billed estimate $0.03) showed both were ours: (1) the query never asked for the quoted post's
+author; `referenced_posts.id.author_id` returns it (accepted live, though not in X OpenAPI 2.175; the allow-list test
+records the exception); (2) X already sends a quoted article's `plain_text` and title inside the quoted post, and the
+core discarded it. Fixed: the expansion is added to lookup and thread search (a second capped call, full-archive search on the
+same conversation, returned 200; script `quote-author-search-probe`, billed estimate $0.15 for 7 posts and 8 users), a quoted article is read like any article (`QuotedPost.article`,
+"Quoted article title:" in Markdown). Fixtures A05 (with gold Markdown) and A06 (quoted article without a body) and two live-findings tests were written red
+first. On the saved response every non-space character of the article's `plain_text` is kept (4,559, against a
+162-character preview). Replaying the
+saved response, the link now returns the quoted author and the article text; status stays `partial` for the image and
+the article notes. Eval: 67 cases, 0 false completes. Plugin bundle rebuilt (`--check` clean); plugin version not bumped yet. Not committed yet. Web redesign:
+prototype at `/proposal` (uncommitted), founder approved Arc Pro; page work follows the core.
+
 **Thread rewrite (ticket 02), 2026-12-10.** Thread assembly is one pass over the author's reply graph, with up to
 two parent lookups (ADR 0002 amendment). The three findings below are fixtures that pass (T22 to T25). A property
 test over 500 generated reply graphs checks the result against the truth; it found one more false complete, older

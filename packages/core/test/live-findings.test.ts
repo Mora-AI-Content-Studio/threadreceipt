@@ -141,3 +141,71 @@ describe('live audit findings', () => {
     expect(r.hints).not.toContain('in_thread')
   })
 })
+
+// Findings from the founder's live link (2026-12-13): a post that quotes an X Article.
+describe('quoted article, live shape (2026-12-13)', () => {
+  it('asks X for the quoted post author, so a quote is not reported as author_missing', async () => {
+    const { xApiSource } = await import('../src/index.ts')
+    const urls: URL[] = []
+    const fake = (async (u: URL | string) => {
+      urls.push(new URL(u))
+      return new Response('{}', { status: 500 })
+    }) as typeof fetch
+    const xs = xApiSource('t', { fetch: fake })
+    await xs.lookup('2060000000000000001')
+    await xs.conversation('2060000000000000010', 'ada_example')
+    const expansions = urls.map((u) => u.searchParams.get('expansions')?.split(',') ?? [])
+    // Both the lookup and thread search ask for it (each accepted on a live call, 2026-12-13).
+    expect(expansions[0]).toContain('referenced_posts.id.author_id')
+    expect(expansions[1]).toContain('referenced_posts.id.author_id')
+  })
+
+  it("keeps a quoted article's body and title, which X sends inside the quoted post", async () => {
+    const r = await ingest(
+      { url: 'https://x.com/ada_example/status/2060000000000000090' },
+      {
+        source: recordedSource(
+          {
+            lookups: {
+              '2060000000000000090': {
+                status: 200,
+                body: {
+                  data: {
+                    ...base,
+                    id: '2060000000000000090',
+                    conversation_id: '2060000000000000090',
+                    text: 'Read this.',
+                    referenced_posts: [{ type: 'quoted', id: '2060000000000000091' }],
+                  },
+                  includes: {
+                    users: [ADA, BEN],
+                    posts: [
+                      {
+                        ...base,
+                        author_id: BEN.id,
+                        id: '2060000000000000091',
+                        conversation_id: '2060000000000000091',
+                        text: 'https://t.co/art',
+                        article_title: { title: 'Search notes' },
+                        article: { title: 'Search notes', plain_text: 'First paragraph.\n\nSecond paragraph.' },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+          { trust: 'fixture' },
+        ),
+        now: NOW,
+      },
+    )
+    expect(r.reasons).not.toContain('author_missing')
+    expect(r.reasons).not.toContain('article_body_missing')
+    expect(r.reasons).toEqual(expect.arrayContaining(['article_structure_unavailable', 'article_text_unverified']))
+    const md = render(r, 'markdown')
+    expect(md).toContain('Search notes')
+    expect(md).toContain('> First paragraph.')
+    expect(md).toContain('> Second paragraph.')
+  })
+})

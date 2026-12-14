@@ -11,7 +11,7 @@ async function result(id: string) {
 }
 
 describe('render markdown matches hand-written gold', () => {
-  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04', 'I05']) {
+  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04', 'I05', 'A05']) {
     it(id, async () => {
       const gold = readFileSync(join(fixturesDir, `gold/${id}.md`), 'utf8')
       expect(render(await result(id), 'markdown')).toBe(gold)
@@ -51,6 +51,7 @@ describe('render invariants on every fixture', () => {
         /^\*Not retrieved: https:\/\/x\.com\/i\/web\/status\/\d{1,20} \(part of this thread\)\.\*$/,
         /^Quoted post: .+ · https:\/\/x\.com\/(?:[A-Za-z0-9_]{1,15}|i\/web)\/status\/\d{1,20}$/,
         /^Article title:$/,
+        /^Quoted article title:$/,
         /^Status: [a-z_]+\.$/,
         /^- [a-z_]+: /,
         /^Note: /,

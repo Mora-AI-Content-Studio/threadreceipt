@@ -1,0 +1,75 @@
+{
+  "lookups": {
+    "2060000000000000053": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000053",
+          "text": "Seven notes on shipping search. https://t.co/q53",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000053",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000053"
+          ],
+          "referenced_posts": [
+            {
+              "type": "quoted",
+              "id": "2060000000000000054"
+            }
+          ],
+          "note_post": {
+            "text": "Seven notes on shipping search, and the long version is in the article I quoted."
+          },
+          "attachments": {
+            "media_keys": [
+              "3_530"
+            ]
+          }
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            },
+            {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "username": "ben_sample"
+            }
+          ],
+          "posts": [
+            {
+              "id": "2060000000000000054",
+              "text": "https://t.co/art54",
+              "author_id": "2400000000000000002",
+              "conversation_id": "2060000000000000054",
+              "created_at": "2026-11-20T10:00:00.000Z",
+              "edit_history_post_ids": [
+                "2060000000000000054"
+              ],
+              "article_title": {
+                "title": "What we learned shipping search"
+              },
+              "article": {
+                "title": "What we learned shipping search",
+                "preview_text": "We expected people to use the filters.",
+                "plain_text": "We expected people to use the filters.\n\nThey didn't, and the empty state did the work.",
+                "cover_media": "3_540",
+                "media_entities": [
+                  "3_541"
+                ],
+                "entities": {
+                  "mentions": [],
+                  "urls": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

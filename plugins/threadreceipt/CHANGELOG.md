@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.5 (2026-12-13)
+
+- A quoted post now comes with its author: the X query asks for `referenced_posts.id.author_id`, so quotes no longer
+  report `author_missing`.
+- A quoted X Article now comes with its title and full text, which X already sent inside the quoted post. It is
+  reported like any article (`article_structure_unavailable`, `article_text_unverified`); `article_body_missing` is
+  now only for an article X sent without a body.
+
 ## 0.2.4 (2026-12-11)
 
 - Listing icon: the final brand mark, the seven-square "t" with its foot cell in forest green.

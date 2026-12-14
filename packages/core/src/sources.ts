@@ -54,7 +54,9 @@ export function recordedSource(
 }
 
 const POST_FIELDS = 'article,article_title,note_post,conversation_id,created_at,entities,attachments'
-const EXPANSIONS = 'author_id,referenced_posts,in_reply_to_user_id'
+// referenced_posts.id.author_id returns a quoted post's author; without it X sends the quote but not who wrote it.
+// Not in X OpenAPI 2.175; accepted live on lookup and full-archive search (2026-12-13, spend ledger).
+const EXPANSIONS = 'author_id,referenced_posts,referenced_posts.id.author_id,in_reply_to_user_id'
 const USER_FIELDS = 'name,username'
 const TIMEOUT_MS = 10_000
 
