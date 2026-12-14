@@ -1,6 +1,6 @@
 # threadreceipt
 
-Turns an X post or thread into Markdown or JSON for an agent, and says whether the result is the whole source.
+Turns an X (Twitter) post or thread into Markdown or JSON for an agent, and says whether the result is the whole source.
 
 ```bash
 export X_BEARER_TOKEN=...   # an official X API bearer token, read from the environment only
@@ -21,6 +21,15 @@ Every result has a status:
 `threadreceipt --reasons` lists every reason. Post text is quoted word for word as a blockquote, so it can't add
 headings or fake a status line. It reads X only through the official API with your key: no cookies, no unofficial
 endpoints. A thread costs at most eight requests (two lookups, two lookups of a missing parent, four search pages).
+
+MCP server: `threadreceipt-mcp`, in this package, serves one tool, `read_post`, over stdio:
+
+```bash
+claude mcp add threadreceipt -e X_BEARER_TOKEN=... -- npx -y -p threadreceipt threadreceipt-mcp
+```
+
+No token? Use the hosted server at `https://threadreceipt.com/api/mcp`, or see
+[threadreceipt.com/llms.txt](https://threadreceipt.com/llms.txt) for the link swap.
 
 As a library:
 
