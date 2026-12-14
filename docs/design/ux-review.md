@@ -47,3 +47,6 @@ The reviewer scores each of questions 1 to 6 from 0 to 2: 0 wrong or missing, 1 
 |---|---|---|---|---|
 | baseline | 2026-12-13 | f5b9548 (old questions) | 9 | Preloaded result not labelled as an example; "live off" only in fine print |
 | r1 | 2026-12-13 | X mark, way marks, legend key; stricter questions | 8 | Preloaded result still reads as something the visitor ran |
+| control | 2026-12-13 | baseline images, r1 questions | 8 | Same score as r1; legend not confusing to the reviewer on either page |
+
+Each row is one reviewer, so a one-point difference is noise. Compare runs only with the same questions.
