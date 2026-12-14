@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleAlert, CircleCheck, Clock, FileText, Gauge, Info, Link2Off } from 'lucide-react'
+import { CircleAlert, CircleCheck, Clock, Gauge, Info, Link2Off } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import dynamic from 'next/dynamic'
 import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'

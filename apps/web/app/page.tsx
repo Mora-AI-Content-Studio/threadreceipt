@@ -129,9 +129,9 @@ export default async function Page() {
             <>
               <h1 className={styles.title}>Turn an X post into Markdown</h1>
               <p className={styles.lede}>
-                Paste a link to an X (Twitter) post. Your agent gets the exact words and a note on anything X didn&apos;t
-                send, so it knows whether it has the whole post before it quotes it. Post text is quoted line by line
-                and labelled as data, so it can&apos;t pass itself off as a heading or a status line.
+                Paste a link to an X (Twitter) post. Your agent gets the exact words and a note on anything X
+                didn&apos;t send, so it knows whether it has the whole post before it quotes it. Post text is quoted
+                line by line and labelled as data, so it can&apos;t pass itself off as a heading or a status line.
               </p>
             </>
           }

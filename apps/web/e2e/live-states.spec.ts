@@ -1,7 +1,6 @@
 // Live-mode states the gate returns before any request to X (see playwright.config.ts for the servers' env).
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { sample } from './samples'
 import { settle } from './settle'
 
 const SHOTS = '../../artifacts/screens/web'
