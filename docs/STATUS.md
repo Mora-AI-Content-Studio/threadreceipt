@@ -74,6 +74,16 @@ year, renews $11.90), threadreceipt.dev ($9.99, renews $13), threadreceipt.app (
 ($14.99, renews $66.70). Switching means setting `NEXT_PUBLIC_SITE_URL`, which also moves the canonical URL, the
 sitemap, share images and the MCP address shown on the page; the plugin docs name the MCP URL too.
 
+**Domain and agents (2026-12-14).** The founder bought threadreceipt.com (Hostinger). It is attached to the Vercel
+project with www; DNS still has to point at Vercel (A `216.150.1.1` and `216.150.16.1`, CNAME `www` to
+`620c804ce5ef064f.vercel-dns-016.com`, or nameservers `ns1/ns2.vercel-dns.com`). Branch `seo/domain-and-agents`
+(ADR 0009): `SITE_URL` defaults to threadreceipt.com, `SITE_REDIRECT_HOSTS` 308s old hosts there except `/api/mcp`,
+a link swap (`/<handle>/status/<id>`, samples always, other posts only with `LIVE_LINK_SWAP=on`), `/llms.txt` (passes
+the SEO suite's validator) and `/index.md`, a robots.txt that keeps crawlers off swapped links, "X (Twitter)" in the
+title, description and lede, and no build-time `lastmod`. Checked: web tests, lint, typecheck, e2e (108 passed, 4
+skipped) on a local build, and the protected preview's routes and headers. Not pushed: wait for DNS, then set
+`SITE_REDIRECT_HOSTS=threadreceipt.vercel.app,www.threadreceipt.com` on Production and push.
+
 **WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
 1. ~~npm 0.2.0~~ done 2026-12-11: the founder added the trusted publisher; tag `v0.2.0` published through GitHub
    Actions with provenance (sigstore log 4343777642). Checked from an empty folder: `npx threadreceipt@0.2.0 --help`
