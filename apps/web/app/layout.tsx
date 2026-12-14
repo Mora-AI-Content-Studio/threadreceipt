@@ -5,6 +5,8 @@ import type { ReactNode } from 'react'
 import '@/components/arc/foundation.css'
 import './theme.css'
 import './globals.css'
+import { GA_MEASUREMENT_ID, GoogleAnalytics } from '@/components/analytics/google-analytics'
+import { CookieConsent } from '@/components/cookie-consent'
 import { SITE_URL } from '@/lib/site'
 
 // Valley Sans (SIL Open Font Licence), the brand face for headlines and text. See threadreceipt-brand/brand.json.
@@ -61,6 +63,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         {/* Vercel Web Analytics: cookieless page views. The site keeps no pasted links in its URLs, so nothing to redact. */}
         <Analytics />
+        {GA_MEASUREMENT_ID ? (
+          <>
+            <GoogleAnalytics />
+            <CookieConsent />
+          </>
+        ) : null}
       </body>
     </html>
   )
