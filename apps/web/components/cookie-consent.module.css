@@ -10,15 +10,15 @@
   background: var(--surface);
   color: var(--foreground);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 200ms ease, transform 200ms ease;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+  animation: rise var(--duration-standard) var(--ease-standard);
 }
-.open {
-  opacity: 1;
-  transform: none;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 .text {
   margin: 0;
@@ -41,7 +41,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .banner {
-    transition: none;
-    transform: none;
+    animation: none;
   }
 }

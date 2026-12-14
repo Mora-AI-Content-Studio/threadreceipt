@@ -5,8 +5,9 @@ import type { ReactNode } from 'react'
 import '@/components/arc/foundation.css'
 import './theme.css'
 import './globals.css'
-import { GA_MEASUREMENT_ID, GoogleAnalytics } from '@/components/analytics/google-analytics'
+import { GoogleAnalytics } from '@/components/analytics/google-analytics'
 import { CookieConsent } from '@/components/cookie-consent'
+import { GA_MEASUREMENT_ID } from '@/lib/analytics'
 import { SITE_URL } from '@/lib/site'
 
 // Valley Sans (SIL Open Font Licence), the brand face for headlines and text. See threadreceipt-brand/brand.json.
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Analytics />
         {GA_MEASUREMENT_ID ? (
           <>
-            <GoogleAnalytics />
+            <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
             <CookieConsent />
           </>
         ) : null}
