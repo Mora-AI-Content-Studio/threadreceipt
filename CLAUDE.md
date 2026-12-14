@@ -54,7 +54,8 @@ Node 22.18+ for development (the CLI itself runs on 22.12+).
 - `pnpm bundle:plugin`: rebuilds `plugins/threadreceipt/dist/` from `packages/core/src`. Run it after any core source
   change and commit the result; CI fails when the bundle is stale (`--check`).
 - `pnpm eval:plugin` (Claude plugin evals, about $6 of Claude usage; network-bound, so not through machine-lock;
-  `eval:plugin:smoke` is about $1, `eval:plugin:links` about $3). `pnpm spend`: X spend from
+  `eval:plugin:smoke` about $0.35, `eval:plugin:links` about $1). They run on a link-resolved copy of
+  `evals/threadreceipt` (`materialize.mjs`). `pnpm spend`: X spend from
   `audit/spend-ledger.jsonl`.
 - `claude plugin validate plugins/threadreceipt --strict` and `claude plugin validate .` (also in CI).
 - Deploy a preview only with `scripts/deploy-preview.sh`: it deploys HEAD from a clean worktree, always

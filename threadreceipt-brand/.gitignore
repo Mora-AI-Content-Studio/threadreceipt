@@ -16,3 +16,5 @@ fonts/iosevka-*
 !.work/*.py
 !.work/*.mjs
 !.work/samples.json
+# README banner drafts (the chosen banner is .github/assets/readme-banner-*.png)
+readme/

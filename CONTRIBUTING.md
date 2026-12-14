@@ -6,11 +6,15 @@ Node 22.18 or later (scripts run `.ts` files directly) and pnpm 10. The publishe
 
 ```bash
 pnpm install
-pnpm typecheck && pnpm lint && pnpm test && pnpm eval:offline   # typecheck builds the core first
-pnpm e2e                                                         # builds everything, then runs Playwright
-pnpm eval:honesty                                                # side-by-side eval (after pnpm build)
-pnpm spend                                                       # maintainers: X API spend logged by live scripts
+git config core.hooksPath .githooks   # pre-commit runs scripts/check-repo.mjs (no tracked node_modules links)
+pnpm check                            # CI's steps before e2e: typecheck, lint, tests, offline eval, bundle check
+pnpm e2e                              # builds, then Playwright; E2E_PORT=3517 runs it beside another run
+pnpm eval:honesty                     # side-by-side eval (after pnpm build)
+pnpm spend                            # maintainers: X API spend logged by live scripts
 ```
+
+One test file: `pnpm vitest run packages/core/test/render.test.ts`. For a second checkout,
+`scripts/worktree.sh <name>` makes a git worktree that links `node_modules` instead of installing it.
 
 ## How changes are made
 
@@ -33,8 +37,8 @@ pnpm spend                                                       # maintainers: 
 ## Issues and pull requests
 
 Open an issue for a bug or an idea first; a bug report is most useful with the link, the status and reasons you got,
-and what you expected (never include your token). Pull requests run CI (typecheck, lint, tests, the offline eval and
-plugin validation) and need it green.
+and what you expected (never include your token). Pull requests run CI (`pnpm check`, plugin validation and the e2e
+suite) and need it green. On `main`, production takes a new build only once CI passes.
 
 ## Releases
 
@@ -49,16 +53,19 @@ changelog entry, merge, then push the tag `v<version>`; GitHub Actions publishes
   true thread.
 - `pnpm eval:honesty`: the same recordings through threadreceipt and another open-source X-to-Markdown tool
   (`docs/eval-report.md` names it and gives the method).
-- `evals/threadreceipt/`: agent evals for the plugin, run with `claude plugin eval plugins/threadreceipt`
-  (uses Claude, not the X API; see the plugin README).
+- `evals/threadreceipt/`: agent evals for the plugin, run with `pnpm eval:plugin:smoke`, `pnpm eval:plugin:links` or
+  `pnpm eval:plugin` (uses Claude, not the X API; see the plugin README). The scripts run on a copy of the folder with
+  its links to the plugin resolved, since Claude Code's eval sandbox won't follow them.
 - Scripts that call X append to `audit/spend-ledger.jsonl`; `pnpm spend` prints the total.
 
 ## Layout
 
 - `packages/core`: `ingest()`, `render()`, sources and the CLI.
 - `apps/web`: the Next.js page.
-- `plugins/threadreceipt`: the Claude Code plugin (skill, evals); `.claude-plugin/marketplace.json` lists it.
+- `plugins/threadreceipt`: the Claude Code plugin (skill, bundled CLI and MCP server), listed in
+  `.claude-plugin/marketplace.json`. Its agent evals are in `evals/threadreceipt`.
 - `fixtures`: synthetic recordings, the manifest and gold Markdown.
 - `docs`: status, decision, ADRs, reviews and the eval report.
 - `audit`: the discovery audit, live-audit and eval scripts; `audit/vendor/` holds pinned clones (git-ignored).
 - `.scratch`: specs and tickets (`docs/agents/issue-tracker.md`).
+- `scripts`: repo checks, worktree setup and preview deploys.

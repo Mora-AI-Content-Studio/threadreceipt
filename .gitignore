@@ -32,3 +32,6 @@ audit/spend-ledger.jsonl
 evals/.run/
 evals/threadreceipt/cases/results/
 !plugins/threadreceipt/dist/
+
+# The founder's private kickoff prompt: names internal context, never for the public repo
+PROMPT.md
