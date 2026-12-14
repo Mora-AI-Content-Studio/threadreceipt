@@ -3,6 +3,7 @@
 // the server action passes in (lib/live.ts: key, budget, rate limit, kill switch); without it they return
 // `live-off`. Kept free of Next imports so the parity test can call it directly.
 import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render } from 'threadreceipt'
+import manifest from '../../../fixtures/manifest.json'
 import a01 from '../../../fixtures/recordings/A01.json'
 import a05 from '../../../fixtures/recordings/A05.json'
 import e01 from '../../../fixtures/recordings/E01.json'
@@ -14,58 +15,26 @@ import type { LiveGate } from './live'
 
 export type Sample = { id: string; label: string; url: string; thread: boolean; recording: unknown }
 
+/**
+ * A sample's link and scope come from its case in fixtures/manifest.json, so they can't drift from the case the
+ * eval and the parity test check. Only the label is the site's own. A missing case fails at startup and in the tests.
+ */
+function sample(id: string, label: string, recording: unknown): Sample {
+  const c = (manifest.cases as { id: string; url: string; scope?: string }[]).find((x) => x.id === id)
+  if (!c) throw new Error(`Sample ${id} is not a case in fixtures/manifest.json`)
+  return { id, label, url: c.url, thread: c.scope === 'thread', recording }
+}
+
 /** One synthetic sample per status the tool reports. Ids are unique, so a pasted sample link finds its recording. */
 export const SAMPLES: Sample[] = [
   // The first sample is the page's "Try an example": a post that quotes an X Article, the case people paste most.
-  {
-    id: 'A05',
-    label: 'Post quoting an article',
-    url: 'https://x.com/ada_example/status/2060000000000000053',
-    thread: false,
-    recording: a05,
-  },
-  {
-    id: 'P05',
-    label: 'Post with a quote',
-    url: 'https://x.com/ada_example/status/2060000000000000005',
-    thread: false,
-    recording: p05,
-  },
-  {
-    id: 'P02',
-    label: 'Long post',
-    url: 'https://x.com/ada_example/status/2060000000000000002',
-    thread: false,
-    recording: p02,
-  },
-  {
-    id: 'T31',
-    label: 'Thread with a gap',
-    url: 'https://x.com/ada_example/status/2060000000000000015',
-    thread: true,
-    recording: t31,
-  },
-  {
-    id: 'I01',
-    label: 'Thread search failed',
-    url: 'https://x.com/ada_example/status/2060000000000000070',
-    thread: true,
-    recording: i01,
-  },
-  {
-    id: 'A01',
-    label: 'Article',
-    url: 'https://x.com/ada_example/status/2060000000000000080',
-    thread: false,
-    recording: a01,
-  },
-  {
-    id: 'E01',
-    label: 'Deleted post',
-    url: 'https://x.com/ada_example/status/2060000000000000090',
-    thread: false,
-    recording: e01,
-  },
+  sample('A05', 'Post quoting an article', a05),
+  sample('P05', 'Post with a quote', p05),
+  sample('P02', 'Long post', p02),
+  sample('T31', 'Thread with a gap', t31),
+  sample('I01', 'Thread search failed', i01),
+  sample('A01', 'Article', a01),
+  sample('E01', 'Deleted post', e01),
 ]
 
 export const MAX_URL_LENGTH = 2048
