@@ -150,7 +150,7 @@ export default async function Page() {
                 src="/prints/boxoffice-green-yellow.webp"
                 alt="A crowd pressed against a barrier at a theatre box office, a woodcut printed in green on yellow"
                 fill
-                sizes="(max-width: 1180px) 100vw, 1132px"
+                sizes="(max-width: 1180px) 100vw, 1140px"
               />
               <figcaption className={styles.credit}>Box Office, Félix Vallotton, 1893</figcaption>
             </figure>

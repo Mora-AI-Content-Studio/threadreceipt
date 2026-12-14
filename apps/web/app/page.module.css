@@ -1,6 +1,8 @@
 .page {
   /* Woodcuts have square-cut corners: one small radius for every sheet, bar and plate. */
   --woodcut-radius: 8px;
+  /* The content column: header bar, sections and footer all share these edges. */
+  --column: calc(1180px - 2 * var(--space-6));
   min-height: 100dvh;
   display: grid;
   grid-template-rows: 1fr auto;
@@ -18,7 +20,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-6);
-  max-width: 1132px;
+  max-width: var(--column);
   height: 56px;
   margin: 0 auto;
   padding: 0 var(--space-2) 0 var(--space-5);
@@ -52,6 +54,7 @@
   font-size: var(--text-sm);
   text-decoration: none;
   padding: var(--space-2) 0;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .icons {
@@ -69,6 +72,9 @@
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -128,16 +134,21 @@
 }
 
 .panel {
-  width: min(640px, 100%);
+  width: min(720px, 100%);
   padding: var(--space-8);
   background: var(--background);
   border-radius: var(--woodcut-radius);
   box-shadow: var(--shadow-floating);
 }
 
-/* In dark mode the sheet would vanish into the print's black, so it gets a hairline ring (no layout change). */
+/* In dark mode the sheets would vanish into the print's black, so the header bar and the converter sheet share one
+   quiet hairline ring (no layout change). --border, not --border-strong: the strong step is the input edge. */
+:root[data-theme="dark"] .bar {
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-raised);
+}
+
 :root[data-theme="dark"] .panel {
-  box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-floating);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-floating);
 }
 
 .title {
@@ -149,11 +160,13 @@
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-display);
   text-wrap: balance;
+  /* Two stacked lines at every width: the sheet is wide enough for the title on one, which reads as a banner. */
+  max-width: 14ch;
 }
 
 .lede {
   margin: var(--space-3) 0 var(--space-6);
-  max-width: 48ch;
+  max-width: 56ch;
   color: var(--text-secondary);
   font-size: var(--text-lg);
   text-wrap: pretty;
@@ -296,9 +309,11 @@
   margin: 0 0 var(--space-1);
 }
 
-/* The refusals sit on an ink sheet beside Print Fanciers. In dark mode the sheet stays dark (a raised surface with a
-   hairline) so it doesn't turn into a cream block beside the print. The list sits centred against the print's height. */
+/* The refusals sit on an ink sheet beside Print Fanciers. In dark mode the sheet stays dark (a raised surface) so it
+   doesn't turn into a cream block beside the print, and one hairline frames print and sheet together. The list sits
+   centred against the print's height, its rows split by hairlines like the rows above. */
 .never {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   margin-top: var(--space-8);
@@ -327,17 +342,31 @@
 :root[data-theme="dark"] .never ul {
   background: var(--surface);
   color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* Drawn over the print as well as the sheet, so the frame is one edge, not a box around half the group. */
+:root[data-theme="dark"] .never::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+  pointer-events: none;
 }
 
 .never li {
   position: relative;
-  margin-bottom: var(--space-4);
-  padding-left: calc(10px + var(--space-3));
+  padding: var(--space-4) 0 var(--space-4) calc(10px + var(--space-3));
+  border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+}
+
+.never li:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .never li:last-child {
-  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 /* Square cells as bullets, the brand's unit, set on the first line's x-height. */
@@ -345,11 +374,15 @@
   content: "";
   position: absolute;
   left: 0;
-  top: calc(0.5lh - 5px);
+  top: calc(var(--space-4) + 0.5lh - 5px);
   width: 10px;
   height: 10px;
   border-radius: 2px;
   background: currentColor;
+}
+
+.never li:first-child::before {
+  top: calc(0.5lh - 5px);
 }
 
 .credits {
@@ -359,10 +392,28 @@
   font-size: var(--text-xs);
 }
 
-/* Lines the footer block's content up with the page column. */
+/* Lines the footer block's content up with the page column. The block draws a full-bleed rule on top and a second,
+   column-width rule between its rows; the page keeps one rule, at column width like every other divider on it. */
 .page > .footer {
   width: 100%;
-  --footer-pad: max(var(--space-6), calc((100% - 1132px) / 2));
+  --footer-pad: max(var(--space-6), calc((100% - var(--column)) / 2));
+  border-top: 0;
+}
+
+.page > .footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--footer-pad);
+  right: var(--footer-pad);
+  height: 1px;
+  background: var(--border);
+}
+
+.page > .footer > div + div {
+  margin-top: var(--space-4);
+  padding-top: 0;
+  border-top: 0;
 }
 
 .footMark {
@@ -463,5 +514,12 @@
   }
   .page > .footer {
     --footer-pad: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav a,
+  .iconButton {
+    transition: none;
   }
 }

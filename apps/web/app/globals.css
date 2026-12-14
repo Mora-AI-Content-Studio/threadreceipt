@@ -13,3 +13,15 @@ body {
 *::after {
   box-sizing: border-box;
 }
+
+/* Section links glide to their target, and a theme switch crossfades (theme-toggle.tsx); both only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-considered);
+    animation-timing-function: var(--ease-standard);
+  }
+}
