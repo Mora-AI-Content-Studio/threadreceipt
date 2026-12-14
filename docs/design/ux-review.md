@@ -50,3 +50,5 @@ The reviewer scores each of questions 1 to 6 from 0 to 2: 0 wrong or missing, 1 
 | control | 2026-12-13 | baseline images, r1 questions | 8 | Same score as r1; legend not confusing to the reviewer on either page |
 
 Each row is one reviewer, so a one-point difference is noise. Compare runs only with the same questions.
+| r2 current | 2026-12-13 | fa84b1e | 8 | Preloaded result still reads as caused; why-use-it below the fold |
+| r2 proposal | 2026-12-13 | /proposal prototype (uncommitted) | 8 | "What Claude sees" mismatches the card (1 vs 2 gaps); no footer or name; phone overflow |
