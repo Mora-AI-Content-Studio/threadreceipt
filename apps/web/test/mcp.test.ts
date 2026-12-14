@@ -1,4 +1,5 @@
 // The remote MCP endpoint, called the way an MCP client calls it (JSON-RPC over Streamable HTTP).
+import { readFileSync } from 'node:fs'
 import { READ_POST_TOOL } from 'threadreceipt'
 import { describe, expect, it } from 'vitest'
 import { POST } from '../app/api/mcp/route'
@@ -33,6 +34,13 @@ const init = {
 }
 
 describe('MCP endpoint', () => {
+  it('introduces itself as threadreceipt, not the handler template', async () => {
+    const { body } = await rpc('initialize', init)
+    expect(body.result.serverInfo.name).toBe('threadreceipt')
+    const core = JSON.parse(readFileSync(new URL('../../../packages/core/package.json', import.meta.url), 'utf8'))
+    expect(body.result.serverInfo.version).toBe(core.version)
+  })
+
   it('lists one read-only tool, read_post', async () => {
     await rpc('initialize', init)
     const { body } = await rpc('tools/list', {}, 2)

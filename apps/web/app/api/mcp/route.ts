@@ -17,6 +17,9 @@ const NOT_CONVERTED: Record<Exclude<ConvertState['kind'], 'result' | 'input-erro
 
 // The core's tool definition as the zod shape mcp-handler wants. Every limit and description is read from it.
 const FIELDS = READ_POST_TOOL.inputSchema.properties
+/** threadreceipt's version, as the stdio server reports it. test/mcp.test.ts fails if it drifts from packages/core. */
+const SERVER_VERSION = '0.3.0'
+
 const INPUT = {
   url: z.string().max(FIELDS.url.maxLength).describe(FIELDS.url.description),
   thread: z.boolean().optional().describe(FIELDS.thread.description),
@@ -25,25 +28,30 @@ const INPUT = {
 
 function handlerFor(request: Request) {
   const ip = clientIp(request.headers)
-  return createMcpHandler((server) => {
-    server.registerTool(
-      READ_POST_TOOL.name,
-      {
-        title: READ_POST_TOOL.title,
-        description: READ_POST_TOOL.description,
-        inputSchema: INPUT,
-        annotations: READ_POST_TOOL.annotations,
-      },
-      async ({ url, thread, format }) => {
-        const state = await convertUrl(url, thread ?? false, undefined, () => liveGate(ip))
-        if (state.kind === 'result') {
-          return { content: [{ type: 'text', text: format === 'json' ? state.json : state.markdown }] }
-        }
-        const text = state.kind === 'input-error' ? state.message : NOT_CONVERTED[state.kind]
-        return { isError: true, content: [{ type: 'text', text }] }
-      },
-    )
-  })
+  return createMcpHandler(
+    (server) => {
+      server.registerTool(
+        READ_POST_TOOL.name,
+        {
+          title: READ_POST_TOOL.title,
+          description: READ_POST_TOOL.description,
+          inputSchema: INPUT,
+          annotations: READ_POST_TOOL.annotations,
+        },
+        async ({ url, thread, format }) => {
+          const state = await convertUrl(url, thread ?? false, undefined, () => liveGate(ip))
+          if (state.kind === 'result') {
+            return { content: [{ type: 'text', text: format === 'json' ? state.json : state.markdown }] }
+          }
+          const text = state.kind === 'input-error' ? state.message : NOT_CONVERTED[state.kind]
+          return { isError: true, content: [{ type: 'text', text }] }
+        },
+      )
+    },
+    // Without this, mcp-handler introduces the server as its template ("mcp-typescript server on vercel", 0.1.0), and
+    // that is the name MCP clients show. Same identity as the stdio server in packages/core/src/mcp.ts.
+    { serverInfo: { name: 'threadreceipt', version: SERVER_VERSION } },
+  )
 }
 
 async function handle(request: Request): Promise<Response> {
