@@ -218,7 +218,7 @@
 .band {
   position: relative;
   height: 300px;
-  margin: var(--space-8) 0 0;
+  margin: var(--space-10) 0 0;
   border-radius: var(--woodcut-radius);
   overflow: hidden;
 }
@@ -236,7 +236,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
-  margin: var(--space-6) 0 0;
+  margin: var(--space-8) 0 0;
   padding: var(--space-6) 0 0;
   border-top: 1px solid var(--border);
   list-style: none;
@@ -247,6 +247,30 @@
   margin: var(--space-3) 0 var(--space-1);
   font-size: var(--text-lg);
   font-weight: 700;
+}
+
+/* The key: the cells, then what they stand for in words, so the row reads as a legend rather than a result. */
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.keyText {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each way in carries the mark of what it plugs into, beside its name. */
+.way h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.way h3 svg {
+  flex: none;
 }
 
 .labels p,
@@ -281,6 +305,11 @@
 
 .cells i[data-cell="gap"] {
   border: 2px dashed var(--border-strong);
+}
+
+/* A post that may exist but can't be confirmed: fainter than a missing one. */
+.cells i[data-cell="maybe"] {
+  border: 2px dotted var(--border);
 }
 
 /* One row per way in: what it is on the left, the command at full width on the right, so nothing is clipped. */

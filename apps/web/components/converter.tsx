@@ -1,6 +1,6 @@
 'use client'
 
-import { Clock, FileText, Gauge, Link, Link2Off } from 'lucide-react'
+import { Clock, FileText, Gauge, Link2Off } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import dynamic from 'next/dynamic'
 import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
@@ -16,6 +16,7 @@ import { Input } from '@/components/arc/input/input'
 import { motionTokens } from '@/components/arc/lib/motion-tokens'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { XMark } from '@/components/brand-marks'
 import type { ConvertState } from '@/lib/convert'
 import { fileBase, STATUS_VIEW, summary } from '@/lib/status'
 import styles from './converter.module.css'
@@ -109,7 +110,7 @@ export function Converter({
             }}
           >
             <div className={styles.group}>
-              <Link className={styles.groupIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+              <XMark className={styles.groupIcon} size={16} />
               <Input
                 className={styles.groupInput}
                 label="X post link"

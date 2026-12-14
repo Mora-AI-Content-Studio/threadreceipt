@@ -1,7 +1,9 @@
+import { SquareTerminal } from 'lucide-react'
 import Image from 'next/image'
 import { REASONS } from 'threadreceipt'
 import { SiteFooter } from '@/components/arc/blocks/site-footer/site-footer'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
+import { ClaudeMark, McpMark } from '@/components/brand-marks'
 import { Converter } from '@/components/converter'
 import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -33,22 +35,31 @@ export const dynamic = 'force-dynamic'
 
 const REPO = 'https://github.com/Mora-AI-Content-Studio/threadreceipt'
 
-// One cell per post; a dashed cell is a post that is missing. Wording follows the README's status list.
+// A key, not a result: one cell per post, a dashed cell for a post that is missing, and the cells spelled out in words
+// beside them so the row can't be read as something the visitor ran. Wording follows the README's status list.
 const LABELS = [
   {
     status: 'complete',
-    cells: ['on', 'on', 'on'],
-    text: 'Every post in scope came back. Only single posts can be complete.',
+    cells: ['on'],
+    key: '1 of 1 post',
+    text: 'The post came back whole. Only single posts can be complete.',
   },
-  { status: 'partial', cells: ['on', 'on', 'gap'], text: 'Some posts are missing. The result lists which, and why.' },
+  {
+    status: 'partial',
+    cells: ['on', 'on', 'gap'],
+    key: '2 of 3 posts, 1 missing',
+    text: 'Some posts are missing. The result lists which, and why.',
+  },
   {
     status: 'unknown',
-    cells: ['on', 'on', 'on'],
+    cells: ['on', 'on', 'on', 'maybe'],
+    key: '3 posts, maybe more',
     text: 'X search can miss replies, so a thread may be whole but cannot be proven whole.',
   },
   {
     status: 'unavailable',
     cells: ['gap'],
+    key: 'No posts',
     text: 'Nothing came back. The result says why: deleted, protected or rate limited.',
   },
 ] as const
@@ -142,9 +153,26 @@ export default async function Page() {
           <section id="statuses" className={styles.section} aria-labelledby="statuses-title">
             <h2 id="statuses-title">What the status means</h2>
             <p className={styles.sub}>
-              Every result gets one of four statuses. When a thread search misses posts, most converters return what
-              they found without saying so. threadreceipt lists what is missing.
+              Every result ends with one of these four statuses. When a thread search misses posts, most converters
+              return what they found without saying so. threadreceipt lists what is missing.
             </p>
+            <ul className={styles.labels}>
+              {LABELS.map((l) => (
+                <li key={l.status}>
+                  <div className={styles.keyRow}>
+                    <span className={styles.cells} data-status={l.status} aria-hidden="true">
+                      {l.cells.map((c, i) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative row
+                        <i key={i} data-cell={c} />
+                      ))}
+                    </span>
+                    <span className={styles.keyText}>{l.key}</span>
+                  </div>
+                  <h3>{STATUS_VIEW[l.status].label}</h3>
+                  <p>{l.text}</p>
+                </li>
+              ))}
+            </ul>
             <figure className={styles.band}>
               <Image
                 src="/prints/boxoffice-green-yellow.webp"
@@ -154,20 +182,6 @@ export default async function Page() {
               />
               <figcaption className={styles.credit}>Box Office, Félix Vallotton, 1893</figcaption>
             </figure>
-            <ul className={styles.labels}>
-              {LABELS.map((l) => (
-                <li key={l.status}>
-                  <span className={styles.cells} data-status={l.status} aria-hidden="true">
-                    {l.cells.map((c, i) => (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative row
-                      <i key={i} data-cell={c} />
-                    ))}
-                  </span>
-                  <h3>{STATUS_VIEW[l.status].label}</h3>
-                  <p>{l.text}</p>
-                </li>
-              ))}
-            </ul>
           </section>
 
           <section id="use" className={styles.section} aria-labelledby="use-title">
@@ -178,22 +192,34 @@ export default async function Page() {
             <div className={styles.ways}>
               <div className={styles.way}>
                 <div>
-                  <h3>Command line</h3>
+                  <h3>
+                    <SquareTerminal size={20} strokeWidth={1.75} aria-hidden="true" />
+                    Command line
+                  </h3>
                   <p>Node 22.12 or later and an X API token. X bills your account per request.</p>
                 </div>
                 <CodeBlock code={CLI} filename="Terminal" language="bash" />
               </div>
               <div className={styles.way}>
                 <div>
-                  <h3>Claude Code plugin</h3>
+                  <h3>
+                    <ClaudeMark size={20} />
+                    Claude Code plugin
+                  </h3>
                   <p>Claude reads X links through threadreceipt and acts on each status.</p>
                 </div>
                 <CodeBlock code={SKILL} filename="Claude Code" language="text" />
               </div>
               <div className={styles.way}>
                 <div>
-                  <h3>Remote MCP</h3>
-                  <p>Add this address to an MCP client. It has one tool, read_post.</p>
+                  <h3>
+                    <McpMark size={20} />
+                    Remote MCP
+                  </h3>
+                  <p>
+                    Add this address to any MCP client, such as Claude Desktop, Cursor or VS Code. It has one tool,
+                    read_post.
+                  </p>
                 </div>
                 <CodeBlock code={MCP} filename="MCP server" language="text" />
               </div>
