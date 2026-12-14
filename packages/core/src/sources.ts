@@ -92,10 +92,16 @@ const FX_BASE = 'https://api.fxtwitter.com'
  * (fx.ts). It can't search a conversation, so threads need the official API. One request per lookup; no retries.
  */
 export function fxTwitterSource(options: { baseUrl?: string; fetch?: typeof fetch } = {}): XSource {
-  const base = options.baseUrl ?? FX_BASE
-  const parsed = new URL(base)
+  let parsed: URL
+  try {
+    parsed = new URL(options.baseUrl ?? FX_BASE)
+  } catch {
+    throw new InputError('The FxTwitter base URL is not a valid URL.')
+  }
+  const base = parsed.origin
   const local = parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
-  if (base !== FX_BASE && !local) {
+  const plain = parsed.pathname === '/' && !parsed.search && !parsed.hash && !parsed.username && !parsed.password
+  if (!plain || (base !== FX_BASE && !local)) {
     throw new InputError('The FxTwitter base URL must be https://api.fxtwitter.com (or a local test server).')
   }
   const doFetch = options.fetch ?? fetch

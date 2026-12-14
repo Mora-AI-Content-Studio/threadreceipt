@@ -80,7 +80,7 @@ function articleMedia(article: Obj): ApiMedia[] {
   })
 }
 
-function toPost(s: Obj, media: ApiMedia[]): unknown {
+function toPost(s: Obj, media: ApiMedia[], tombstoneId?: string): unknown {
   const author = obj(s.author)
   const raw = obj(s.raw_text)
   const text = str(raw.text) ?? str(s.text) ?? ''
@@ -93,7 +93,7 @@ function toPost(s: Obj, media: ApiMedia[]): unknown {
       : []
   })
   const entities = { urls }
-  const quote = obj(s.quote)
+  const quote = tombstoneId ? { id: tombstoneId } : obj(s.quote)
   const reply = obj(s.replying_to)
   const replyId = str(reply.post) ?? str(reply.status)
   const refs = [
@@ -152,9 +152,13 @@ export function fromFx(status: number, body: unknown, id: string): FxFetched {
   if (code === 404 || code === 400) return { ok: false, reason: 'not_found_unconfirmed' }
   const s = obj(b.status)
   if (status !== 200 || !str(s.id)) return { ok: false, reason: 'third_party_failed' }
-  const q = obj(s.quote)
+  // FxTwitter marks a deleted or withheld quote as a tombstone: keep the reference, so the core reports the quoted post
+  // as unavailable instead of mapping an empty, authorless post.
+  const rawQuote = obj(s.quote)
+  const tombstone = rawQuote.type === 'tombstone'
+  const q = tombstone ? {} : rawQuote
   const media = [...postMedia(s), ...articleMedia(obj(s.article)), ...postMedia(q), ...articleMedia(obj(q.article))]
-  const post = ApiPost.safeParse(toPost(s, media))
+  const post = ApiPost.safeParse(toPost(s, media, tombstone ? str(rawQuote.id) : undefined))
   const quoted = str(q.id) ? ApiPost.safeParse(toPost(q, media)) : null
   if (!post.success || (quoted && !quoted.success)) return { ok: false, reason: 'third_party_failed' }
   const repost = post.data.id !== id

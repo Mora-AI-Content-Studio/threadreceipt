@@ -129,28 +129,46 @@ function entityMapOf(raw: unknown): Map<string, Entity> {
 
 const MAX_LINK = 2048
 
-/** A block's text with each linked span followed by its link, when the link isn't already the visible text. */
+// An http(s) link with no whitespace, control or line-separator characters, so it can't break a line or a quote.
+const SAFE_LINK = /^https?:\/\/[^\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u
+function safeLink(url: unknown): url is string {
+  if (typeof url !== 'string' || url.length > MAX_LINK || !SAFE_LINK.test(url)) return false
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A block's text with each linked span followed by its link, when the link isn't already the visible text. Draft.js
+ * ranges count code points; a range that isn't a whole, non-empty span inside the text is ignored, never applied.
+ */
 function linkedText(text: string, ranges: unknown, entities: Map<string, Entity>): string {
   if (!Array.isArray(ranges)) return text
+  const chars = Array.from(text)
   const links = ranges
     .map((r) => {
       const e = entities.get(String((r as { key?: unknown }).key))
       const url = (e?.data as { url?: unknown } | undefined)?.url
-      const offset = Number((r as { offset?: unknown }).offset)
-      const length = Number((r as { length?: unknown }).length)
-      return e?.type === 'LINK' && typeof url === 'string' && /^https?:\/\//.test(url) && url.length <= MAX_LINK
-        ? { end: offset + length, url, span: text.slice(offset, offset + length) }
-        : null
+      const offset = (r as { offset?: unknown }).offset
+      const length = (r as { length?: unknown }).length
+      if (e?.type !== 'LINK' || !safeLink(url)) return null
+      if (!Number.isInteger(offset) || !Number.isInteger(length)) return null
+      const start = offset as number
+      const end = start + (length as number)
+      if (start < 0 || end <= start || end > chars.length) return null
+      return { end, url, span: chars.slice(start, end).join('') }
     })
-    .filter((x): x is { end: number; url: string; span: string } => x !== null && x.end <= text.length)
+    .filter((x): x is { end: number; url: string; span: string } => x !== null)
     .sort((a, b) => b.end - a.end)
-  let out = text
+  const out = chars
   for (const l of links) {
     const bare = l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
     if (l.span.includes(bare)) continue
-    out = `${out.slice(0, l.end)} (${l.url})${out.slice(l.end)}`
+    out.splice(l.end, 0, ` (${l.url})`)
   }
-  return out
+  return out.join('')
 }
 
 /**
@@ -164,7 +182,16 @@ function structuredArticle(
   reasons: Reason[],
 ): Block[] {
   const entities = entityMapOf(content.entityMap)
-  const byId = (id: unknown) => media.find((m) => typeof id === 'string' && m.media_key.endsWith(`_${id}`))
+  // Only this article's own images (its cover and media_entities), matched by media id, never another post's media.
+  const own = new Set(
+    [article.cover_media, ...(Array.isArray(article.media_entities) ? article.media_entities : [])]
+      .map(mediaKeyOf)
+      .filter((k): k is string => Boolean(k)),
+  )
+  const byId = (id: unknown) =>
+    typeof id === 'string' && /^\d{1,20}$/.test(id)
+      ? media.find((m) => own.has(m.media_key) && m.media_key.endsWith(`_${id}`))
+      : undefined
   const out: Block[] = []
   const cover = mediaKeyOf(article.cover_media)
   if (cover) {

@@ -5577,7 +5577,7 @@ function articleMedia(article) {
 		}];
 	});
 }
-function toPost(s, media) {
+function toPost(s, media, tombstoneId) {
 	const author = obj(s.author);
 	const raw = obj(s.raw_text);
 	const text = str(raw.text) ?? str(s.text) ?? "";
@@ -5592,7 +5592,7 @@ function toPost(s, media) {
 			display_url: str(o.display)
 		}] : [];
 	}) };
-	const quote = obj(s.quote);
+	const quote = tombstoneId ? { id: tombstoneId } : obj(s.quote);
 	const reply = obj(s.replying_to);
 	const replyId = str(reply.post) ?? str(reply.status);
 	const refs = [...str(quote.id) && ID$2.test(str(quote.id)) ? [{
@@ -5653,14 +5653,16 @@ function fromFx(status, body, id) {
 		ok: false,
 		reason: "third_party_failed"
 	};
-	const q = obj(s.quote);
+	const rawQuote = obj(s.quote);
+	const tombstone = rawQuote.type === "tombstone";
+	const q = tombstone ? {} : rawQuote;
 	const media = [
 		...postMedia(s),
 		...articleMedia(obj(s.article)),
 		...postMedia(q),
 		...articleMedia(obj(q.article))
 	];
-	const post = ApiPost.safeParse(toPost(s, media));
+	const post = ApiPost.safeParse(toPost(s, media, tombstone ? str(rawQuote.id) : void 0));
 	const quoted = str(q.id) ? ApiPost.safeParse(toPost(q, media)) : null;
 	if (!post.success || quoted && !quoted.success) return {
 		ok: false,
@@ -5877,27 +5879,45 @@ function entityMapOf(raw) {
 	return map;
 }
 const MAX_LINK = 2048;
-/** A block's text with each linked span followed by its link, when the link isn't already the visible text. */
+const SAFE_LINK = /^https?:\/\/[^\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u;
+function safeLink(url) {
+	if (typeof url !== "string" || url.length > MAX_LINK || !SAFE_LINK.test(url)) return false;
+	try {
+		return ["http:", "https:"].includes(new URL(url).protocol);
+	} catch {
+		return false;
+	}
+}
+/**
+* A block's text with each linked span followed by its link, when the link isn't already the visible text. Draft.js
+* ranges count code points; a range that isn't a whole, non-empty span inside the text is ignored, never applied.
+*/
 function linkedText(text, ranges, entities) {
 	if (!Array.isArray(ranges)) return text;
+	const chars = Array.from(text);
 	const links = ranges.map((r) => {
 		const e = entities.get(String(r.key));
 		const url = (e?.data)?.url;
-		const offset = Number(r.offset);
-		const length = Number(r.length);
-		return e?.type === "LINK" && typeof url === "string" && /^https?:\/\//.test(url) && url.length <= MAX_LINK ? {
-			end: offset + length,
+		const offset = r.offset;
+		const length = r.length;
+		if (e?.type !== "LINK" || !safeLink(url)) return null;
+		if (!Number.isInteger(offset) || !Number.isInteger(length)) return null;
+		const start = offset;
+		const end = start + length;
+		if (start < 0 || end <= start || end > chars.length) return null;
+		return {
+			end,
 			url,
-			span: text.slice(offset, offset + length)
-		} : null;
-	}).filter((x) => x !== null && x.end <= text.length).sort((a, b) => b.end - a.end);
-	let out = text;
+			span: chars.slice(start, end).join("")
+		};
+	}).filter((x) => x !== null).sort((a, b) => b.end - a.end);
+	const out = chars;
 	for (const l of links) {
 		const bare = l.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 		if (l.span.includes(bare)) continue;
-		out = `${out.slice(0, l.end)} (${l.url})${out.slice(l.end)}`;
+		out.splice(l.end, 0, ` (${l.url})`);
 	}
-	return out;
+	return out.join("");
 }
 /**
 * An article as structured blocks (FxTwitter sends X's Draft.js content): headings, list items, paragraphs, the
@@ -5905,7 +5925,8 @@ function linkedText(text, ranges, entities) {
 */
 function structuredArticle(article, content, media, reasons) {
 	const entities = entityMapOf(content.entityMap);
-	const byId = (id) => media.find((m) => typeof id === "string" && m.media_key.endsWith(`_${id}`));
+	const own = new Set([article.cover_media, ...Array.isArray(article.media_entities) ? article.media_entities : []].map(mediaKeyOf).filter((k) => Boolean(k)));
+	const byId = (id) => typeof id === "string" && /^\d{1,20}$/.test(id) ? media.find((m) => own.has(m.media_key) && m.media_key.endsWith(`_${id}`)) : void 0;
 	const out = [];
 	const cover = mediaKeyOf(article.cover_media);
 	if (cover) {
@@ -6819,10 +6840,15 @@ const FX_BASE = "https://api.fxtwitter.com";
 * (fx.ts). It can't search a conversation, so threads need the official API. One request per lookup; no retries.
 */
 function fxTwitterSource(options = {}) {
-	const base = options.baseUrl ?? FX_BASE;
-	const parsed = new URL(base);
+	let parsed;
+	try {
+		parsed = new URL(options.baseUrl ?? FX_BASE);
+	} catch {
+		throw new InputError("The FxTwitter base URL is not a valid URL.");
+	}
+	const base = parsed.origin;
 	const local = parsed.protocol === "http:" && (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
-	if (base !== FX_BASE && !local) throw new InputError("The FxTwitter base URL must be https://api.fxtwitter.com (or a local test server).");
+	if (!(parsed.pathname === "/" && !parsed.search && !parsed.hash && !parsed.username && !parsed.password) || base !== FX_BASE && !local) throw new InputError("The FxTwitter base URL must be https://api.fxtwitter.com (or a local test server).");
 	const doFetch = options.fetch ?? fetch;
 	return {
 		label: "fxtwitter",
