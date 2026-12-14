@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { standInFetch } from '../../../fixtures/x-standin.ts'
+import type { Recording } from '../src/index.ts'
 import { handle, MCP_SERVER_VERSION, READ_POST_TOOL, readPost } from '../src/mcp.ts'
 import { loadRecording, manifest } from './helpers.ts'
 
@@ -98,5 +100,19 @@ describe('read_post', () => {
     const out = await readPost({ url }, TOKEN, f)
     expect(out.isError).toBeUndefined()
     expect(out.content[0]?.text).toContain('status: unavailable')
+  })
+})
+
+describe('read_post against the stand-in X API', () => {
+  it('reads a thread with a missing middle post and reports the gap', async () => {
+    const c = manifest.cases.find((x) => x.id === 'T03')
+    if (!c) throw new Error('T03 missing from the manifest')
+    const { fetch, paths } = standInFetch(loadRecording(c) as Recording)
+    const out = await readPost({ url: c.url, thread: true, format: 'json' }, TOKEN, fetch)
+    expect(out.isError).toBeFalsy()
+    const r = JSON.parse(out.content[0]?.text ?? '{}')
+    expect(r.status).toBe(c.expect.status)
+    expect(r.reasons).toEqual(c.expect.reasons)
+    expect(paths.some((p) => p.startsWith('/2/tweets/search/all'))).toBe(true)
   })
 })

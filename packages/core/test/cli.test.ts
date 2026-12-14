@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { fixturesDir } from './helpers.ts'
+import { serveStandIn } from '../../../fixtures/x-standin.ts'
+import type { Recording } from '../src/index.ts'
+import { fixturesDir, loadRecording, manifest } from './helpers.ts'
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '../src/cli.ts')
 const SECRET = 'sentinel-token-must-never-appear-7f3a'
@@ -182,6 +184,31 @@ describe('cli with a live-shaped mock API', () => {
     })
     expect(r.code).toBe(4)
     expect(JSON.parse(r.out).reasons).toEqual(['auth_failed'])
+    expect(r.out + r.err).not.toContain(SECRET)
+  })
+})
+
+describe('cli against the stand-in X API', () => {
+  // A thread longer than the search limit, over HTTP through the CLI's own xApiSource.
+  const c = manifest.cases.find((x) => x.id === 'T05')
+  let stop = () => {}
+  let base = ''
+  beforeAll(async () => {
+    if (!c) throw new Error('T05 missing from the manifest')
+    const s = await serveStandIn(loadRecording(c) as Recording)
+    base = s.baseUrl
+    stop = () => s.server.close()
+  })
+  afterAll(() => stop())
+
+  it('converts a four-page thread with the live path and exits 3 for partial', async () => {
+    const r = await cli([c?.url ?? '', '--thread', '--json'], { env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base } })
+    expect(r.code).toBe(3)
+    const out = JSON.parse(r.out)
+    expect(out.status).toBe(c?.expect.status)
+    expect(out.reasons).toEqual(c?.expect.reasons)
+    expect(out.items.map((i: { id: string }) => i.id)).toEqual(c?.expect.items)
+    expect(out.provenance.requests).toBe(5)
     expect(r.out + r.err).not.toContain(SECRET)
   })
 })
