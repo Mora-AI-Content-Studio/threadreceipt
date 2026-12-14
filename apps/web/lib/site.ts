@@ -7,6 +7,13 @@ export const SITE_NAME = 'threadreceipt'
 export const REPO = 'https://github.com/Mora-AI-Content-Studio/threadreceipt'
 export const NPM = 'https://www.npmjs.com/package/threadreceipt'
 
+/** Who made it: named on the page, in the JSON-LD and in the Markdown for agents. */
+export const AUTHOR = {
+  name: 'Justin Tomlinson',
+  url: 'https://justin-tomlinson.vercel.app/',
+  github: 'https://github.com/jut147',
+} as const
+
 /** One description: the meta description, the JSON-LD, the manifest and llms.txt all use it. */
 export const SITE_DESCRIPTION =
   'Turn an X (Twitter) post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.'

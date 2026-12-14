@@ -8,7 +8,7 @@ import './globals.css'
 import { GoogleAnalytics } from '@/components/analytics/google-analytics'
 import { CookieConsent } from '@/components/cookie-consent'
 import { GA_MEASUREMENT_ID } from '@/lib/analytics'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
+import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
 // Valley Sans (SIL Open Font Licence), the brand face for headlines and text. See threadreceipt-brand/brand.json.
 const valley = localFont({
@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  creator: AUTHOR.name,
   // The same page as Markdown, for agents (also served for `/` with Accept: text/markdown).
   alternates: { canonical: '/', types: { 'text/markdown': '/index.md' } },
   openGraph: {

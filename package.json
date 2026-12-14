@@ -12,6 +12,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
+    "check:live": "node scripts/check-live-site.mjs https://threadreceipt.com threadreceipt.vercel.app www.threadreceipt.com",
     "eval:offline": "node packages/core/scripts/eval-offline.ts",
     "build": "pnpm -r run build",
     "e2e": "pnpm -r run build && pnpm --filter web run e2e",

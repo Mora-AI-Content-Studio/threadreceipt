@@ -155,6 +155,9 @@ For agents, the site also serves:
 - **`/llms.txt`**, a short guide for agents, and **`/index.md`**, the page as Markdown (also served for `/` when the
   request accepts `text/markdown`).
 
+`pnpm check:live` checks all of this against the live site (title, description, canonical, structured data,
+robots, sitemap, `llms.txt`, the swap's headers with a sample, MCP, and the old hosts' redirects) without calling X.
+
 Running your own copy: set `NEXT_PUBLIC_SITE_URL` to its address, and `SITE_REDIRECT_HOSTS` to any old hosts that
 should redirect there.
 

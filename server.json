@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.threadreceipt/threadreceipt",
+  "title": "threadreceipt",
+  "description": "Read an X (Twitter) post or thread as Markdown, with a status that says what is missing.",
+  "repository": {
+    "url": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
+    "source": "github"
+  },
+  "websiteUrl": "https://threadreceipt.com",
+  "version": "0.2.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://threadreceipt.com/api/mcp"
+    }
+  ]
+}

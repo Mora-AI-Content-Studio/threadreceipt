@@ -7,7 +7,7 @@ import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { SAMPLES } from '@/lib/convert'
 import { liveConfigured } from '@/lib/live'
-import { NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
+import { AUTHOR, NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
 
 // Structured data for search engines: what the tool is and where its source lives. Facts only, no ratings.
@@ -23,6 +23,7 @@ const STRUCTURED_DATA = JSON.stringify({
   license: 'https://opensource.org/licenses/MIT',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   sameAs: [REPO, NPM],
+  author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.github] },
 }).replace(/</g, '\\u003c')
 
 import styles from './page.module.css'
@@ -204,12 +205,13 @@ export default async function Page() {
         variant="minimal"
         className={styles.footer}
         brand={{ name: 'threadreceipt', href: '/', mark: <CellMark /> }}
-        tagline="MIT licence. X content stays under X's terms."
+        tagline={`Made by ${AUTHOR.name}. MIT licence. X content stays under X's terms.`}
         links={[
           { label: 'Statuses', href: '#statuses' },
           { label: 'Use it from your agent', href: '#use' },
           { label: 'For agents', href: '/llms.txt' },
           { label: 'GitHub', href: REPO, external: true },
+          { label: AUTHOR.name, href: AUTHOR.url, external: true },
         ]}
         legal={[]}
         socials={[]}
