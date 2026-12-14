@@ -9,16 +9,9 @@ Arc's licence (https://uiarc.dev/license). Re-read it before the repository is p
 is added. `code-block.tsx` carries one local change, recorded in
 `docs/design/page-plan.md`.
 
-## Arc UI Pro (one component, not MIT)
-
-`apps/web/components/arc/tool-call/` is the Arc Pro "Tool call" component, used under the Arc Pro licence
-(https://uiarc.dev/license, "Open-source projects": Pro source may be part of an open-source end product, with the
-Arc Pro notice kept in each file and noted as outside the project's licence; the folder's `LICENSE.md` says so too). Copyright Elia Kuratli. These files are
-**not** covered by this repository's MIT licence and may not be copied out of this app or reused as a library, kit or
-template. Only the website uses them; the npm package and the Claude plugin contain no Arc code.
-
 The free Arc components added for the result view (tabs, text-shimmer, expandable-text, avatar) are MIT, like the
-others above.
+others above. No Arc Pro code is in this repository: the one Pro component the page used (tool call) was removed
+with the install redesign on 2026-12-13.
 
 ## Runtime dependencies
 

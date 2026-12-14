@@ -1,98 +1,84 @@
-.layout {
-  display: grid;
-  gap: var(--space-8);
-  margin-top: var(--space-6);
-}
-
-/* Desktop: the steps on the left, what Claude sees on the right. */
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  .agent {
-    order: 2;
-  }
-}
-
-.agent {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.agent p {
-  margin: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-base);
-  font-weight: 500;
-}
-
-.muted {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.tabs {
-  min-width: 0;
-}
-
-.tabLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.steps {
+/* No frame of its own: the code block is the one card here, so nothing nests. */
+.card {
   display: grid;
   gap: var(--space-5);
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: var(--space-8);
 }
 
-.steps li {
+/* The switcher sizes to its three segments instead of stretching across the column. */
+.switch {
+  justify-self: start;
+}
+
+/* Each segment's mark sits before its label (the segment draws accessories after the label, in a flex row). */
+.mark {
+  order: -1;
+  display: inline-flex;
+}
+
+/* All panels share one grid cell: the card holds the tallest panel's height, so switching never moves the page. */
+.panels {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
   gap: var(--space-3);
-}
-
-.stepNo {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.stepBody {
-  display: grid;
-  gap: var(--space-2);
   min-width: 0;
-  padding-top: 3px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    visibility 0s linear var(--duration-fast);
 }
 
-/* Commands wrap instead of scrolling out of sight; the language label adds nothing to a one-line command. */
-.stepBody :global(pre) {
+.panel[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--duration-standard) var(--ease-standard),
+    visibility 0s;
+}
+
+.lead {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--foreground);
+  font-size: var(--text-lg);
+  text-wrap: pretty;
+}
+
+.note {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* Commands wrap instead of scrolling out of sight; the language label adds nothing to a few lines of commands. */
+.panel :global(pre) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.stepBody :global([class*="language"]) {
+.panel :global([class*="language"]) {
   display: none;
 }
 
-/* Touch screens: the tool-call row opens with a 44px target. */
-@media (pointer: coarse) {
-  .agent :global(button[aria-expanded]),
-  .agent :global(button[aria-label^="Copy"]) {
-    min-width: 44px;
-    min-height: 44px;
+@media (max-width: 640px) {
+  .card {
+    margin-top: var(--space-6);
+  }
+  .lead {
+    font-size: var(--text-base);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel[data-active] {
+    transition: none;
   }
 }

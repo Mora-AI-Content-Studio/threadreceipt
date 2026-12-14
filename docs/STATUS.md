@@ -30,10 +30,10 @@ the result and shows a loading line. The result leads with the author, a status 
 a "What your agent gets" receipt (`apps/web/lib/receipt.ts`): ticks for what came back, grey for limits of what X
 shares or what can be checked, the warning mark for what X didn't send, each with the core's reason text. "Copy for
 your agent" is the main action; Reading view, Markdown and JSON are tabs. A post offers "Fetch replies" (one more X
-request) for its thread. The install section is Claude Code / Terminal / MCP tabs with numbered steps, under an Arc
-Pro tool-call row showing what Claude sees for the example. Arc Pro: `components/arc/tool-call/` only, with the
-Arc Pro notice in each file and excluded from MIT (LICENSE, THIRD_PARTY_NOTICES.md); the npm package and plugin hold
-no Arc code. Checks: typecheck, tests 408, e2e 114 (WCAG in both themes, 44px touch targets, no sideways scroll at
+request) for its thread. The install section (redesigned 2026-12-13 after the founder found it chaotic) is one
+segmented switch, Claude Code / Terminal / MCP, over one block to copy and one note each; panels crossfade in one grid
+cell, so switching never moves the page. The Arc Pro tool-call row was dropped with it, so the repo holds no Arc Pro
+code. The link field shows a fixed https:// prefix, drops the scheme, and keeps only the X link from a paste. Checks: typecheck, tests 408, e2e 114 (WCAG in both themes, 44px touch targets, no sideways scroll at
 320px).
 
 **Thread rewrite (ticket 02), 2026-12-10.** Thread assembly is one pass over the author's reply graph, with up to

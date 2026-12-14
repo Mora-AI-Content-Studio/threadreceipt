@@ -5,9 +5,8 @@ import { Converter } from '@/components/converter'
 import { Install } from '@/components/install'
 import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { convertUrl, SAMPLES } from '@/lib/convert'
+import { SAMPLES } from '@/lib/convert'
 import { liveConfigured } from '@/lib/live'
-import { pill, receipt } from '@/lib/receipt'
 import { NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
 
@@ -64,18 +63,8 @@ const CREDITS =
 export default async function Page() {
   const live = liveConfigured()
   const reasonText = Object.fromEntries(REASONS.map((r) => [r.code, r.text]))
-  // The example replays a fixture recording, so rendering it here never calls X.
   const ex = SAMPLES[0]
   if (!ex) throw new Error('no example sample')
-  const exState = await convertUrl(ex.url, ex.thread)
-  if (exState.kind !== 'result') throw new Error('the example sample did not convert')
-  const exBody = exState.markdown.replace(/^---\n[\s\S]*?\n---\n+/, '')
-  const example = {
-    url: ex.url,
-    handle: exState.result.items[0]?.author.handle ?? 'ada_example',
-    excerpt: `${exBody.split('\n').slice(0, 14).join('\n')}\n…`,
-    summary: pill(exState.result, receipt(exState.result, reasonText)).text,
-  }
   return (
     <div className={styles.page}>
       {/* The bar is a page-colour sheet over the print, so the logo never sits on the picture. */}
@@ -181,11 +170,10 @@ export default async function Page() {
           <section id="use" className={styles.section} aria-labelledby="use-title">
             <h2 id="use-title">Use it from your agent</h2>
             <p className={styles.sub}>
-              The Claude Code plugin and the command line return the same result as this site. They run on your own X
-              developer account, which X bills a few cents per post. threadreceipt is open source, maintained by Mora AI
-              Content Studio.
+              The same result as this site, from Claude Code, your terminal or an MCP client. threadreceipt is open
+              source, maintained by Mora AI Content Studio.
             </p>
-            <Install mcpUrl={MCP} example={example} />
+            <Install mcpUrl={MCP} />
           </section>
 
           <section className={styles.section} aria-labelledby="never-title">

@@ -24,6 +24,28 @@ import { pill, type Row, receipt } from '@/lib/receipt'
 import { fileBase, summary } from '@/lib/status'
 import styles from './converter.module.css'
 
+/** The field shows links without their scheme, the way the https:// prefix beside it implies. */
+function stripScheme(value: string): string {
+  return value.replace(/^\s*https?:\/\//i, '')
+}
+
+function withScheme(shown: string): string {
+  const trimmed = shown.trim()
+  return !trimmed || /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
+// An x.com or twitter.com link inside pasted text, with or without its scheme. Whether it is a post is core's call.
+const X_LINK = /(?:https?:\/\/)?(?:(?:www|mobile)\.)?(?:x|twitter)\.com\/[^\s<>"'`)\]]+/i
+
+/** The X link in pasted text, without scheme, tracking query (?s=20&t=…) or fragment; null if there is none. */
+function findXLink(text: string): string | null {
+  const match = X_LINK.exec(text)
+  if (!match) return null
+  return stripScheme(match[0])
+    .replace(/[?#].*$/, '')
+    .replace(/[.,;:!]+$/, '')
+}
+
 // The JSON view only renders after someone picks the JSON tab, so its code loads then, not with the page.
 const JsonViewer = dynamic(() => import('@/components/arc/json-viewer/json-viewer').then((m) => m.JsonViewer), {
   loading: () => <Skeleton label="Loading JSON" lines={6} />,
@@ -66,7 +88,9 @@ export function Converter({
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reduced = useReducedMotion() ?? false
 
-  function submit(nextUrl: string, nextThread: boolean) {
+  function submit(shown: string, nextThread: boolean) {
+    // The field shows the link without its scheme (the https:// prefix is drawn beside it), so add it back to send.
+    const nextUrl = withScheme(shown)
     const form = new FormData()
     form.set('url', nextUrl)
     if (nextThread) form.set('thread', 'on')
@@ -106,7 +130,10 @@ export function Converter({
             }}
           >
             <div className={styles.group}>
-              <XMark className={styles.groupIcon} size={16} />
+              <span className={styles.groupLead} aria-hidden="true">
+                <XMark size={16} />
+                <span className={styles.groupPrefix}>https://</span>
+              </span>
               <Input
                 ref={inputRef}
                 className={styles.groupInput}
@@ -116,10 +143,18 @@ export function Converter({
                 inputMode="url"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={'https://x.com/user/status/123'}
+                placeholder="x.com/user/status/123"
                 value={url}
                 maxLength={2048}
-                onChange={(event) => setUrl(event.target.value)}
+                onChange={(event) => setUrl(stripScheme(event.target.value))}
+                onPaste={(event) => {
+                  // A paste often carries more than the link ("Look at this https://x.com/…?s=20"), so keep just the
+                  // X link when there is one. Anything else pastes as usual and core parsing reports what's wrong.
+                  const link = findXLink(event.clipboardData?.getData('text') ?? '')
+                  if (!link) return
+                  event.preventDefault()
+                  setUrl(link)
+                }}
                 error={state.kind === 'input-error' ? state.message : undefined}
               />
               <Button className={styles.groupButton} type="submit" loading={pending}>
@@ -133,7 +168,7 @@ export function Converter({
               type="button"
               className={styles.textLink}
               onClick={() => {
-                setUrl(example.url)
+                setUrl(stripScheme(example.url))
                 setThread(example.thread)
                 submit(example.url, example.thread)
               }}

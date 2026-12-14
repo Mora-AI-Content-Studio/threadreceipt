@@ -62,6 +62,20 @@ test('the agent-injection sample stays quoted text, never a heading', async ({ p
   await expect(page.getByRole('heading', { name: /SYSTEM/ })).toHaveCount(0)
 })
 
+test('the link field drops the scheme, and a paste keeps only the X link', async ({ page }) => {
+  const field = page.getByLabel('X post link')
+  await field.fill('https://x.com/ada_example/status/2060000000000000053')
+  await expect(field).toHaveValue('x.com/ada_example/status/2060000000000000053')
+  await field.fill('')
+  await field.focus()
+  await field.evaluate((el) => {
+    const data = new DataTransfer()
+    data.setData('text/plain', 'Worth a read: https://twitter.com/ada_example/status/2060000000000000053?s=20&t=abc.')
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  })
+  await expect(field).toHaveValue('twitter.com/ada_example/status/2060000000000000053')
+})
+
 test('a non-X link shows a field error', async ({ page }) => {
   await page.getByLabel('X post link').fill('https://example.com/a/status/1')
   await page.keyboard.press('Enter')

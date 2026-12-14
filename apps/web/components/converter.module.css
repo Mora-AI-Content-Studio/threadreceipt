@@ -20,18 +20,31 @@
   }
 }
 
-.groupIcon {
+/* The leading addon, as in an input group: the X mark in ink (it names the service the field takes), then the fixed
+   https:// prefix the link is typed after. Both sit over the Arc input, which stays the visible frame. */
+.groupLead {
   position: absolute;
-  top: calc(var(--group-label) + (var(--group-height) - 1rem) / 2);
+  top: var(--group-label);
   left: var(--space-3);
-  /* The X mark in ink: it says which service the field takes, so it reads as a mark, not a faded hint. */
+  height: var(--group-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--foreground);
   pointer-events: none;
 }
 
+/* Same face, size and tracking as the typed text, so the link continues the prefix without a seam. */
+.groupPrefix {
+  color: var(--text-muted);
+  font-size: var(--text-field);
+  letter-spacing: var(--tracking-body);
+}
+
+/* The prefix measures 3.64em of the field's font ("https://" in Valley); the input's em is that same size. */
 .group .groupInput {
   height: var(--group-height);
-  padding-left: calc(var(--space-3) + 1rem + var(--space-2));
+  padding-left: calc(var(--space-3) + 1rem + var(--space-2) + 3.7em);
   text-overflow: ellipsis;
 }
 
