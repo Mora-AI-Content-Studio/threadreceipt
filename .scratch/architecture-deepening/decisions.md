@@ -62,10 +62,12 @@ push to `main` deploys production.
 
 ## Merging
 
-`git merge-tree` against `main` at `323ef47` was clean. If `packages/core/src` changes on `main` before the merge,
-the generated `plugins/threadreceipt/dist/*.mjs` will conflict: re-run `pnpm bundle:plugin` after merging rather than
-resolving them by hand. `apps/web/lib/convert.ts` had another session's uncommitted edits in the `SAMPLES` block when
-this branch was made; the branch only touches `LiveProvider` and the lines after `ingest`.
+Rebased onto `main` at `da58e66` (after the node_modules symlink fix). One conflict: `main` had moved `clientIp` into
+`apps/web/lib/request.ts`, and the branch's `route.ts` still defined it; resolved by keeping the shared schema and
+using `lib/request`. After the rebase: typecheck, 503 unit tests, the offline eval (no regressions) and the bundle
+check pass. `pnpm lint` fails on one formatting error in `apps/web/app/page.tsx`, which comes from `main` and fails
+there too; the branch doesn't touch that file. If `packages/core/src` changes on `main` before the merge, re-run
+`pnpm bundle:plugin` after merging rather than resolving `plugins/threadreceipt/dist/*.mjs` by hand.
 
 ## Open questions for the founder
 
