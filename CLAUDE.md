@@ -59,8 +59,9 @@ Node 22.18+ for development (the CLI itself runs on 22.12+).
 - `claude plugin validate plugins/threadreceipt --strict` and `claude plugin validate .` (also in CI).
 - Deploy a preview only with `scripts/deploy-preview.sh`: it deploys HEAD from a clean worktree, always
   `--target preview`. A bare `vercel deploy` can reach production, and `scripts/enable-live-preview.sh` uploads the
-  working tree, including another session's uncommitted edits. A push to `main` deploys production (public; real
-  links run there under the shared $5/month X cap), so coordinate before pushing.
+  working tree, including another session's uncommitted edits. A push to `main` builds production (public; real
+  links run there under the shared $5/month X cap), and Vercel moves the domain to it only once CI's `check` job
+  passes, so a red CI keeps the last good build live. Coordinate before pushing.
 
 ## Architecture
 

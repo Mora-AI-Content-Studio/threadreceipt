@@ -9,6 +9,8 @@ permissions:
   contents: read
 
 jobs:
+  # Vercel holds each production deployment until this job's check run (named `check`) passes: the project's deployment
+  # check "GitHub CI (check)" matches it by name. Renaming the job stops production from ever taking a new build.
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
