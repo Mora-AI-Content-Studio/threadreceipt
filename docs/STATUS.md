@@ -17,6 +17,13 @@ the article notes. Eval: 67 cases, 0 false completes. Plugin bundle rebuilt (`--
 prototype at `/proposal`, reviewed blind four times by the design session (notes under `artifacts/ux-review/`,
 uncommitted). Founder approved Arc Pro.
 
+**Released and checked live, 2026-12-13.** npm `threadreceipt` 0.3.0 published by tag `v0.3.0` through the release
+workflow with provenance (sigstore log 4388651551); `npx threadreceipt@0.3.0 --help` and `threadreceipt-mcp`
+(server version 0.3.0) run from an empty folder. Plugin 0.2.6 bundles it. The founder's link converted once on
+production through `/api/mcp` (ledger: site-production-live-check, $0.03): `partial` with `media_not_included`,
+`article_structure_unavailable` and `article_text_unverified`; the quoted author and the article title and text are
+there, and `author_missing` and `article_body_missing` are gone. Ledger total: 14 calls, billed estimate $0.48.
+
 **Web page redesign, 2026-12-13.** The page opens on one job: the link field and a quiet "Try an example" (the
 A05 sample, a post quoting an article). No sample chips, no thread checkbox and no preloaded result. Convert scrolls to
 the result and shows a loading line. The result leads with the author, a status pill naming the most serious gap, and
