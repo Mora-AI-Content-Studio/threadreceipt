@@ -2,6 +2,22 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**Released 2026-12-14.** Pushed to main (CI `check` green, production took the build); npm `threadreceipt` 0.4.0
+published by tag `v0.4.0` with provenance (sigstore log 4390095495), `npx threadreceipt@0.4.0 --help` shows
+`--source`. Plugin 0.3.0. Production check, free: the founder's link through `/api/mcp` returns `retrieved_from:
+fxtwitter`, `partial` (`third_party_unverified`, `media_linked`), with 5 media links (the post's video and the quoted
+article's 4 images). One capped official lookup of the same post (ledger `media-expansion-probe`, $0.03) confirmed
+the new media expansions: the post's video comes back as a link; X sends no links for a quoted article's images on
+a lookup, so that result says `media_not_included`. Parity with that capture: 14/14. Ledger total: 15 calls, $0.51.
+
+**Blocker: plugin eval harness (2026-12-14).** `pnpm eval:plugin` under Claude Code 2.1.346 (Claude cost only, about
+$7.66, no X calls) is invalid: in every "with plugin" run the bundled command failed with `MODULE_NOT_FOUND` at
+`evals/threadreceipt/dist/threadreceipt.mjs`, a symlink to `plugins/threadreceipt/dist` that resolved on 2026-12-11
+(2.1.345). The `skills` symlink still resolved (the skill fired 3 of 3). So the run measured a missing install, not
+the skill; `docs/plugin-eval.md` keeps the 2026-12-11 results and the invalid report is not committed. Next: make the
+eval root carry real copies of `dist` (for example, copy in `build.mjs`) or check how 2.1.346 sandboxes symlinked
+paths, then rerun once. One attempt used.
+
 **FxTwitter first, images and video, 2026-12-13 (ADR 0010, founder's decision).** No X account is needed any more:
 posts and articles are read through FxTwitter (free, keyless); with a token, the official API is the fallback and
 reads threads. Results say where they came from, and FxTwitter results are at most `unknown`
