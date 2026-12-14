@@ -46,6 +46,27 @@ push to `main` deploys production.
   format for a bug class that `thread_conversation_unknown` and the `xApiSource` query test already cover. Not
   built; worth revisiting only if a wrong-conversation bug turns up.
 
+## How it was checked
+
+- Typecheck (now including `fixtures/`), lint, all 483 unit tests, the offline eval (67/67, gold 9/9, no regressions),
+  the plugin bundle check and both `claude plugin validate` runs pass on the branch.
+- A fresh Opus review of the whole diff found no must-fix or should-fix problems. Its one nit (the e2e mock's comment)
+  is fixed in `99de5da`.
+- **E2E, with two caveats.** `pnpm e2e` as written fails in the worktree: Turbopack's `next build` can't find `next`
+  through the symlinked `node_modules`. The suite passed (108 passed, 4 device skips) on a `next build --webpack`
+  build with the cached Chromium 1254 (`PW_CHROMIUM_PATH`). The production Turbopack build of this branch is
+  unverified until CI or Vercel runs it.
+- **Dependencies were the main checkout's**, which had another session's uncommitted `package.json` and lockfile
+  changes (Playwright asking for Chromium 1255 is the sign). CI on the branch's own lockfile is the first exact run.
+- Not run: `pnpm eval:plugin` (paid; the stdio tool listing is byte-identical) and the audit scripts (paid X calls).
+
+## Merging
+
+`git merge-tree` against `main` at `323ef47` was clean. If `packages/core/src` changes on `main` before the merge,
+the generated `plugins/threadreceipt/dist/*.mjs` will conflict: re-run `pnpm bundle:plugin` after merging rather than
+resolving them by hand. `apps/web/lib/convert.ts` had another session's uncommitted edits in the `SAMPLES` block when
+this branch was made; the branch only touches `LiveProvider` and the lines after `ingest`.
+
 ## Open questions for the founder
 
 1. When the budget runs out partway through a thread, should the site show the partial result it already paid for,
