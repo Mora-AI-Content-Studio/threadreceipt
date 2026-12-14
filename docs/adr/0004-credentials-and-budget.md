@@ -71,3 +71,13 @@ to Production and Preview through `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
 - Reviewed in a fresh Opus context before switch-on: no must-fix; the daily cap, the honest store-down state and the
   typo guard came from that review. The Lua scripts are tested on a real Redis where `redis-server` is installed.
 - The X account's prepaid balance with auto-recharge off is still the outer ceiling.
+
+## Amendment (2026-12-13): the per-conversion request limit
+
+The "at most 3 requests" cap in the decision above predates thread support. The core's limits now live in
+`packages/core/src/limits.ts`: a single post is one request, and a thread is at most `MAX_THREAD_REQUESTS` (8 today:
+the linked post, its root, up to `MAX_PARENT_LOOKUPS` parent lookups and up to `MAX_SEARCH_PAGES` search pages). The
+CLI help and the reason text read these values. The site's gate still prices only the first three calls up front
+(`CONVERSION_WORST_USD`, $1.665 at its page size of 25); every later call is reserved on its own before it is sent, so
+a conversion can't spend past the budget.
+

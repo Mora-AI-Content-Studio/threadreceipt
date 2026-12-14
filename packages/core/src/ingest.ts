@@ -7,6 +7,7 @@
 import { type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
 import { InputError } from './errors.ts'
 import { parseXUrl } from './identity.ts'
+import { MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES } from './limits.ts'
 import { isArticle, paragraphs, repliedTo, toItem } from './posts.ts'
 import { type Hint, type Reason, statusFor } from './reasons.ts'
 import type { IngestInput, IngestOptions, IngestResult, Item, RawResponse, Scope, XSource } from './types.ts'
@@ -66,12 +67,6 @@ function finish(partial: Omit<IngestResult, 'status' | 'reasons'>, reasons: Reas
 
 // The author's own end marker on the last post, for example "5/5". Only this can close a thread's tail.
 const END_MARKER = /(\d{1,3})\s*\/\s*(\d{1,3})\s*$/u
-
-/** Search pages per thread: the first page plus up to three follow-ups. */
-export const MAX_SEARCH_PAGES = 4
-
-/** Lookups of a missing parent per thread, spent only when search missed one: the linked post's chain first. */
-export const MAX_PARENT_LOOKUPS = 2
 
 export async function ingest(input: IngestInput, options: IngestOptions = {}): Promise<IngestResult> {
   const scope = options.scope ?? 'post'
@@ -194,8 +189,11 @@ async function fetchAndAssemble(
     }
   }
 
-  requests++
-  const convRes = await xs.conversation(rootId, handle)
+  const search = (pageToken?: string) => {
+    requests++
+    return xs.conversation(rootId, handle, pageToken)
+  }
+  const convRes = await search()
   const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
   // Full-archive search can return a next_token followed by an empty page, so a token alone doesn't mean more
   // posts: follow it, up to MAX_SEARCH_PAGES pages in all. A later page that fails leaves the rest unchecked.
@@ -204,8 +202,7 @@ async function fetchAndAssemble(
     const pages = [conv.data]
     let token = conv.data.meta?.next_token
     for (let page = 1; token && page < MAX_SEARCH_PAGES; page++) {
-      requests++
-      const res = await xs.conversation(rootId, handle, token)
+      const res = await search(token)
       const more = res.status === 200 ? SearchBody.safeParse(res.body) : null
       if (!more?.success) {
         reasons.push('thread_continuation_unverified')

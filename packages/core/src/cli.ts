@@ -6,7 +6,8 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { InputError } from './errors.ts'
-import { ingest, MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES } from './ingest.ts'
+import { ingest } from './ingest.ts'
+import { MAX_THREAD_REQUESTS } from './limits.ts'
 import { HINTS, REASONS, type Status } from './reasons.ts'
 import { render } from './render.ts'
 import { recordedSource, xApiSource } from './sources.ts'
@@ -24,7 +25,7 @@ Usage
   threadreceipt --text [<x-post-url>] < pasted.txt      wrap pasted text, marked as not checked against X
 
 Options
-  --thread        include the author's thread (up to ${2 + MAX_PARENT_LOOKUPS + MAX_SEARCH_PAGES} requests; never "complete",
+  --thread        include the author's thread (up to ${MAX_THREAD_REQUESTS} requests; never "complete",
                   since X search can miss posts; default is the single post)
   --json          print JSON instead of Markdown
   -o, --output    write to a file instead of stdout

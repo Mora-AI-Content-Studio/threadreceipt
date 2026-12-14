@@ -1,5 +1,7 @@
 // The one list of statuses, reasons and hints. Everything else (render, CLI help, site copy) derives from it.
 
+import { inWords, MAX_SEARCH_PAGES } from './limits.ts'
+
 export const STATUSES = ['complete', 'partial', 'unknown', 'unavailable', 'user_supplied'] as const
 export type Status = (typeof STATUSES)[number]
 
@@ -64,7 +66,7 @@ export const REASONS = [
   {
     code: 'thread_truncated_by_limit',
     status: 'partial',
-    text: 'The thread is longer than the search limit (four pages), so some of its posts were not retrieved (search returns the newest first, so most likely the earliest replies).',
+    text: `The thread is longer than the search limit (${inWords(MAX_SEARCH_PAGES)} pages), so some of its posts were not retrieved (search returns the newest first, so most likely the earliest replies).`,
   },
   {
     code: 'article_structure_unavailable',

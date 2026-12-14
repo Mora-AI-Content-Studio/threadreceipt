@@ -283,6 +283,14 @@ describe('live gate, shared budget', () => {
   })
 })
 
+describe('the gate pre-check', () => {
+  it('covers the first three calls only, so the $5 monthly cap can hold a conversion', () => {
+    // The linked post, the root and one search page of 25. Later calls are reserved one by one. Pricing all
+    // MAX_THREAD_REQUESTS calls up front ($5.88 at this page size) would switch live off under a $5 cap.
+    expect(CONVERSION_WORST_USD).toBeCloseTo(1.665, 6)
+  })
+})
+
 describe('liveConfigured', () => {
   const kv = { KV_REST_API_URL: 'https://kv.example', KV_REST_API_TOKEN: 't' }
   it('needs the switch and the token', () => {
