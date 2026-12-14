@@ -216,10 +216,7 @@ export default async function Page() {
                     <McpMark size={20} />
                     Remote MCP
                   </h3>
-                  <p>
-                    Add this address to any MCP client, such as Claude Desktop, Cursor or VS Code. It has one tool,
-                    read_post.
-                  </p>
+                  <p>Add this address to an MCP client that connects to servers by URL. It has one tool, read_post.</p>
                 </div>
                 <CodeBlock code={MCP} filename="MCP server" language="text" />
               </div>

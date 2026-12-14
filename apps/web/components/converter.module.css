@@ -24,7 +24,8 @@
   position: absolute;
   top: calc(var(--group-label) + (var(--group-height) - 1rem) / 2);
   left: var(--space-3);
-  color: var(--text-muted);
+  /* The X mark in ink: it says which service the field takes, so it reads as a mark, not a faded hint. */
+  color: var(--foreground);
   pointer-events: none;
 }
 
