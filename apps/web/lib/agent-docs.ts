@@ -3,6 +3,7 @@
 // tests can call them directly.
 import { REASONS, type Status } from 'threadreceipt'
 import { SAMPLES } from '@/lib/convert'
+import { liveConfigured } from '@/lib/live'
 import { NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_HOST, SITE_NAME, SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
 
@@ -17,9 +18,9 @@ export function sampleSwapUrl(): string {
   return `${SITE_URL}${new URL(sample.url).pathname}`
 }
 
-/** Whether the link swap reaches X for posts other than the samples. */
+/** Whether the link swap reaches X for posts other than the samples: its own switch, and everything the gate needs. */
 export function swapIsLive(env: Env = process.env): boolean {
-  return env.LIVE_LINK_SWAP === 'on' && env.LIVE_CONVERSION === 'on'
+  return env.LIVE_LINK_SWAP === 'on' && liveConfigured(env)
 }
 
 function swapScope(env: Env): string {

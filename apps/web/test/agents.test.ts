@@ -50,6 +50,20 @@ describe('link swap', () => {
     expect(text).toContain('npx threadreceipt')
   })
 
+  it('HEAD and embedded loads never reach the live gate', async () => {
+    // A live env whose only budget is zero: reaching the gate would answer budget-used, not live-off.
+    const env = { LIVE_LINK_SWAP: 'on', LIVE_CONVERSION: 'on', X_BEARER_TOKEN: 'x', LIVE_BUDGET_USD: '0' }
+    const path = '/someone/status/1234567890'
+    const head = new Request(`https://threadreceipt.test${path}`, { method: 'HEAD' })
+    expect(await (await respondToSwap(head, path, env)).text()).toContain('only the sample posts')
+    const img = new Request(`https://threadreceipt.test${path}`, {
+      headers: { 'sec-fetch-dest': 'image', 'sec-fetch-mode': 'no-cors' },
+    })
+    expect(await (await respondToSwap(img, path, env)).text()).toContain('only the sample posts')
+    const agent = await respondToSwap(req(path), path, env)
+    expect(await agent.text()).toContain('budget is used up')
+  })
+
   it('rejects a path that is not a post', async () => {
     const res = await respondToSwap(req('/someone/status/abc'), '/someone/status/abc', {})
     expect(res.status).toBe(400)
@@ -62,7 +76,10 @@ describe('agent docs', () => {
     expect(txt.startsWith('# threadreceipt\n\n> ')).toBe(true)
     expect(txt).toContain(sampleSwapUrl())
     expect(txt).toContain('converts the sample posts only')
-    expect(llmsTxt({ LIVE_LINK_SWAP: 'on', LIVE_CONVERSION: 'on' })).not.toContain('sample posts only')
+    const live = { LIVE_LINK_SWAP: 'on', LIVE_CONVERSION: 'on', X_BEARER_TOKEN: 't', LIVE_BUDGET_USD: '5' }
+    expect(llmsTxt(live)).not.toContain('sample posts only')
+    // The gate would refuse without a token, so the docs must not promise live conversion.
+    expect(llmsTxt({ LIVE_LINK_SWAP: 'on', LIVE_CONVERSION: 'on' })).toContain('sample posts only')
   })
 
   it('index.md lists every status and every reason the core knows', async () => {

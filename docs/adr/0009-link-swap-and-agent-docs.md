@@ -16,13 +16,16 @@ way to convert a post, and nothing on the site told an agent how to use it. Othe
   instead of downloading), `?format=json`, `?thread=1`, and the status in `X-Threadreceipt-Status`. Errors map to
   400, 429, 502 or 503 with a plain sentence that names the MCP server and the CLI.
 - **Its own switch.** Samples always convert. Other posts reach X only when `LIVE_LINK_SWAP=on` as well as
-  `LIVE_CONVERSION=on`, because a fetchable URL is a new way to spend the shared budget. Off by default.
+  `LIVE_CONVERSION=on`, because a fetchable URL is a new way to spend the shared budget. Off by default. HEAD requests
+  and loads from inside another page (`Sec-Fetch-Dest` other than `document` or `empty`, or `Sec-Fetch-Mode: no-cors`,
+  as for an `<img>` pointing here) answer from the samples only, so link checkers and embeds can't spend.
 - **Never indexed, never cached.** `X-Robots-Tag: noindex, nofollow` and `Cache-Control: private, no-store`.
   `robots.txt` disallows `/*/status/` and `/i/` for every crawler, and allows them for fetchers acting for a person
   (`Claude-User`, `ChatGPT-User`, `Perplexity-User`), since Anthropic says its fetcher honours robots.txt. Search
   crawlers following a shared swap link would otherwise spend the budget.
-- **Docs for agents, generated.** `/llms.txt` (llmstxt.org format) and `/index.md` are built from the same constants
-  as the page (`SITE_DESCRIPTION`, `STATUS_VIEW`, `REASONS`, `NEVER`), so they can't drift from it. `/` with
+- **Docs for agents, generated.** `/llms.txt` (llmstxt.org format) and `/index.md` are built per request from the same
+  constants as the page (`SITE_DESCRIPTION`, `STATUS_VIEW`, `REASONS`, `NEVER`), so they can't drift from it, and they
+  say the swap is live only when `liveConfigured` agrees. `/` with
   `Accept: text/markdown` is rewritten to `/index.md`, which sends a canonical `Link` header to `/`. Neither is in the
   sitemap.
 - **Host.** `NEXT_PUBLIC_SITE_URL` defaults to `https://threadreceipt.com`. `SITE_REDIRECT_HOSTS` lists hosts that

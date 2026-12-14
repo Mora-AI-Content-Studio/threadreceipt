@@ -26,6 +26,20 @@ const BASE_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
   'Cache-Control': 'private, no-store',
   Vary: 'Accept',
+  'X-Content-Type-Options': 'nosniff',
+}
+
+/**
+ * A request that may reach X: a GET a person or an agent made on purpose. HEAD (link checkers, unfurlers) and loads
+ * from inside another page (an <img>, <script> or <iframe> pointing here, where every visitor's browser would be a new
+ * address for the per-IP limit) still answer, but only from the samples. Agents send no Sec-Fetch headers.
+ */
+function mayGoLive(request: Request): boolean {
+  if (request.method !== 'GET') return false
+  const dest = request.headers.get('sec-fetch-dest')
+  const mode = request.headers.get('sec-fetch-mode')
+  if (mode === 'no-cors') return false
+  return dest === null || dest === 'document' || dest === 'empty'
 }
 
 /** Browsers ask for HTML and would download text/markdown, so they get the same text as text/plain. */
@@ -44,7 +58,7 @@ export async function respondToSwap(request: Request, xPath: string, env: Env = 
   const thread = flag(query.get('thread'))
   const json = query.get('format') === 'json'
   const live: LiveProvider | undefined =
-    env.LIVE_LINK_SWAP === 'on' ? () => liveGate(clientIp(request.headers), env) : undefined
+    env.LIVE_LINK_SWAP === 'on' && mayGoLive(request) ? () => liveGate(clientIp(request.headers), env) : undefined
   const state = await convertUrl(`https://x.com${xPath}`, thread, undefined, live)
 
   if (state.kind === 'result') {

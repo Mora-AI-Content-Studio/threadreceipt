@@ -2,7 +2,8 @@
 import { indexMd } from '@/lib/agent-docs'
 import { SITE_URL } from '@/lib/site'
 
-export const dynamic = 'force-static'
+// Read per request, like the page, so the text follows the live switches without a rebuild.
+export const dynamic = 'force-dynamic'
 
 export function GET(): Response {
   return new Response(indexMd(), {
