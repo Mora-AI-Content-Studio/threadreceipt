@@ -52,3 +52,4 @@ The reviewer scores each of questions 1 to 6 from 0 to 2: 0 wrong or missing, 1 
 Each row is one reviewer, so a one-point difference is noise. Compare runs only with the same questions.
 | r2 current | 2026-12-13 | fa84b1e | 8 | Preloaded result still reads as caused; why-use-it below the fold |
 | r2 proposal | 2026-12-13 | /proposal prototype (uncommitted) | 8 | "What Claude sees" mismatches the card (1 vs 2 gaps); no footer or name; phone overflow |
+| r3 proposal | 2026-12-13 | /proposal after r2 fixes (uncommitted) | 8 | Example content reads as real clickbait and contradicts its tick; two examples feel contradictory |
