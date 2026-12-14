@@ -35,8 +35,6 @@ push to `main` deploys production.
 - **The audit scripts' metering** (`audit/scripts/live-audit.mjs`, `xapi-test.mjs`). They call paid X with no
   base-URL override, so a refactor can't be run or checked without spending. `xapi-test.mjs` is raw fetch, not an
   `XSource`, so it isn't a copy of the same steps anyway.
-- **`SAMPLES` read from the manifest** (part of candidate 3). Another session has uncommitted edits to that block of
-  `apps/web/lib/convert.ts`; changing it now would conflict.
 - **Shared builders for the property and live-findings tests** (part of candidate 3). Their builders are small and
   shaped by their own tests; a shared module would have one real caller. The real fault was the untyped
   `author.ts`, which is fixed.
@@ -69,8 +67,18 @@ check pass. `pnpm lint` fails on one formatting error in `apps/web/app/page.tsx`
 there too; the branch doesn't touch that file. If `packages/core/src` changes on `main` before the merge, re-run
 `pnpm bundle:plugin` after merging rather than resolving `plugins/threadreceipt/dist/*.mjs` by hand.
 
-## Open questions for the founder
+## Follow-ups done the same night
 
-1. When the budget runs out partway through a thread, should the site show the partial result it already paid for,
-   marked partial with a budget reason, instead of "budget used"?
-2. Merge: the branch is ready to merge into `main` once reviewed; merging and pushing deploys production.
+- `SAMPLES` read from the manifest (`7d67d2f`), once the other session's edits to that block had landed. Values
+  compared identical before and after; the manifest stays out of the browser bundle (the client imports only a type).
+- From the retro: `pnpm check` (what CI runs before e2e), a tracked-symlink guard in pre-commit and CI, a bundle that
+  is the same wherever it is built, `E2E_PORT` and a cached-Chromium fallback for e2e, `scripts/worktree.sh`, and Biome
+  following `.gitignore` (`d136445`, `6d801ec`).
+- Production waits for CI (`5a4ad24`): a Vercel deployment check holds the domain until the `check` job passes.
+  Verified on `7d67d2f` (ready 04:59:49 UTC, domain assigned 05:02:57 when the check passed).
+
+## Questions for the founder (answered)
+
+1. When the budget runs out partway through a thread, should the site show the partial result it already paid for?
+   Decided 2026-12-13: keep "budget used".
+2. ~~Merge~~: merged and pushed on 2026-12-13 at the founder's direction.
