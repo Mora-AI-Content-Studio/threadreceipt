@@ -1,20 +1,28 @@
-# threadreceipt
+# CLAUDE.md
 
-An open-source tool that turns an X post, thread or article into agent-readable Markdown and JSON, if discovery
-shows it's worth building. It ships as a public repo in the `Mora-AI-Content-Studio` org (private from 2026-12-10, public since 2026-12-11)
-but stays independent of Mora's product: no Mora code, keys, data or design system. Current goal: `docs/GOAL.md`.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## threadreceipt
+
+An open-source tool that turns an X post, thread or article into agent-readable Markdown and JSON, live on
+production and as a CLI, npm package and Claude Code plugin. It ships as a public repo in the `Mora-AI-Content-Studio`
+org (public since 2026-12-11) but stays independent of Mora's product: no Mora code, keys, data or design system.
+Current goal: `docs/GOAL.md`.
 
 ## Where things are
 
 - `research/social-ingest-final/`: the handoff bundle. Start with `KICKOFF.md`. Numbered files win over
   `research-prior/` where they conflict.
-- `audit/`: audit outputs (`repositories.md`, `architecture-comparison.md`, `feature-matrix.csv`, `licenses.md`,
-  `baseline-results.json`). `audit/vendor/` holds shallow clones of public repos and is gitignored.
+- `audit/`: audit outputs; `audit/vendor/` holds shallow clones of public repos and is gitignored.
 - `docs/STATUS.md`: current gate, evidence, failed checks and next action. Update it after each gate.
 - `packages/core`: `ingest()`, `render()`, sources and the CLI. `apps/web`: the Next.js page (free Arc components).
   `plugins/threadreceipt`: the Claude Code plugin (what installs). `evals/threadreceipt`: its evals, a test root that
   links to the plugin files (cases in `cases/`). `fixtures`: synthetic recordings, manifest and gold Markdown.
 - `docs/discovery-decision.md`, `docs/adr/`: the build, contribute or stop decision, and the ADRs.
+- Before writing or triaging an issue or spec, read `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md`.
+  Before editing terminology or an ADR, read `docs/agents/domain.md`.
+- Before any change aimed at the Claude plugin directory, read `docs/claude-plugin-requirements.md`: it holds the
+  rules and the portal Validate step, which the local `--profile directory` check cannot replace.
 
 ## Invariants
 
@@ -32,32 +40,28 @@ but stays independent of Mora's product: no Mora code, keys, data or design syst
 
 ## Commands
 
-pnpm 10, Node 22.18+ for development (the CLI itself runs on 22.12+). Heavy commands go through
-`~/.claude/bin/machine-lock` (see `~/.claude/CLAUDE.md`).
+Node 22.18+ for development (the CLI itself runs on 22.12+).
 
 - `pnpm typecheck`: builds the core, then tsc in every package.
 - `pnpm lint`: Biome on TS/JS. Markdown is excluded so gold files and docs are never reflowed.
 - `pnpm test`: Vitest, all packages. One file: `pnpm vitest run packages/core/test/render.test.ts`.
 - `pnpm eval:offline`: scores every fixture, writes `artifacts/evals/<run-id>/`, exits 1 on regression.
   `--update-baseline` only with a written reason in the commit.
-- `pnpm build`; `pnpm e2e` builds first, then runs Playwright (one worker, `next start` on port 3417). If the
-  pinned Chromium isn't cached, set `PW_CHROMIUM_PATH` to a cached headless shell instead of downloading one.
-  Screenshots go to `artifacts/screens/web/`.
-- Vercel: project `threadreceipt` (root `apps/web`). Deploy only with `vercel deploy --target preview`; without
-  `--target` the CLI can deploy to production, which removes deployment protection from `threadreceipt.vercel.app`.
-- Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. Gold Markdown changes need a reason in the commit.
+- `pnpm e2e` builds first, then runs Playwright (one worker, `next start` on port 3417). If the pinned Chromium isn't
+  cached, set `PW_CHROMIUM_PATH` to a cached headless shell instead of downloading one. Screenshots go to
+  `artifacts/screens/web/`.
+- Fixtures: edit `fixtures/author.ts`, then `node fixtures/author.ts`. A bug becomes a fixture before the fix. Gold
+  Markdown changes need a reason in the commit.
 - `pnpm bundle:plugin`: rebuilds `plugins/threadreceipt/dist/` from `packages/core/src`. Run it after any core source
   change and commit the result; CI fails when the bundle is stale (`--check`).
-- `pnpm eval:honesty` (side-by-side, offline), `pnpm eval:plugin` (Claude plugin evals, about $6 of Claude usage;
-  network-bound, so not through machine-lock), `pnpm spend` (X spend from `audit/spend-ledger.jsonl`).
+- `pnpm eval:plugin` (Claude plugin evals, about $6 of Claude usage; network-bound, so not through machine-lock;
+  `eval:plugin:smoke` is about $1, `eval:plugin:links` about $3). `pnpm spend`: X spend from
+  `audit/spend-ledger.jsonl`.
 - `claude plugin validate plugins/threadreceipt --strict` and `claude plugin validate .` (also in CI).
-- Before any change aimed at the Claude plugin directory, run the portal's own Validate (claude.ai/directory/manage →
-  Submit new → Plugin bundle, then Exit without submitting). `--profile directory` locally is a subset: it can't see
-  the organization's tier and passed a version the portal refused. Rules and sources: `docs/claude-plugin-requirements.md`.
-- Deploy the preview from a clean worktree: `scripts/enable-live-preview.sh` uploads the working tree, including
-  another session's uncommitted edits.
-  `scripts/deploy-preview.sh` does that and points https://threadreceipt-preview.vercel.app (protected) at it. A push
-  to `main` deploys production (public, samples only).
+- Deploy a preview only with `scripts/deploy-preview.sh`: it deploys HEAD from a clean worktree, always
+  `--target preview`. A bare `vercel deploy` can reach production, and `scripts/enable-live-preview.sh` uploads the
+  working tree, including another session's uncommitted edits. A push to `main` deploys production (public; real
+  links run there under the shared $5/month X cap), so coordinate before pushing.
 
 ## Architecture
 
@@ -80,25 +84,10 @@ No transport holds conversion logic.
 - **Web** (`apps/web`) imports `threadreceipt` from the built `dist`, so build the core before typechecking or
   running the web app. `lib/convert.ts` picks a source: samples come from fixture recordings, other links go through
   `lib/live.ts`. That module guards live calls with a kill switch, a per-IP limit and a USD budget that reserves the
-  worst case first (ADR 0004). `app/actions.ts` and `app/api/mcp/route.ts` both go through `convertUrl` and
-  `liveGate`. `test/parity.test.ts` checks that the site and the CLI return the same items and text for every
-  sample.
+  worst case first (ADR 0004, which also covers the shared Upstash counter). `app/actions.ts` and
+  `app/api/mcp/route.ts` both go through `convertUrl` and `liveGate`. `test/parity.test.ts` checks that the site and
+  the CLI return the same items and text for every sample. Analytics and consent: ADR 0008.
 - **Fixtures**: `fixtures/author.ts` writes the recordings and `manifest.json` (expected status, reasons and items, in
   dev and held-out splits). `fixtures/gold/` is checked by `render.test.ts` and the eval. `fixtures.test.ts` checks
   the shape against the X OpenAPI schema, and `eval-offline.ts` scores the manifest against the committed baseline
   (ADR 0006).
-
-## Agent skills
-
-### Issue tracker
-
-Issues and specs are local Markdown files under `.scratch/<feature>/` (no remote yet). See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
-`docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one root `GLOSSARY.md` plus `docs/adr/`, both created when first needed. See `docs/agents/domain.md`.

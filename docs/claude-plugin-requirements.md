@@ -289,7 +289,8 @@ nothing to report"), while the portal still refused the same version. So a pass 
   so assume the portal is the authority.
 
 Run both before any directory change: `claude plugin validate ./plugins/threadreceipt --strict --profile directory`, then the
-portal's **Validate**. A portal report applies to one commit only.
+portal's **Validate** (claude.ai/directory/manage → Submit new → Plugin bundle, then Exit without submitting). A portal report
+applies to one commit only.
 
 ---
 
