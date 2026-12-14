@@ -6339,14 +6339,7 @@ function xApiSource(token, options = {}) {
 		})
 	};
 }
-// packages/core/src/mcp.ts
-const MCP_SERVER_VERSION = "0.2.0";
-const PROTOCOLS = [
-	"2025-11-25",
-	"2025-06-18",
-	"2025-03-26",
-	"2024-11-05"
-];
+// packages/core/src/tool.ts
 const READ_POST_TOOL = {
 	name: "read_post",
 	title: "Read an X post or thread",
@@ -6377,6 +6370,14 @@ const READ_POST_TOOL = {
 		openWorldHint: true
 	}
 };
+// packages/core/src/mcp.ts
+const MCP_SERVER_VERSION = "0.2.0";
+const PROTOCOLS = [
+	"2025-11-25",
+	"2025-06-18",
+	"2025-03-26",
+	"2024-11-05"
+];
 const NO_TOKEN = "No X API token is set. In Claude Code: /plugin, then threadreceipt, then Configure, and enter an official X API bearer token. Never paste it into the chat.";
 /** One tool call. Exported for tests; the token is passed in, never read from the arguments. */
 async function readPost(args, token, fetchImpl) {

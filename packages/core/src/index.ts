@@ -6,6 +6,7 @@ export { MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES, MAX_THREAD_REQUESTS } from './lim
 export { HINTS, type Hint, REASONS, type Reason, reasonText, STATUSES, type Status, statusFor } from './reasons.ts'
 export { render } from './render.ts'
 export { type Recording, recordedSource, X_API_QUERY, xApiSource } from './sources.ts'
+export { READ_POST_TOOL } from './tool.ts'
 export type {
   Author,
   Block,

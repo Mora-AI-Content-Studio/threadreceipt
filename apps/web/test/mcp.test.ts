@@ -1,4 +1,5 @@
 // The remote MCP endpoint, called the way an MCP client calls it (JSON-RPC over Streamable HTTP).
+import { READ_POST_TOOL } from 'threadreceipt'
 import { describe, expect, it } from 'vitest'
 import { POST } from '../app/api/mcp/route'
 import { convertUrl } from '../lib/convert'
@@ -37,6 +38,22 @@ describe('MCP endpoint', () => {
     const { body } = await rpc('tools/list', {}, 2)
     expect(body.result.tools.map((t: { name: string }) => t.name)).toEqual(['read_post'])
     expect(body.result.tools[0].annotations.readOnlyHint).toBe(true)
+  })
+
+  it("lists the same tool as the plugin's local server", async () => {
+    await rpc('initialize', init)
+    const { body } = await rpc('tools/list', {}, 2)
+    const tool = body.result.tools[0]
+    expect(tool.title).toBe(READ_POST_TOOL.title)
+    expect(tool.description).toBe(READ_POST_TOOL.description)
+    expect(tool.annotations).toEqual(READ_POST_TOOL.annotations)
+    expect([...tool.inputSchema.required].sort()).toEqual([...READ_POST_TOOL.inputSchema.required].sort())
+    for (const [key, want] of Object.entries(READ_POST_TOOL.inputSchema.properties)) {
+      expect(tool.inputSchema.properties[key], key).toMatchObject(want)
+    }
+    expect(Object.keys(tool.inputSchema.properties).sort()).toEqual(
+      Object.keys(READ_POST_TOOL.inputSchema.properties).sort(),
+    )
   })
 
   it('converts a synthetic sample and returns the same Markdown as the site', async () => {
