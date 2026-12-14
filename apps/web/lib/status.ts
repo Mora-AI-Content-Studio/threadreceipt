@@ -4,12 +4,46 @@ type Tone = 'success' | 'warning' | 'danger' | 'neutral'
 type AlertTone = 'info' | 'warning' | 'danger'
 
 /** How each status looks on the page (docs/design/page-plan.md). Status colours mean status only. */
-export const STATUS_VIEW: Record<Status, { label: string; badge: Tone; alert: AlertTone | null; title: string }> = {
-  complete: { label: 'Complete', badge: 'success', alert: null, title: 'Everything in scope was retrieved' },
-  partial: { label: 'Partial', badge: 'warning', alert: 'warning', title: 'Some of the source is missing' },
-  unknown: { label: 'Not verified', badge: 'neutral', alert: 'info', title: 'This may not be the whole source' },
-  unavailable: { label: 'Unavailable', badge: 'danger', alert: 'danger', title: 'Nothing could be retrieved' },
-  user_supplied: { label: 'Pasted text', badge: 'neutral', alert: 'info', title: 'Pasted text, not checked against X' },
+/** `description` is the longer explanation the page's status list and the Markdown version both show. */
+export const STATUS_VIEW: Record<
+  Status,
+  { label: string; badge: Tone; alert: AlertTone | null; title: string; description: string }
+> = {
+  complete: {
+    label: 'Complete',
+    badge: 'success',
+    alert: null,
+    title: 'Everything in scope was retrieved',
+    description: 'The post came back whole. Only single posts can be complete.',
+  },
+  partial: {
+    label: 'Partial',
+    badge: 'warning',
+    alert: 'warning',
+    title: 'Some of the source is missing',
+    description: 'Some posts are missing. The result lists which, and why.',
+  },
+  unknown: {
+    label: 'Not verified',
+    badge: 'neutral',
+    alert: 'info',
+    title: 'This may not be the whole source',
+    description: 'X search can miss replies, so a thread may be whole but cannot be proven whole.',
+  },
+  unavailable: {
+    label: 'Unavailable',
+    badge: 'danger',
+    alert: 'danger',
+    title: 'Nothing could be retrieved',
+    description: 'Nothing came back. The result says why: deleted, protected or rate limited.',
+  },
+  user_supplied: {
+    label: 'Pasted text',
+    badge: 'neutral',
+    alert: 'info',
+    title: 'Pasted text, not checked against X',
+    description: 'Text you supplied, not checked against X.',
+  },
 }
 
 const KIND: Record<IngestResult['kind'], string> = { post: 'Post', thread: 'Thread', article: 'Article', text: 'Text' }

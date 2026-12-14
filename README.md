@@ -21,8 +21,7 @@ export X_BEARER_TOKEN=...
 npx threadreceipt https://x.com/user/status/123
 ```
 
-Or try it without a token on the website, [threadreceipt.vercel.app](https://threadreceipt.vercel.app), with sample
-posts.
+Or try it without a token on the website, [threadreceipt.com](https://threadreceipt.com), with sample posts.
 
 ## What the status means
 
@@ -107,10 +106,22 @@ Setup, troubleshooting and updates: [`plugins/threadreceipt/README.md`](./plugin
 
 ## Website
 
-[threadreceipt.vercel.app](https://threadreceipt.vercel.app) (source in `apps/web`): paste a link, see the status,
-copy or download Markdown or JSON. It also serves a remote MCP endpoint, `/api/mcp`. Real posts are converted only
-while the host has live conversion switched on, within a spend budget and a per-visitor limit; otherwise it converts
-sample posts.
+[threadreceipt.com](https://threadreceipt.com) (source in `apps/web`): paste a link, see the status, copy or download
+Markdown or JSON. Real posts are converted only while the host has live conversion switched on, within a spend budget
+and a per-visitor limit; otherwise it converts sample posts.
+
+For agents, the site also serves:
+
+- **Link swap.** Replace `x.com` or `twitter.com` in a post link with `threadreceipt.com` and fetch it: you get the
+  Markdown, with the status in the `X-Threadreceipt-Status` header. Add `?thread=1` for the author's thread or
+  `?format=json` for JSON. Sample posts always work; other posts need the host's `LIVE_LINK_SWAP` switch as well
+  (ADR 0009). Search crawlers are kept off these links by `robots.txt`; they are never cached or indexed.
+- **Remote MCP** at `/api/mcp`, one tool, `read_post`.
+- **`/llms.txt`**, a short guide for agents, and **`/index.md`**, the page as Markdown (also served for `/` when the
+  request accepts `text/markdown`).
+
+Running your own copy: set `NEXT_PUBLIC_SITE_URL` to its address, and `SITE_REDIRECT_HOSTS` to any old hosts that
+should redirect there.
 
 ## If something goes wrong
 

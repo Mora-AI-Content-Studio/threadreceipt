@@ -8,7 +8,7 @@ import './globals.css'
 import { GoogleAnalytics } from '@/components/analytics/google-analytics'
 import { CookieConsent } from '@/components/cookie-consent'
 import { GA_MEASUREMENT_ID } from '@/lib/analytics'
-import { SITE_URL } from '@/lib/site'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
 // Valley Sans (SIL Open Font Licence), the brand face for headlines and text. See threadreceipt-brand/brand.json.
 const valley = localFont({
@@ -20,26 +20,27 @@ const valley = localFont({
   display: 'swap',
 })
 
-const DESCRIPTION =
-  'Turn an X post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.'
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'threadreceipt: X posts to Markdown, with an honest status', template: '%s · threadreceipt' },
-  description: DESCRIPTION,
-  applicationName: 'threadreceipt',
-  alternates: { canonical: '/' },
+  title: {
+    default: 'threadreceipt: X (Twitter) posts and threads to Markdown, with an honest status',
+    template: '%s · threadreceipt',
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // The same page as Markdown, for agents (also served for `/` with Accept: text/markdown).
+  alternates: { canonical: '/', types: { 'text/markdown': '/index.md' } },
   openGraph: {
     type: 'website',
     url: '/',
     siteName: 'threadreceipt',
     title: 'threadreceipt: a receipt for every thread',
-    description: DESCRIPTION,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: 'summary_large_image',
     title: 'threadreceipt: a receipt for every thread',
-    description: DESCRIPTION,
+    description: SITE_DESCRIPTION,
   },
 }
 

@@ -1,3 +1,28 @@
-// The site's public address, for absolute links in the sitemap and robots file. Set NEXT_PUBLIC_SITE_URL for a
-// custom domain.
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://threadreceipt.vercel.app'
+// The site's public address and the words that describe it, in one place for the page, the metadata, the manifest
+// and the Markdown served to agents. A fork sets NEXT_PUBLIC_SITE_URL to its own address.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://threadreceipt.com').replace(/\/+$/, '')
+export const SITE_HOST = new URL(SITE_URL).host
+
+export const SITE_NAME = 'threadreceipt'
+export const REPO = 'https://github.com/Mora-AI-Content-Studio/threadreceipt'
+export const NPM = 'https://www.npmjs.com/package/threadreceipt'
+
+/** One description: the meta description, the JSON-LD, the manifest and llms.txt all use it. */
+export const SITE_DESCRIPTION =
+  'Turn an X (Twitter) post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.'
+
+/** What the tool refuses to do. The page and the Markdown version both list these. */
+export const NEVER = [
+  'Fill a missing post with generated text.',
+  'Use session cookies or unofficial endpoints. It reads X only through the official API.',
+  "Call a result complete when it can't check.",
+] as const
+
+/**
+ * Hosts that permanently redirect to SITE_URL, such as the old vercel.app address or the www name. Comma separated, set
+ * at build time; empty in a fork or a local build, so nothing redirects there.
+ */
+export const REDIRECT_HOSTS = (process.env.SITE_REDIRECT_HOSTS ?? '')
+  .split(',')
+  .map((h) => h.trim().toLowerCase())
+  .filter((h) => h && h !== SITE_HOST)

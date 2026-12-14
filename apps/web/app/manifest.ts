@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next'
+import { SITE_DESCRIPTION } from '@/lib/site'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'threadreceipt',
     short_name: 'threadreceipt',
-    description:
-      'Turn an X post or thread into Markdown or JSON for an agent, with a status that says what is missing.',
+    description: SITE_DESCRIPTION,
     start_url: '/',
     display: 'standalone',
     background_color: '#fffaea',

@@ -9,23 +9,22 @@ import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { convertUrl, SAMPLES } from '@/lib/convert'
 import { liveConfigured } from '@/lib/live'
-import { SITE_URL } from '@/lib/site'
+import { NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
 
 // Structured data for search engines: what the tool is and where its source lives. Facts only, no ratings.
 const STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'threadreceipt',
-  url: SITE_URL,
-  description:
-    'Turn an X post or thread into Markdown or JSON for an agent, and see whether it is the whole source or what is missing.',
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  description: SITE_DESCRIPTION,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Any',
   isAccessibleForFree: true,
   license: 'https://opensource.org/licenses/MIT',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  sameAs: ['https://github.com/Mora-AI-Content-Studio/threadreceipt', 'https://www.npmjs.com/package/threadreceipt'],
+  sameAs: [REPO, NPM],
 }).replace(/</g, '\\u003c')
 
 import styles from './page.module.css'
@@ -33,34 +32,28 @@ import styles from './page.module.css'
 // Reads the live switch at request time, so turning LIVE_CONVERSION off and redeploying takes effect at once.
 export const dynamic = 'force-dynamic'
 
-const REPO = 'https://github.com/Mora-AI-Content-Studio/threadreceipt'
-
 // A key, not a result: one cell per post, a dashed cell for a post that is missing, and the cells spelled out in words
-// beside them so the row can't be read as something the visitor ran. Wording follows the README's status list.
+// beside them so the row can't be read as something the visitor ran. The wording is STATUS_VIEW's, shared with /index.md.
 const LABELS = [
   {
     status: 'complete',
     cells: ['on'],
     key: '1 of 1 post',
-    text: 'The post came back whole. Only single posts can be complete.',
   },
   {
     status: 'partial',
     cells: ['on', 'on', 'gap'],
     key: '2 of 3 posts, 1 missing',
-    text: 'Some posts are missing. The result lists which, and why.',
   },
   {
     status: 'unknown',
     cells: ['on', 'on', 'on', 'maybe'],
     key: '3 posts, maybe more',
-    text: 'X search can miss replies, so a thread may be whole but cannot be proven whole.',
   },
   {
     status: 'unavailable',
     cells: ['gap'],
     key: 'No posts',
-    text: 'Nothing came back. The result says why: deleted, protected or rate limited.',
   },
 ] as const
 
@@ -136,8 +129,8 @@ export default async function Page() {
             <>
               <h1 className={styles.title}>Turn an X post into Markdown</h1>
               <p className={styles.lede}>
-                Paste a link to a post or thread. You get Markdown or JSON for your agent, with a status that says
-                whether any posts are missing.
+                Paste a link to an X (Twitter) post or thread. You get Markdown or JSON for your agent, with a status
+                that says whether any posts are missing.
               </p>
             </>
           }
@@ -169,7 +162,7 @@ export default async function Page() {
                     <span className={styles.keyText}>{l.key}</span>
                   </div>
                   <h3>{STATUS_VIEW[l.status].label}</h3>
-                  <p>{l.text}</p>
+                  <p>{STATUS_VIEW[l.status].description}</p>
                 </li>
               ))}
             </ul>
@@ -236,9 +229,9 @@ export default async function Page() {
                 <figcaption className={styles.credit}>Print Fanciers, Félix Vallotton, 1892</figcaption>
               </figure>
               <ul>
-                <li>Fill a missing post with generated text.</li>
-                <li>Use session cookies or unofficial endpoints. It reads X only through the official API.</li>
-                <li>Call a result complete when it can&apos;t check.</li>
+                {NEVER.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
               </ul>
             </div>
           </section>
@@ -255,6 +248,7 @@ export default async function Page() {
         links={[
           { label: 'Statuses', href: '#statuses' },
           { label: 'Command line', href: '#use' },
+          { label: 'For agents', href: '/llms.txt' },
           { label: 'GitHub', href: REPO, external: true },
         ]}
         legal={[]}

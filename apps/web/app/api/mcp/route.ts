@@ -4,6 +4,7 @@ import { createMcpHandler } from 'mcp-handler'
 import { z } from 'zod'
 import { type ConvertState, convertUrl } from '@/lib/convert'
 import { liveGate } from '@/lib/live'
+import { clientIp } from '@/lib/request'
 
 const NOT_CONVERTED: Record<Exclude<ConvertState['kind'], 'result' | 'input-error'>, string> = {
   'live-off': 'Live conversion is off on this server. Run the threadreceipt CLI with your own X API key instead.',
@@ -13,12 +14,8 @@ const NOT_CONVERTED: Record<Exclude<ConvertState['kind'], 'result' | 'input-erro
   idle: 'Give an x.com or twitter.com post link.',
 }
 
-function clientIp(request: Request): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'local'
-}
-
 function handlerFor(request: Request) {
-  const ip = clientIp(request)
+  const ip = clientIp(request.headers)
   return createMcpHandler((server) => {
     server.registerTool(
       'read_post',
