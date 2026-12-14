@@ -57,3 +57,4 @@ Each row is one reviewer, so a one-point difference is noise. Compare runs only 
 
 The 0 to 2 scale has saturated at 8 over five runs, while the findings kept changing. Read the findings, not the
 total, until the scale is finer (for example, seconds to answer question 3).
+| r5 real | 2026-12-13 | 381cd1c rebuilt page (not pushed) | 8 | Green tick beside "Partial"; result pill missing its status mark |
