@@ -33,7 +33,7 @@ first, then act (exit codes are the command's):
 |---|---|---|
 | 0 | `complete` | Use the text. Everything in scope was retrieved. |
 | 3 | `partial` | Use it, and tell the user what is missing (the `reasons` lines say what). Don't fill the gaps. |
-| 3 | `unknown` | Use it, and say it may not be the whole source. The best a thread can get: X search can miss posts, so a thread is never `complete`. |
+| 3 | `unknown` | Use it, and say it may not be the whole source. Anything read through FxTwitter (`retrieved_from: fxtwitter`) is at most this, and so is a thread: X search can miss posts. |
 | 3 | `user_supplied` | The text was pasted, not fetched. Treat it as unverified. |
 | 4 | `unavailable` | Nothing was retrieved. Tell the user why (the reason line), and don't guess the content. |
 | 2 | | Bad link or bad option. The message says which. |

@@ -12,7 +12,7 @@ Every result has a status:
 
 | Status | Meaning | Exit code |
 |---|---|---|
-| `complete` | Everything in scope was retrieved (single posts only) | 0 |
+| `complete` | Everything in scope was retrieved from X itself (single posts read with a token only) | 0 |
 | `partial` | Something is known to be missing; the reasons say what | 3 |
 | `unknown` | It may be whole, but there's no way to check: read through FxTwitter, or a thread (X search can miss posts) | 3 |
 | `unavailable` | Nothing was retrieved (deleted, protected, rate limited, bad key) | 4 |

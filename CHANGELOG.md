@@ -5,6 +5,9 @@ changelog: [`plugins/threadreceipt/CHANGELOG.md`](./plugins/threadreceipt/CHANGE
 
 ## 0.4.0 (2026-12-13)
 
+- **Changed default (breaking for token users):** with `X_BEARER_TOKEN` set, a single post is now read through
+  FxTwitter first, so it comes back `unknown` (exit 3) where it used to be `complete` (exit 0). Use `--source x` for
+  the old behaviour. The MCP server and plugin have no such switch yet.
 - No X account needed. Posts and articles are read through FxTwitter (`api.fxtwitter.com`, free, no key) by default.
   With `X_BEARER_TOKEN` set, the official X API is the fallback when FxTwitter can't find or read a post, and reads
   threads. `--source auto|x|fxtwitter` chooses (`x` is the old behaviour). The token is sent only to `api.x.com`.

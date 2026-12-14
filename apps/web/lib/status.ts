@@ -14,7 +14,8 @@ export const STATUS_VIEW: Record<
     badge: 'success',
     alert: null,
     title: 'Everything in scope was retrieved',
-    description: 'The post came back whole. Only single posts can be complete.',
+    description:
+      'The post came back whole from X itself. Only single posts read through the official X API can be complete.',
   },
   partial: {
     label: 'Partial',
@@ -28,7 +29,8 @@ export const STATUS_VIEW: Record<
     badge: 'neutral',
     alert: 'info',
     title: 'This may not be the whole source',
-    description: 'X search can miss replies, so a thread may be whole but cannot be proven whole.',
+    description:
+      'It may be whole but cannot be checked: it was read through FxTwitter rather than X, or it is a thread, and X search can miss replies.',
   },
   unavailable: {
     label: 'Unavailable',

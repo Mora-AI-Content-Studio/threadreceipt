@@ -10,8 +10,15 @@ the JSON and the page's reading view; articles keep headings, lists, code and in
 `--source auto|x|fxtwitter`, MCP and plugin token optional, the site FxTwitter first and unmetered with X behind the
 existing gate. Evals: 78 fixtures (F01 to F10 in FxTwitter's real shape, V01 official media), 78/78 status and
 reasons, 14/14 gold, 0 false completes; `pnpm eval:parity` (free, FxTwitter against the saved official responses,
-raw fields and whole pipeline) 13/13. Checks: `pnpm check` (589 tests), e2e 122 including an article read through an
-FxTwitter stand-in with its images shown. Versions: npm 0.4.0, plugin 0.3.0, bundle rebuilt. Commit 2ddaaea, local.
+raw fields and whole pipeline) 13/13. A fresh Opus trust-boundary review found no security hole (token isolation,
+status honesty, output injection, budget gate all held) and five correctness bugs, fixed red-first in 4c7a51d
+(article link offsets in code points, unsafe link URLs, article images matched only to the article's own media,
+tombstoned quotes, base-URL errors). Live check, free: the founder's link with no token returns `partial`
+(`third_party_unverified`, `media_linked`) with the post's video, the quoted author, the quoted article's title and
+text, and its 4 images in place. Checks: `pnpm check` (596 tests), e2e 122 including an article read through an
+FxTwitter stand-in with its images shown. Versions: npm 0.4.0, plugin 0.3.0, bundle rebuilt. Local commits, not
+pushed. Breaking for token users: auto mode makes a single post `unknown` where it was `complete`; `--source x` on
+the CLI restores it, the MCP server and plugin have no switch yet.
 Not done: a paid call to confirm the new official media expansions on a real post (about $0.03, needs approval);
 FxTwitter's thread endpoint; the 50-post parity bar that could let FxTwitter results reach `complete`; plugin evals
 not rerun after the skill change (about $6, needs approval). Open risk: directory policy 3.F on hosts the plugin

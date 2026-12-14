@@ -37,7 +37,8 @@ npx threadreceipt https://x.com/user/status/123 --thread
 Most X-to-Markdown tools return whatever they get: when a thread search fails or an article comes back as a preview,
 the output looks the same as a full one. threadreceipt labels every result:
 
-- **complete**: everything in scope was retrieved (single posts only; threads and articles can't be proven whole);
+- **complete**: everything in scope was retrieved from X itself (single posts read through the official API only;
+  threads, articles and anything read through FxTwitter can't be proven whole);
 - **partial**: something is known to be missing, and the result says what;
 - **not verified** (`unknown`): it may be whole, but there's no way to check. A thread is never better than this,
   because X search can miss a post that nothing else points to, and neither is anything read through FxTwitter,

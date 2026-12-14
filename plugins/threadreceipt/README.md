@@ -62,7 +62,7 @@ Configure. Never paste it into the chat.
 
 | Status | Meaning | What Claude does |
 |---|---|---|
-| complete | Everything in scope was retrieved (single posts only) | Uses the text |
+| complete | Everything in scope was retrieved from X itself (single posts read with a token only) | Uses the text |
 | partial | Something is known to be missing | Uses the text and says what is missing |
 | not verified (`unknown`) | It may be whole but can't be checked: read through FxTwitter, or a thread (X search can miss posts) | Says it may not be the whole source |
 | unavailable | Nothing was retrieved (deleted, protected, rate limited) | Says why, and doesn't guess the content |
