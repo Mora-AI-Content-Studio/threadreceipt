@@ -54,7 +54,8 @@ passed only to the plugin's local server. Change it later in `/plugin`, threadre
 the chat.
 
 No token? Save the API response yourself and ask Claude to read the file; results from a file are never marked
-complete.
+complete. Or use the hosted server instead of the plugin, which reads X with the site's token within a shared daily
+budget: `claude mcp add --transport http threadreceipt https://threadreceipt.com/api/mcp`.
 
 ## What the statuses mean
 
@@ -91,7 +92,9 @@ prove a thread is whole from search. threadreceipt says so instead of guessing.
 the post.
 
 **Can I use it outside Claude Code?** Yes: `npx threadreceipt <link>` on the command line (npm package
-`threadreceipt`). The package's next release, 0.2.0, adds `threadreceipt-mcp`, the same server for any MCP client.
+`threadreceipt`), `threadreceipt-mcp` from the same package (the same server, for any MCP client), or the hosted server
+at `https://threadreceipt.com/api/mcp`. An agent that can only fetch web pages can swap `x.com` for `threadreceipt.com`
+in a post link; see [threadreceipt.com/llms.txt](https://threadreceipt.com/llms.txt).
 
 ## Updates
 

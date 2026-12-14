@@ -84,9 +84,44 @@ Exit codes: 0 complete, 3 partial, not verified or pasted, 4 unavailable, 2 bad 
 `--import` takes the raw JSON from `GET /2/tweets/:id` or a recording that includes a thread search; imported
 results are never marked complete.
 
-**MCP server.** The next release (0.2.0) adds `threadreceipt-mcp`, a local MCP server for any MCP client with one
-tool, `read_post`. Until it is on npm, build it from a clone: `pnpm install && pnpm build`, then run
-`node packages/core/dist/mcp.js`.
+## MCP server
+
+One read-only tool, `read_post` (`url`, optional `thread`, optional `format`: `markdown` or `json`). Two ways to run
+it; both return what the command line returns.
+
+**Hosted, no token.** `https://threadreceipt.com/api/mcp` (streamable HTTP). It reads X with the site's token, within
+the site's shared spend budget and a per-address limit, so it can say the budget is used up.
+
+```bash
+claude mcp add --transport http threadreceipt https://threadreceipt.com/api/mcp
+```
+
+Other clients that take a server URL:
+
+```json
+{ "mcpServers": { "threadreceipt": { "url": "https://threadreceipt.com/api/mcp" } } }
+```
+
+**Local, your token.** `threadreceipt-mcp` from the npm package (0.2.0 or later), over stdio. It calls only
+`api.x.com`, from your machine.
+
+```bash
+claude mcp add threadreceipt -e X_BEARER_TOKEN=... -- npx -y -p threadreceipt threadreceipt-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "threadreceipt": {
+      "command": "npx",
+      "args": ["-y", "-p", "threadreceipt", "threadreceipt-mcp"],
+      "env": { "X_BEARER_TOKEN": "..." }
+    }
+  }
+}
+```
+
+In Claude Code, the plugin below sets up the local server and a skill for you.
 
 ## Claude Code plugin
 
@@ -116,7 +151,7 @@ For agents, the site also serves:
   Markdown, with the status in the `X-Threadreceipt-Status` header. Add `?thread=1` for the author's thread or
   `?format=json` for JSON. Sample posts always work; other posts need the host's `LIVE_LINK_SWAP` switch as well
   (ADR 0009). Search crawlers are kept off these links by `robots.txt`; they are never cached or indexed.
-- **Remote MCP** at `/api/mcp`, one tool, `read_post`.
+- **Remote MCP** at `/api/mcp`, one tool, `read_post` (see MCP server above).
 - **`/llms.txt`**, a short guide for agents, and **`/index.md`**, the page as Markdown (also served for `/` when the
   request accepts `text/markdown`).
 
@@ -130,7 +165,8 @@ should redirect there.
 | `auth_failed` | The token is wrong or revoked. Make a new one at console.x.com. |
 | `quota_exhausted` or `rate_limited` | Your X credits or rate limit ran out. Wait, or add credits. |
 | `not_authorized` | The post is from a protected account; the API can't read it. |
-| `npx: command not found: threadreceipt-mcp` | That command arrives in 0.2.0; see Command line above. |
+| `npx: command not found: threadreceipt-mcp` | Use `npx -y -p threadreceipt threadreceipt-mcp` (the package name differs from the command), version 0.2.0 or later. |
+| The hosted server or link swap says the budget is used up | The site's shared X budget is spent for the day or month. Use the local server or the command line with your own token. |
 
 More, for the plugin: [`plugins/threadreceipt/README.md`](./plugins/threadreceipt/README.md#if-something-goes-wrong).
 

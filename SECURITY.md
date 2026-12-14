@@ -34,7 +34,9 @@ version.
 - The website takes no keys from visitors and stores nothing. When live conversion is on, it converts real posts
   with the project's own token, held as a server secret. Live conversion runs only when it is switched on and a token
   is set, with a per-visitor limit per minute and a total spend budget: each X call reserves its worst-case cost
-  before it runs and is refused if that could cross the budget. The MCP endpoint `/api/mcp` goes through the same
-  check.
-- The spend budget is counted per server process, so on a serverless host it limits a burst rather than the total.
-  Keep live conversion off, or the deployment protected, until the budget is held in a shared store.
+  before it runs and is refused if that could cross the budget. The MCP endpoint `/api/mcp` and the link swap
+  (`/<handle>/status/<id>`, which also needs `LIVE_LINK_SWAP`) go through the same check. Link-swap answers are never
+  cached or indexed, and HEAD requests or loads from inside another page convert samples only (ADR 0009).
+- On a serverless host the spend budget must be one shared counter: the site uses an Upstash Redis store across all
+  instances (ADR 0004), and on Vercel without that store live conversion stays off. Without a host like that, the
+  budget is counted per server process and limits a burst rather than the total.
