@@ -28,6 +28,7 @@ artifacts/fx-raw/
 artifacts/screens/web/*preview*
 audit/spend-ledger.jsonl
 
-# Plugin eval run output (model transcripts, reports)
+# Plugin eval run output (model transcripts, reports), and the dereferenced eval root they run on
+evals/.run/
 evals/threadreceipt/cases/results/
 !plugins/threadreceipt/dist/
