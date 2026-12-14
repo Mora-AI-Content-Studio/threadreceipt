@@ -8,10 +8,13 @@
     "x",
     "twitter",
     "thread",
+    "twitter-thread",
     "markdown",
     "json",
     "agent",
+    "llm",
     "mcp",
+    "mcp-server",
     "claude"
   ],
   "repository": {
@@ -19,7 +22,7 @@
     "url": "git+https://github.com/Mora-AI-Content-Studio/threadreceipt.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt#readme",
+  "homepage": "https://threadreceipt.com",
   "bugs": {
     "url": "https://github.com/Mora-AI-Content-Studio/threadreceipt/issues"
   },
