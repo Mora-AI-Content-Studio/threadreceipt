@@ -2,7 +2,7 @@
 // Synthetic samples always convert from their recordings. Other post links go to X only through the live provider
 // the server action passes in (lib/live.ts: key, budget, rate limit, kill switch); without it they return
 // `live-off`. Kept free of Next imports so the parity test can call it directly.
-import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render, type XSource } from 'threadreceipt'
+import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render } from 'threadreceipt'
 import a01 from '../../../fixtures/recordings/A01.json'
 import a05 from '../../../fixtures/recordings/A05.json'
 import e01 from '../../../fixtures/recordings/E01.json'
@@ -10,6 +10,7 @@ import i01 from '../../../fixtures/recordings/I01.json'
 import p02 from '../../../fixtures/recordings/P02.json'
 import p05 from '../../../fixtures/recordings/P05.json'
 import t31 from '../../../fixtures/recordings/T31.json'
+import type { LiveGate } from './live'
 
 export type Sample = { id: string; label: string; url: string; thread: boolean; recording: unknown }
 
@@ -87,9 +88,7 @@ export type ConvertState =
   | { kind: 'error'; url: string }
 
 /** How a non-sample link reaches X. Provided by the server action (lib/live.ts); absent means live is off. */
-export type LiveProvider = () =>
-  | { ok: true; source: XSource; budgetHit?: () => boolean; storeDown?: () => boolean }
-  | { ok: false; reason: 'off' | 'budget' | 'rate' }
+export type LiveProvider = () => LiveGate
 
 export async function convertUrl(
   rawUrl: string,
@@ -131,10 +130,11 @@ export async function convertUrl(
           return { kind: 'live-off', url, id: identity.id }
         }
         result = await ingest({ url }, { ...options, source: gate.source })
-        // The spend store couldn't be reached: nothing was sent to X unmetered, and it isn't the budget running out.
-        if (gate.storeDown?.()) return { kind: 'error', url }
-        // The budget ran out part-way: say so, rather than let a refused call read as X's rate limit.
-        if (gate.budgetHit?.()) return { kind: 'budget-used', url }
+        // A refused call answered ingest with a stand-in, so show why it was refused, not the result. The spend store
+        // being unreachable is an error (nothing reached X unmetered); the budget running out part-way is budget-used.
+        const refused = gate.refusal()
+        if (refused === 'store-down') return { kind: 'error', url }
+        if (refused === 'budget') return { kind: 'budget-used', url }
       }
     }
     return {

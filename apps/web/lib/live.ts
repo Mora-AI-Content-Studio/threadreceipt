@@ -4,7 +4,7 @@
 //   request ─▶ kill switch (LIVE_CONVERSION !== 'on', or no token)        ─▶ off
 //           ─▶ per-IP limit (LIVE_PER_IP_PER_MIN, default 5)              ─▶ rate-limited
 //           ─▶ spend budget in USD                                       ─▶ budget-used
-//           ─▶ xApiSource(token, search page 25), each call metered:
+//           ─▶ xApiSource(token, search page 25), each call metered (lib/metering.ts):
 //                reserve its worst-case cost first (refused if it could cross the budget),
 //                then settle at the billed cost, or at the worst case if the call failed or can't be read.
 //
@@ -17,10 +17,11 @@
 //   only. On Vercel without the store, live is off: an instance-local budget can't hold on a public site.
 // Per-IP limits stay in memory: they limit a burst, and no visitor address is written anywhere.
 // The outer ceiling is still the X account's prepaid balance with auto-recharge off.
-import { billedUsd, type RawResponse, worstCaseUsd, type XSource, xApiSource } from 'threadreceipt'
+import { worstCaseUsd, type XSource, xApiSource } from 'threadreceipt'
+import { meteredSource, type Refusal, type SpendLedger } from './metering'
 
 export type LiveGate =
-  | { ok: true; source: XSource; budgetHit: () => boolean; storeDown: () => boolean }
+  | { ok: true; source: XSource; refusal: () => Refusal | null }
   | { ok: false; reason: 'off' | 'budget' | 'rate' }
 
 type Env = Record<string, string | undefined>
@@ -179,65 +180,35 @@ export function liveGate(
     // A configuration error (such as a wrong base URL) is not the visitor's to see: treat live as off.
     return { ok: false, reason: 'off' }
   }
-  let hit = false
-  let down = false
   // The month and day are fixed when the conversion starts, so its reserves and settles land on the same counters.
   const day = new Date(now).toISOString().slice(0, 10)
-  const keys = [spendKey(day.slice(0, 7)), spendKey(day)]
-  const capMicros = caps ? [toMicros(caps.monthly), toMicros(caps.daily)] : []
-  const sharedMetered = async (shared: SpendStore, worst: number, call: () => Promise<RawResponse>) => {
-    const worstMicros = toMicros(worst)
-    let reserved = false
-    try {
-      reserved = await shared.reserve(keys, worstMicros, capMicros)
-    } catch {
-      // The store couldn't be reached or answered oddly: no X call, and the visitor sees an error, not "budget used".
-      down = true
-      return { status: 429, body: { title: 'Budget' } } satisfies RawResponse
-    }
-    if (!reserved) {
-      hit = true
-      return { status: 429, body: { title: 'Budget' } } satisfies RawResponse
-    }
-    let res: RawResponse = { status: 599, body: null }
-    try {
-      res = await call()
-    } finally {
-      const billed = res.status === 200 ? billedUsd(res.body) : null
-      const actual = billed !== null && Number.isFinite(billed) && billed >= 0 ? toMicros(billed) : worstMicros
-      // A settle that fails keeps the worst case counted: over-counting is the safe side.
-      await shared.adjust(keys, actual - worstMicros).catch(() => {})
-    }
-    return res
-  }
-  const metered = async (worst: number, call: () => Promise<RawResponse>): Promise<RawResponse> => {
-    if (store) return sharedMetered(store, worst, call)
-    // Reserve synchronously, before any await, so concurrent conversions can't all pass the same check.
-    if (!(state.spentUsd + state.reservedUsd + worst <= budget)) {
-      hit = true
-      return { status: 429, body: { title: 'Budget' } }
-    }
-    state.reservedUsd += worst
-    let res: RawResponse = { status: 599, body: null }
-    try {
-      res = await call()
-    } finally {
-      state.reservedUsd -= worst
-      const billed = res.status === 200 ? billedUsd(res.body) : null
-      state.spentUsd += billed !== null && Number.isFinite(billed) ? billed : worst
-    }
-    return res
-  }
+  const ledger =
+    store && caps
+      ? sharedLedger(store, [spendKey(day.slice(0, 7)), spendKey(day)], [toMicros(caps.monthly), toMicros(caps.daily)])
+      : memoryLedger(budget)
+  const { source, refusal } = meteredSource(base, ledger, SITE_SEARCH_PAGE)
+  return { ok: true, source, refusal }
+}
+
+/** The shared store as a ledger: every reserve and settle lands on this month's and today's counters. */
+function sharedLedger(store: SpendStore, keys: string[], capMicros: number[]): SpendLedger {
   return {
-    ok: true,
-    budgetHit: () => hit,
-    storeDown: () => down,
-    source: {
-      label: base.label,
-      trust: base.trust,
-      lookup: (id) => metered(worstCaseUsd(1), () => base.lookup(id)),
-      conversation: (rootId, handle, pageToken) =>
-        metered(worstCaseUsd(SITE_SEARCH_PAGE), () => base.conversation(rootId, handle, pageToken)),
+    reserve: (usd) => store.reserve(keys, toMicros(usd), capMicros),
+    settle: (reservedUsd, actualUsd) => store.adjust(keys, toMicros(actualUsd) - toMicros(reservedUsd)),
+  }
+}
+
+/** This process's total as a ledger. Reserve checks and adds synchronously, so concurrent conversions can't race. */
+function memoryLedger(budget: number): SpendLedger {
+  return {
+    reserve(usd) {
+      if (!(state.spentUsd + state.reservedUsd + usd <= budget)) return false
+      state.reservedUsd += usd
+      return true
+    },
+    settle(reservedUsd, actualUsd) {
+      state.reservedUsd -= reservedUsd
+      state.spentUsd += actualUsd
     },
   }
 }
