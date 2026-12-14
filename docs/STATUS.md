@@ -120,6 +120,15 @@ robots, sitemap, llms.txt, the swap with samples, MCP and old-host redirects, wi
 Google's favicon service still returns its default icon: it fills in after Google's first crawl. Also shipped
 elsewhere: profile README cards (jut147/jut147) and three Lab pages on justin-tomlinson.vercel.app.
 
+**Performance, Bing and listings (2026-12-14, late).** Lighthouse 12, local Chrome, against threadreceipt.com:
+desktop 100 in performance, accessibility, best practices and SEO; mobile performance 92 with LCP 3.3 s on the hero
+print, then 100 with LCP 1.6 s on three runs after 9cc0302 (hero `loading="eager"` and `fetchPriority="high"`
+instead of the deprecated `priority`; the first run was under machine load, so some of the gap may be noise).
+IndexNow: key file live, `pnpm indexnow` submitted the sitemap's URL (202 accepted, not a crawl). Search and AI
+visibility baseline in `docs/search-visibility-baseline.md` (named in none of four queries; competitors are found
+through directories). Ready-to-submit directory listings in `docs/listings.md`; each posts under the founder's
+account, so each waits for a yes.
+
 **WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
 1. ~~npm 0.2.0~~ done 2026-12-11: the founder added the trusted publisher; tag `v0.2.0` published through GitHub
    Actions with provenance (sigstore log 4343777642). Checked from an empty folder: `npx threadreceipt@0.2.0 --help`
