@@ -1,0 +1,105 @@
+import { type IngestResult, REASONS } from 'threadreceipt'
+import { STATUS_VIEW } from './status'
+
+/**
+ * The receipt on the result: what the agent gets, then what is missing. `ok` is something we have; `limit` is something
+ * threadreceipt never includes or cannot check (expected, the agent should know); `lost` is source that should be
+ * there and isn't. The words come from the core's reasons; this only orders them and names each one briefly.
+ */
+export type Level = 'ok' | 'limit' | 'lost'
+export type Row = { key: string; level: Level; title: string; detail: string }
+
+const LIMITS = new Set([
+  'media_not_included',
+  'poll_not_included',
+  'repost_not_expanded',
+  'article_structure_unavailable',
+  'article_text_unverified',
+  'import_unverified',
+])
+
+const SHORT: Record<string, string> = {
+  media_not_included: 'Images or video not included',
+  poll_not_included: 'Poll not included',
+  repost_not_expanded: 'Repost not expanded',
+  article_structure_unavailable: 'Article layout as plain text',
+  article_text_unverified: 'Article length not checked',
+  article_body_missing: 'Article text missing',
+  author_missing: 'Author missing',
+  quoted_post_unavailable: 'Quoted post missing',
+  text_truncated: 'Text cut short',
+  text_missing: 'Text missing',
+  thread_gap: 'A post is missing from the thread',
+  thread_truncated_by_limit: 'Thread is longer than the limit',
+  thread_start_unknown: 'Start of the thread not found',
+  thread_conversation_unknown: 'Thread could not be checked',
+  thread_continuation_unverified: 'Thread may continue',
+  thread_tail_unverified: 'Thread may continue',
+  thread_replies_unverified: 'Thread may have more replies',
+  thread_post_unplaced: 'A reply could not be placed',
+  thread_branched: 'Thread branches',
+  import_unverified: 'Imported file, not checked against X',
+}
+
+const handle = (h: string | null) => (h ? `@${h}` : 'an unknown author')
+
+export function receipt(r: IngestResult, reasonText: Record<string, string>): Row[] {
+  const rows: Row[] = []
+  const has = (code: string) => (r.reasons as readonly string[]).includes(code)
+  const first = r.items[0]
+  if (first) {
+    if (!has('text_truncated') && !has('text_missing')) {
+      rows.push(
+        r.items.length > 1
+          ? { key: 'text', level: 'ok', title: `${r.items.length} posts, in thread order`, detail: 'Word for word.' }
+          : {
+              key: 'text',
+              level: 'ok',
+              title: first.article ? 'Article text' : 'Post text, word for word',
+              detail: first.article?.title ? `"${first.article.title}"` : 'Links expanded to their full address.',
+            },
+      )
+    }
+    for (const item of r.items) {
+      const q = item.quoted
+      if (!q) continue
+      if (q.author.handle) {
+        rows.push({
+          key: `q-${q.id}`,
+          level: 'ok',
+          title: 'Quoted post and its author',
+          detail: handle(q.author.handle),
+        })
+      }
+      if (q.article && q.blocks.length) {
+        rows.push({
+          key: `qa-${q.id}`,
+          level: 'ok',
+          title: 'Quoted article text',
+          detail: q.article.title ? `"${q.article.title}"` : 'Untitled article',
+        })
+      }
+    }
+  }
+  for (const code of r.reasons) {
+    // Unknown-status reasons mean "not checked", not lost: the source may be whole.
+    const unchecked = REASONS.find((x) => x.code === code)?.status === 'unknown'
+    const level: Level = LIMITS.has(code) || unchecked ? 'limit' : 'lost'
+    rows.push({ key: code, level, title: SHORT[code] ?? reasonText[code] ?? code, detail: reasonText[code] ?? '' })
+  }
+  return rows
+}
+
+/** The status pill names the most serious gap, so it can be matched to its row at a glance. */
+export function pill(r: IngestResult, rows: Row[]): { tone: 'success' | 'warning' | 'neutral'; text: string } {
+  const label = STATUS_VIEW[r.status].label
+  const lost = rows.filter((x) => x.level === 'lost')
+  const limits = rows.filter((x) => x.level === 'limit')
+  const named = lost[0] ?? limits[0]
+  if (!named) return { tone: r.status === 'complete' ? 'success' : 'neutral', text: label }
+  const more = lost.length + limits.length - 1
+  return {
+    tone: lost.length ? 'warning' : 'neutral',
+    text: `${label}: ${named.title.toLowerCase()}${more > 0 ? ` and ${more} more` : ''}`,
+  }
+}

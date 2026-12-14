@@ -1,0 +1,81 @@
+.agent {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 760px;
+  margin: var(--space-6) 0 var(--space-8);
+}
+
+.agent p {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.tabs {
+  min-width: 0;
+}
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 760px;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.stepNo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.stepBody {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: 3px;
+}
+
+/* Commands wrap on phones instead of scrolling out of sight. */
+@media (max-width: 480px) {
+  .stepBody :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Touch screens: the tool-call row opens with a 44px target. */
+@media (pointer: coarse) {
+  .agent :global(button[aria-expanded]),
+  .agent :global(button[aria-label^="Copy"]) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

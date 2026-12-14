@@ -14,7 +14,20 @@ first. On the saved response every non-space character of the article's `plain_t
 162-character preview). Replaying the
 saved response, the link now returns the quoted author and the article text; status stays `partial` for the image and
 the article notes. Eval: 67 cases, 0 false completes. Plugin bundle rebuilt (`--check` clean); plugin version not bumped yet. Not committed yet. Web redesign:
-prototype at `/proposal` (uncommitted), founder approved Arc Pro; page work follows the core.
+prototype at `/proposal`, reviewed blind four times by the design session (notes under `artifacts/ux-review/`,
+uncommitted). Founder approved Arc Pro.
+
+**Web page redesign, 2026-12-13.** The page opens on one job: the link field and a quiet "Try an example" (the
+A05 sample, a post quoting an article). No sample chips, no thread checkbox and no preloaded result. Convert scrolls to
+the result and shows a loading line. The result leads with the author, a status pill naming the most serious gap, and
+a "What your agent gets" receipt (`apps/web/lib/receipt.ts`): ticks for what came back, grey for limits of what X
+shares or what can be checked, the warning mark for what X didn't send, each with the core's reason text. "Copy for
+your agent" is the main action; Reading view, Markdown and JSON are tabs. A post offers "Fetch replies" (one more X
+request) for its thread. The install section is Claude Code / Terminal / MCP tabs with numbered steps, under an Arc
+Pro tool-call row showing what Claude sees for the example. Arc Pro: `components/arc/tool-call/` only, with the
+Arc Pro notice in each file and excluded from MIT (LICENSE, THIRD_PARTY_NOTICES.md); the npm package and plugin hold
+no Arc code. Checks: typecheck, tests 408, e2e 114 (WCAG in both themes, 44px touch targets, no sideways scroll at
+320px).
 
 **Thread rewrite (ticket 02), 2026-12-10.** Thread assembly is one pass over the author's reply graph, with up to
 two parent lookups (ADR 0002 amendment). The three findings below are fixtures that pass (T22 to T25). A property

@@ -1,6 +1,7 @@
 // Live-mode states the gate returns before any request to X (see playwright.config.ts for the servers' env).
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { sample } from './samples'
 import { settle } from './settle'
 
 const SHOTS = '../../artifacts/screens/web'
@@ -22,7 +23,7 @@ async function convert(page: Page, origin: string) {
 test('with the budget spent, a real link says so and points to the samples and the CLI', async ({ page }) => {
   await convert(page, 'http://127.0.0.1:3418/')
   await expect(page.getByRole('heading', { name: "This site's free conversions are used up" })).toBeVisible()
-  await expect(page.getByText(/Posts are read through the official X API/)).toBeVisible()
+  await expect(page.getByText(/Free on this site/)).toBeVisible()
   await shot(page, 'budget-used')
 })
 
@@ -32,10 +33,10 @@ test('over the per-address limit, a real link asks to wait a minute', async ({ p
   await shot(page, 'rate-limited')
 })
 
-test('samples still convert in live mode, labelled synthetic', async ({ page }) => {
+test('the example still converts in live mode, labelled as an example', async ({ page }) => {
   await page.goto('http://127.0.0.1:3418/')
-  await page.getByRole('button', { name: 'Post with a quote', exact: true }).click()
-  await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Try an example' }).click()
+  await expect(page.getByText('Example post', { exact: true })).toBeVisible()
   await expect(page.getByText('Live from X', { exact: true })).toHaveCount(0)
 })
 
@@ -46,8 +47,8 @@ test('a live result is marked Live from X, with its status', async ({ page }) =>
   await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000001')
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByText('Live from X', { exact: true })).toBeVisible()
-  await expect(page.getByText('Synthetic sample', { exact: true })).toHaveCount(0)
-  await page.getByText(/^Frontmatter · \d+ fields$/).click()
+  await expect(page.getByText('Example post', { exact: true })).toHaveCount(0)
+  await page.getByRole('tab', { name: 'Markdown', exact: true }).click()
   await expect(page.getByText(/retrieved_from: x-api/).first()).toBeVisible()
   await shot(page, 'live-result')
 })

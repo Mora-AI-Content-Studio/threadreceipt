@@ -1,14 +1,13 @@
-import { SquareTerminal } from 'lucide-react'
 import Image from 'next/image'
 import { REASONS } from 'threadreceipt'
 import { SiteFooter } from '@/components/arc/blocks/site-footer/site-footer'
-import { CodeBlock } from '@/components/arc/code-block/code-block'
-import { ClaudeMark, McpMark } from '@/components/brand-marks'
 import { Converter } from '@/components/converter'
+import { Install } from '@/components/install'
 import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { convertUrl, SAMPLES } from '@/lib/convert'
 import { liveConfigured } from '@/lib/live'
+import { pill, receipt } from '@/lib/receipt'
 import { NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { STATUS_VIEW } from '@/lib/status'
 
@@ -57,12 +56,6 @@ const LABELS = [
   },
 ] as const
 
-const CLI = `export X_BEARER_TOKEN=...
-npx threadreceipt https://x.com/user/status/123`
-
-const SKILL = `/plugin marketplace add Mora-AI-Content-Studio/threadreceipt
-/plugin install threadreceipt@threadreceipt`
-
 const MCP = `${SITE_URL}/api/mcp`
 
 const CREDITS =
@@ -70,11 +63,19 @@ const CREDITS =
 
 export default async function Page() {
   const live = liveConfigured()
-  const samples = SAMPLES.map(({ id, label, url, thread }) => ({ id, label, url, thread }))
   const reasonText = Object.fromEntries(REASONS.map((r) => [r.code, r.text]))
-  // Open on the first sample's result. Samples replay a fixture recording, so this never calls X.
-  const first = samples[0]
-  const initial = first ? { sample: first, state: await convertUrl(first.url, first.thread) } : undefined
+  // The example replays a fixture recording, so rendering it here never calls X.
+  const ex = SAMPLES[0]
+  if (!ex) throw new Error('no example sample')
+  const exState = await convertUrl(ex.url, ex.thread)
+  if (exState.kind !== 'result') throw new Error('the example sample did not convert')
+  const exBody = exState.markdown.replace(/^---\n[\s\S]*?\n---\n+/, '')
+  const example = {
+    url: ex.url,
+    handle: exState.result.items[0]?.author.handle ?? 'ada_example',
+    excerpt: `${exBody.split('\n').slice(0, 14).join('\n')}\n…`,
+    summary: pill(exState.result, receipt(exState.result, reasonText)).text,
+  }
   return (
     <div className={styles.page}>
       {/* The bar is a page-colour sheet over the print, so the logo never sits on the picture. */}
@@ -85,7 +86,7 @@ export default async function Page() {
           </a>
           <nav className={styles.nav} aria-label="Sections">
             <a href="#statuses">Statuses</a>
-            <a href="#use">Command line</a>
+            <a href="#use">Use it from your agent</a>
           </nav>
           <div className={styles.icons}>
             <a className={styles.iconButton} href={REPO} aria-label="threadreceipt on GitHub">
@@ -103,10 +104,9 @@ export default async function Page() {
       />
       <main className={styles.main}>
         <Converter
-          samples={samples}
+          example={{ url: ex.url, thread: ex.thread }}
           reasonText={reasonText}
           live={live}
-          initial={initial}
           layout={{
             hero: styles.hero,
             panel: styles.panel,
@@ -129,8 +129,9 @@ export default async function Page() {
             <>
               <h1 className={styles.title}>Turn an X post into Markdown</h1>
               <p className={styles.lede}>
-                Paste a link to an X (Twitter) post or thread. You get Markdown or JSON for your agent, with a status
-                that says whether any posts are missing.
+                Paste a link to an X (Twitter) post. Your agent gets the exact words and a note on anything X didn&apos;t
+                send, so it knows whether it has the whole post before it quotes it. Post text is marked as quoted data,
+                so it can&apos;t give your agent instructions.
               </p>
             </>
           }
@@ -139,8 +140,8 @@ export default async function Page() {
         <div className={styles.column}>
           <p className={styles.note}>
             {live
-              ? 'Posts are read through the official X API and nothing is stored. Post text is quoted word for word. Not affiliated with X.'
-              : 'Live conversion is off right now, so only the samples convert. Nothing is stored. Post text is quoted word for word. Not affiliated with X.'}
+              ? 'Free on this site, read through the official X API, and nothing is stored. The plugin and command line use your own X API token. Not affiliated with X.'
+              : 'Live conversion is off right now, so only the example converts. Nothing is stored. Post text is quoted word for word. Not affiliated with X.'}
           </p>
 
           <section id="statuses" className={styles.section} aria-labelledby="statuses-title">
@@ -178,42 +179,11 @@ export default async function Page() {
           </section>
 
           <section id="use" className={styles.section} aria-labelledby="use-title">
-            <h2 id="use-title">Run it from your terminal or your agent</h2>
+            <h2 id="use-title">Use it from your agent</h2>
             <p className={styles.sub}>
-              The command line, the agent plugin and this site return the same result for the same link.
+              The Claude Code plugin, the command line and this site return the same result for the same link.
             </p>
-            <div className={styles.ways}>
-              <div className={styles.way}>
-                <div>
-                  <h3>
-                    <SquareTerminal size={20} strokeWidth={1.75} aria-hidden="true" />
-                    Command line
-                  </h3>
-                  <p>Node 22.12 or later and an X API token. X bills your account per request.</p>
-                </div>
-                <CodeBlock code={CLI} filename="Terminal" language="bash" />
-              </div>
-              <div className={styles.way}>
-                <div>
-                  <h3>
-                    <ClaudeMark size={20} />
-                    Claude Code plugin
-                  </h3>
-                  <p>Claude reads X links through threadreceipt and acts on each status.</p>
-                </div>
-                <CodeBlock code={SKILL} filename="Claude Code" language="text" />
-              </div>
-              <div className={styles.way}>
-                <div>
-                  <h3>
-                    <McpMark size={20} />
-                    Remote MCP
-                  </h3>
-                  <p>Add this address to an MCP client that connects to servers by URL. It has one tool, read_post.</p>
-                </div>
-                <CodeBlock code={MCP} filename="MCP server" language="text" />
-              </div>
-            </div>
+            <Install mcpUrl={MCP} example={example} />
           </section>
 
           <section className={styles.section} aria-labelledby="never-title">
@@ -247,7 +217,7 @@ export default async function Page() {
         tagline="MIT licence. X content stays under X's terms."
         links={[
           { label: 'Statuses', href: '#statuses' },
-          { label: 'Command line', href: '#use' },
+          { label: 'Use it from your agent', href: '#use' },
           { label: 'For agents', href: '/llms.txt' },
           { label: 'GitHub', href: REPO, external: true },
         ]}

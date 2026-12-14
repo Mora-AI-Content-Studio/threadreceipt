@@ -1,5 +1,6 @@
 // Dark-theme captures of every sample and page state (light captures come from page.spec.ts).
 import { expect, type Page, test } from '@playwright/test'
+import { sample } from './samples'
 import { settle } from './settle'
 
 const SHOTS = '../../artifacts/screens/web'
@@ -19,6 +20,7 @@ test('empty', async ({ page }) => {
 })
 
 for (const [label, name] of [
+  ['Post quoting an article', 'quoted-article'],
   ['Post with a quote', 'complete'],
   ['Long post', 'long-text'],
   ['Thread search failed', 'unknown'],
@@ -26,8 +28,7 @@ for (const [label, name] of [
   ['Deleted post', 'unavailable'],
 ] as const) {
   test(`sample ${name}`, async ({ page }) => {
-    await page.getByRole('button', { name: label, exact: true }).click()
-    await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
+    await sample(page, label)
     await shot(page, name)
   })
 }
@@ -47,8 +48,7 @@ test('live off', async ({ page }) => {
 })
 
 test('json view', async ({ page }) => {
-  await page.getByRole('button', { name: 'Post with a quote', exact: true }).click()
-  await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'JSON', exact: true }).click()
+  await sample(page, 'Post with a quote')
+  await page.getByRole('tab', { name: 'JSON', exact: true }).click()
   await shot(page, 'json')
 })

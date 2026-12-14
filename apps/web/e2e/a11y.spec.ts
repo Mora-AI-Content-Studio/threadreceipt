@@ -1,17 +1,13 @@
 // Arc Pro accessibility audit (structure, names, keyboard, feedback, visual and touch, motion) as repeatable checks.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { sample, status } from './samples'
 
 async function axe(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze()
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-}
-
-async function sample(page: Page, label: string) {
-  await page.getByRole('button', { name: label, exact: true }).click()
-  await expect(page.getByText('Synthetic sample', { exact: true })).toBeVisible()
 }
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -24,7 +20,12 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await axe(page)).toEqual([])
     })
 
-    for (const label of ['Post with a quote', 'Thread with a gap', 'Thread search failed', 'Deleted post']) {
+    for (const label of [
+      'Post quoting an article',
+      'Thread with a gap',
+      'Thread search failed',
+      'Deleted post',
+    ] as const) {
       test(`"${label}" result has no WCAG violations`, async ({ page }) => {
         await page.goto('/')
         await sample(page, label)
@@ -35,8 +36,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('JSON view and field error have no WCAG violations', async ({ page }) => {
       await page.goto('/')
       await sample(page, 'Post with a quote')
-      await page.getByRole('button', { name: 'JSON', exact: true }).click()
-      // The copy button's label morphs word by word ("Copy Markdown" to "Copy JSON"); check the settled page.
+      await page.getByRole('tab', { name: 'JSON', exact: true }).click()
       await expect.poll(() => axe(page), { timeout: 5_000 }).toEqual([])
       await page.getByLabel('X post link').fill('not a link at all')
       await page.getByRole('button', { name: 'Convert' }).click()
@@ -51,8 +51,8 @@ test('structure: one h1, landmarks, labelled result region', async ({ page }) =>
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   for (const role of ['banner', 'main', 'contentinfo'] as const) await expect(page.getByRole(role)).toHaveCount(1)
-  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
-  // Heading levels never skip (h1, then h2, then the empty state's h3).
+  await expect(page.getByRole('region', { name: 'Result' })).toBeAttached()
+  // Heading levels never skip (h1, then h2, then h3).
   const levels = await page.evaluate(() =>
     [...document.querySelectorAll('h1,h2,h3,h4')].map((h) => Number(h.tagName[1])),
   )
@@ -90,12 +90,12 @@ test('keyboard: focus order reaches every control and the focused one is visible
   expect(names.slice(0, 5)).toEqual([
     'threadreceipt, home',
     'Statuses',
-    'Command line',
+    'Use it from your agent',
     'threadreceipt on GitHub',
     expect.stringContaining('theme'),
   ])
   expect(names).toContain('Convert')
-  expect(names.some((n) => n.includes('Post with a quote'))).toBe(true)
+  expect(names).toContain('Try an example')
 })
 
 test('touch: controls are at least 44px tall on phones', async ({ page }) => {
@@ -124,5 +124,5 @@ test('reduced motion: results still render and change in place', async ({ page }
   await page.goto('/')
   await sample(page, 'Post with a quote')
   await sample(page, 'Deleted post')
-  await expect(page.getByRole('status').filter({ hasText: 'Synthetic sample' })).toContainText('Unavailable')
+  await expect(status(page)).toContainText('Unavailable')
 })

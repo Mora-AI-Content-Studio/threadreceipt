@@ -63,119 +63,44 @@
   }
 }
 
-.samples {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-}
-
-.hint {
-  margin: 0;
+/* "Try an example": a quiet text link under the field, never mistaken for a required choice. */
+.example {
+  margin: var(--space-4) 0 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
+
+.textLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+  cursor: pointer;
+}
+
+.textLink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Touch screens: the example link is a 44px target. */
+@media (pointer: coarse) {
+  .textLink {
+    min-height: 44px;
+  }
+}
+
 
 .result {
   min-width: 0;
   scroll-margin-top: var(--space-6);
 }
 
-.output {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-/* Status first: the cells, then the status in display type, then what was read. */
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.headText {
-  flex: 1;
-  min-width: 12rem;
-}
-
-.statusTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.15;
-}
-
-.cells {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: 13rem;
-}
-
-.cells i {
-  width: 22px;
-  height: 22px;
-  border-radius: 2px;
-}
-
-.cells[data-status="complete"] i {
-  background: var(--success);
-}
-
-.cells[data-status="partial"] i {
-  background: var(--warning);
-}
-
-.cells[data-status="unknown"] i,
-.cells[data-status="user_supplied"] i {
-  background: var(--info);
-}
-
-.cells i[data-missing] {
-  background: none;
-  border: 2px dashed var(--border-strong);
-}
-
-.badges {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.summary {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-base);
-  overflow-wrap: anywhere;
-}
-
-.reasons {
-  margin: 0;
-  padding-left: var(--space-4);
-  display: grid;
-  gap: var(--space-1);
-}
-
-.reasons > span {
-  display: list-item;
-  list-style: disc;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.actions {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+.result:empty {
+  display: none;
 }
 
 .srOnly {
@@ -199,56 +124,223 @@
   margin-top: 12px;
 }
 
-.markdown {
-  display: grid;
-  gap: var(--space-2);
+.sheet {
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+
+.working {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-base);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.who {
+  flex: 1;
   min-width: 0;
 }
 
-.code {
+.who p {
   margin: 0;
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  font-variant-ligatures: none;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--foreground);
-  max-height: 440px;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
-.frontmatter {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
+.name {
+  margin: 0;
+  font-weight: 500;
 }
 
-.frontmatter > summary {
-  cursor: pointer;
-  padding: var(--space-2) var(--space-4);
+.muted {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.emptyHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.pill {
+  margin-top: var(--space-2);
+  max-width: 100%;
+}
+
+/* A long status ("Partial: a post is missing from the thread and 2 more") wraps instead of running off a phone. */
+.pill :global(span) {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-8);
+  padding-top: var(--space-6);
+}
+
+.h3 {
+  margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-.frontmatter[open] > summary {
-  border-bottom: 1px solid var(--border);
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
 }
 
-.code pre {
+.receipt {
+  list-style: none;
   margin: 0;
-  font: inherit;
-  white-space: inherit;
-  overflow-wrap: inherit;
+  padding: 0;
 }
 
-.frontmatter > .code {
-  border: 0;
-  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-  max-height: 260px;
+.row {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.ok,
+.warn,
+.limit {
+  display: inline-flex;
+  flex: none;
+  padding-top: 1px;
+}
+
+.ok {
+  color: var(--success);
+}
+
+.warn {
+  color: var(--warning);
+}
+
+.limit {
+  color: var(--text-muted);
+}
+
+.rowTitle {
+  display: block;
+  font-weight: 500;
+}
+
+.rowDetail {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.followUp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.followUp p {
+  margin: 0;
+}
+
+.tabs {
+  min-width: 0;
+}
+
+/* Reading view: the source as text. React escapes it, so post text is never rendered as Markdown or HTML. */
+.reader {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.reader p {
+  margin: 0 0 var(--space-3);
+  white-space: pre-line;
+}
+
+.readItem {
+  min-width: 0;
+}
+
+.gapNote {
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.authorCode {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  overflow-x: auto;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre;
+}
+
+.quote {
+  min-width: 0;
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.article {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--background);
+  border-radius: calc(var(--radius-control) - 4px);
+}
+
+.articleTitle {
+  font-weight: 500;
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 480px) {
+  .sheet {
+    padding: var(--space-4);
+  }
+  .followUp {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

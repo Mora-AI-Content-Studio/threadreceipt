@@ -4,6 +4,7 @@
 // `live-off`. Kept free of Next imports so the parity test can call it directly.
 import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render, type XSource } from 'threadreceipt'
 import a01 from '../../../fixtures/recordings/A01.json'
+import a05 from '../../../fixtures/recordings/A05.json'
 import e01 from '../../../fixtures/recordings/E01.json'
 import i01 from '../../../fixtures/recordings/I01.json'
 import p02 from '../../../fixtures/recordings/P02.json'
@@ -14,6 +15,14 @@ export type Sample = { id: string; label: string; url: string; thread: boolean; 
 
 /** One synthetic sample per status the tool reports. Ids are unique, so a pasted sample link finds its recording. */
 export const SAMPLES: Sample[] = [
+  // The first sample is the page's "Try an example": a post that quotes an X Article, the case people paste most.
+  {
+    id: 'A05',
+    label: 'Post quoting an article',
+    url: 'https://x.com/ada_example/status/2060000000000000053',
+    thread: false,
+    recording: a05,
+  },
   {
     id: 'P05',
     label: 'Post with a quote',
