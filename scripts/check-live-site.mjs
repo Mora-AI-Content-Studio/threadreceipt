@@ -50,6 +50,52 @@ const attr = (html, re) => html.match(re)?.[1]
   check('JSON-LD parses as a WebApplication', graph?.['@type'] === 'WebApplication', graph?.['@type'])
   check('JSON-LD names the author', graph?.author?.['@type'] === 'Person' && Boolean(graph?.author?.name))
   check('author is named on the page too', Boolean(graph?.author?.name) && body.includes(graph.author.name))
+  check('footer links the sitemap', body.includes('href="/sitemap.xml"'))
+
+  // Share cards: the tags, and the images fetched the way X and Facebook fetch them.
+  const meta = (key) =>
+    attr(body, new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.replace(/&amp;/g, '&')
+  check('twitter:card is summary_large_image', meta('twitter:card') === 'summary_large_image')
+  for (const [tag, agent] of [
+    ['og:image', 'facebookexternalhit/1.1'],
+    ['twitter:image', 'Twitterbot/1.0'],
+  ]) {
+    const url = meta(tag)
+    check(`${tag} is absolute on this host`, Boolean(url?.startsWith(`${base}/`)), url)
+    if (!url) continue
+    const img = await get(url, { headers: { 'user-agent': agent } })
+    const bytes = new Uint8Array(await img.arrayBuffer())
+    const png = bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+    const view = new DataView(bytes.buffer)
+    const size = png ? `${view.getUint32(16)}x${view.getUint32(20)}` : 'not a PNG'
+    check(`${tag} loads for ${agent.split('/')[0]} at 1200x630`, img.status === 200 && size === '1200x630', size)
+    check(`${tag} has alt text`, Boolean(meta(`${tag}:alt`)))
+  }
+  for (const key of ['og:title', 'og:description', 'og:url', 'twitter:title', 'twitter:description']) {
+    check(`${key} is set`, Boolean(meta(key)))
+  }
+
+  // The favicon search engines read: the declared .ico must decode (every PNG frame 8-bit RGBA, which Turbopack and
+  // some browsers require) and carry a frame larger than 48 px, as Google recommends.
+  const icoHref = attr(body, /<link rel="icon" href="([^"]*\.ico[^"]*)"/)
+  const ico = icoHref ? new Uint8Array(await (await get(icoHref)).arrayBuffer()) : new Uint8Array()
+  const frames = []
+  if (ico.length > 6 && ico[2] === 1) {
+    const v = new DataView(ico.buffer)
+    for (let i = 0; i < v.getUint16(4, true); i++) {
+      const e = 6 + 16 * i
+      const w = ico[e] || 256
+      const off = v.getUint32(e + 12, true)
+      const isPng = ico[off + 1] === 0x50
+      frames.push({ w, rgba: !isPng || (ico[off + 24] === 8 && ico[off + 25] === 6) })
+    }
+  }
+  check('favicon.ico decodes', frames.length > 0, frames.map((f) => f.w).join(','))
+  check(
+    'favicon.ico has a frame larger than 48 px',
+    frames.some((f) => f.w > 48),
+  )
+  check('favicon.ico PNG frames are 8-bit RGBA', frames.length > 0 && frames.every((f) => f.rgba))
 }
 
 // Files for crawlers and agents.
@@ -106,6 +152,13 @@ const attr = (html, re) => html.match(re)?.[1]
   })
   const body = await res.text()
   check('MCP lists read_post', res.status === 200 && body.includes('"read_post"'))
+}
+
+// The MCP Registry's proof of domain control (ADR 0009): served as is, no redirect.
+{
+  const res = await get('/.well-known/mcp-registry-auth')
+  const body = await res.text()
+  check('MCP Registry proof is served', res.status === 200 && /^v=MCPv1; k=ed25519; p=\S+/.test(body))
 }
 
 // Old hosts redirect here, except the MCP endpoint.

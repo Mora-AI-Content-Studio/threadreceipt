@@ -23,7 +23,8 @@ const STRUCTURED_DATA = JSON.stringify({
   license: 'https://opensource.org/licenses/MIT',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   sameAs: [REPO, NPM],
-  author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.github] },
+  // The same @id as the Person on the author's own site, so the two graphs join.
+  author: { '@type': 'Person', '@id': AUTHOR.id, name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.github] },
 }).replace(/</g, '\\u003c')
 
 import styles from './page.module.css'
@@ -210,6 +211,7 @@ export default async function Page() {
           { label: 'Statuses', href: '#statuses' },
           { label: 'Use it from your agent', href: '#use' },
           { label: 'For agents', href: '/llms.txt' },
+          { label: 'Sitemap', href: '/sitemap.xml' },
           { label: 'GitHub', href: REPO, external: true },
           { label: AUTHOR.name, href: AUTHOR.url, external: true },
         ]}

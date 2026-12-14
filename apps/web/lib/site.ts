@@ -11,6 +11,7 @@ export const NPM = 'https://www.npmjs.com/package/threadreceipt'
 export const AUTHOR = {
   name: 'Justin Tomlinson',
   url: 'https://justin-tomlinson.vercel.app/',
+  id: 'https://justin-tomlinson.vercel.app/#person',
   github: 'https://github.com/jut147',
 } as const
 
