@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "typecheck": "pnpm --filter threadreceipt run build && pnpm -r --parallel run typecheck",
+    "typecheck": "pnpm --filter threadreceipt run build && pnpm -r --parallel run typecheck && tsc -p fixtures",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",

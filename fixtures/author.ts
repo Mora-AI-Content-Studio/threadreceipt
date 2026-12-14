@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { Recording } from '../packages/core/src/sources.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -24,8 +25,8 @@ type PostInput = {
   mediaKeys?: string[]
 }
 type User = { id: string; name: string; username: string }
-type Response = { status: number; body: unknown }
-type Recording = { lookups: Record<string, Response>; conversation?: Response }
+// Core's own recording type, so a recording written here is one the core can parse (conversation may be a list of pages).
+type Response = Recording['lookups'][string]
 
 const ada: User = { id: '2400000000000000001', name: 'Ada Example', username: 'ada_example' }
 const ben: User = { id: '2400000000000000002', name: 'Ben Sample', username: 'ben_sample' }
