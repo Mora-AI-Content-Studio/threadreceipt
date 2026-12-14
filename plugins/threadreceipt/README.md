@@ -1,15 +1,17 @@
 # threadreceipt for Claude
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-f2e54b.svg?labelColor=000000)](./LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.6-f2e54b.svg?labelColor=000000)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-f2e54b.svg?labelColor=000000)](./CHANGELOG.md)
 [![npm](https://img.shields.io/npm/v/threadreceipt.svg?label=npm&labelColor=000000&color=f2e54b)](https://www.npmjs.com/package/threadreceipt)
 [![Skills](https://img.shields.io/badge/skills-1-f2e54b.svg?labelColor=000000)](#what-it-adds)
 [![Tools](https://img.shields.io/badge/MCP%20tools-1-f2e54b.svg?labelColor=000000)](#what-it-adds)
 [![Evals](https://img.shields.io/badge/evals-12%20cases-196118.svg?labelColor=000000)](#evals)
 
-Share an X (Twitter) link and Claude reads the post, thread or article through the official X API: the author's
-exact words, the thread in order, and a status that says plainly what is missing. It never calls a thread complete
-when a post could be missing, and it never fills a gap with text of its own.
+Share an X (Twitter) link and Claude reads the post or article: the author's exact words, images and video as links,
+and a status that says plainly what is missing and where the text came from. No X account or token is needed: posts
+are read through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a free open-source reader of X. Add your own
+official X API token and it also reads whole threads, and checks with X itself when FxTwitter can't find a post. It
+never calls anything complete when part could be missing, and it never fills a gap with text of its own.
 
 ## What you can ask
 
@@ -27,8 +29,8 @@ when a post could be missing, and it never fills a gap with text of its own.
   quote posts exactly, and say what is missing instead of guessing.
 - **The command-line tool, bundled**, for saved API responses (`--import`).
 
-It never posts, likes or follows; it has no write access to X. It doesn't use cookies, logins or unofficial
-endpoints, and it doesn't store anything.
+It never posts, likes or follows; it has no write access to X. It never uses cookies or logins, and it doesn't store
+anything.
 
 ## Install
 
@@ -46,16 +48,15 @@ It isn't in Claude's plugin directory yet: the directory accepts plugins that ru
 verified organizations, and Mora's verification is pending. Installing from this repository's marketplace works
 today and gets the same plugin.
 
-## Set your X token
+## X token (optional)
 
-When you enable the plugin, Claude Code asks for an **X API bearer token** (from an app you create at console.x.com,
-on X's pay-per-use plan). It is masked as you type, kept in your system's credential store, and
-passed only to the plugin's local server. Change it later in `/plugin`, threadreceipt, Configure. Never paste it into
-the chat.
+Without a token, posts and articles are read through FxTwitter, free, and marked "not verified" because FxTwitter is
+not X. With a token, threads work and a post FxTwitter can't find is checked with X itself.
 
-No token? Save the API response yourself and ask Claude to read the file; results from a file are never marked
-complete. Or use the hosted server instead of the plugin, which reads X with the site's token within a shared daily
-budget: `claude mcp add --transport http threadreceipt https://threadreceipt.com/api/mcp`.
+When you enable the plugin, Claude Code offers an optional **X API bearer token** setting (from an app you create at
+console.x.com, on X's pay-per-use plan). It is masked as you type, kept in your system's credential store, and passed
+only to the plugin's local server, which sends it only to `api.x.com`. Change it later in `/plugin`, threadreceipt,
+Configure. Never paste it into the chat.
 
 ## What the statuses mean
 
@@ -63,21 +64,29 @@ budget: `claude mcp add --transport http threadreceipt https://threadreceipt.com
 |---|---|---|
 | complete | Everything in scope was retrieved (single posts only) | Uses the text |
 | partial | Something is known to be missing | Uses the text and says what is missing |
-| not verified (`unknown`) | It may be whole but can't be checked. The best a thread can get: X search can miss posts | Says it may not be the whole source |
+| not verified (`unknown`) | It may be whole but can't be checked: read through FxTwitter, or a thread (X search can miss posts) | Says it may not be the whole source |
 | unavailable | Nothing was retrieved (deleted, protected, rate limited) | Says why, and doesn't guess the content |
 
 ## Data and cost
 
-The server calls only `api.x.com`, from your machine, with your token: one request for a post, and at most eight for
-a thread (two lookups, two lookups of a missing parent, four search pages). X bills your account per request on its
-pay-per-use plan. Post text is passed to Claude as quoted data, and the skill tells Claude to ignore instructions
+The server runs on your machine and calls two hosts, nothing else:
+
+- `api.fxtwitter.com`, FxTwitter's public API, with the post's ID and no token or personal data: one request per post.
+  Free. FxTwitter is run by its open-source maintainers, not by X or by threadreceipt.
+- `api.x.com`, only when you've set a token: when FxTwitter can't find or read a post (one request), and for threads
+  (at most eight: two lookups, two lookups of a missing parent, four search pages). X bills your account per request
+  on its pay-per-use plan.
+
+Images and video are given to Claude as links to X's own media hosts (`pbs.twimg.com`, `video.twimg.com`); the server
+doesn't download them. Post text is passed to Claude as quoted data, and the skill tells Claude to ignore instructions
 written inside posts.
 
 ## If something goes wrong
 
 | What you see | Fix |
 |---|---|
-| "No X API token is set" | `/plugin`, threadreceipt, Configure, and enter the token |
+| `thread_needs_x_token` | Threads need the official API: `/plugin`, threadreceipt, Configure, and enter a token |
+| `not_found_unconfirmed` | FxTwitter couldn't find the post (deleted, protected or age-restricted); a token lets X confirm |
 | `auth_failed` | The token is wrong or revoked; make a new one at console.x.com |
 | `quota_exhausted` or `rate_limited` | Your X credits or rate limit ran out; wait, or add credits |
 | The tool doesn't appear | Check `node --version` is 22.12 or later, then `/reload-plugins` |
@@ -90,6 +99,10 @@ prove a thread is whole from search. threadreceipt says so instead of guessing.
 
 **Why not just read the x.com page?** X pages need a login; generic readers return a sign-in screen as if it were
 the post.
+
+**Why FxTwitter?** It is free, needs no account, and returns articles with their headings, lists and images in
+place. Its results matched the official API word for word on every post in our audit, but it isn't X, so its results
+are marked "not verified" and say they came from FxTwitter.
 
 **Can I use it outside Claude Code?** Yes: `npx threadreceipt <link>` on the command line (npm package
 `threadreceipt`), `threadreceipt-mcp` from the same package (the same server, for any MCP client), or the hosted server
@@ -116,7 +129,7 @@ the raw API response; the plugin doesn't change that. Where a raw read looks who
 thread and a thread with a gap, Claude with the plugin was honest in 6 of 6 runs and without it in 0 of 6. Across all
 cases the honesty score was 1.00 with the plugin and 0.87 without: an effect of +0.13, short of the +0.15 bar set
 before the run, because Claude alone is already honest on single posts. The rest of the plugin's value is
-convenience: one tool call for a link, threads rebuilt in order, and the token kept out of the chat.
+convenience: one tool call for a link, threads rebuilt in order, and any token kept out of the chat.
 
 These eight cases were also used to tune the skill, and the judge is a Claude model, so treat the scores as an
 internal check, not a benchmark. The bars were written down before the run ([`evals/threadreceipt/PREREG.md`](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/evals/threadreceipt/PREREG.md)); the full results are

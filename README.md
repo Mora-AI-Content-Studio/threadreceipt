@@ -13,15 +13,24 @@ Turns an X post or thread into Markdown or JSON for an agent, and says whether t
 
 ## Quick start
 
-You need Node 22.12 or later and an X API bearer token (create an app at [console.x.com](https://console.x.com); X
-bills your account per request on its pay-per-use plan).
+You need Node 22.12 or later. No X account or token is needed:
 
 ```bash
-export X_BEARER_TOKEN=...
 npx threadreceipt https://x.com/user/status/123
 ```
 
-Or try it without a token on the website, [threadreceipt.com](https://threadreceipt.com), with sample posts.
+Without a token, posts and articles are read through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a free
+open-source reader of X, and each result says so. For threads, and to check with X itself when FxTwitter can't find
+a post, add an official X API bearer token (create an app at [console.x.com](https://console.x.com); X bills your
+account per request on its pay-per-use plan):
+
+```bash
+export X_BEARER_TOKEN=...
+npx threadreceipt https://x.com/user/status/123 --thread
+```
+
+`--source x` uses only the official API; `--source fxtwitter` never calls X. Or try it on the website,
+[threadreceipt.com](https://threadreceipt.com).
 
 ## What the status means
 
@@ -31,16 +40,19 @@ the output looks the same as a full one. threadreceipt labels every result:
 - **complete**: everything in scope was retrieved (single posts only; threads and articles can't be proven whole);
 - **partial**: something is known to be missing, and the result says what;
 - **not verified** (`unknown`): it may be whole, but there's no way to check. A thread is never better than this,
-  because X search can miss a post that nothing else points to;
+  because X search can miss a post that nothing else points to, and neither is anything read through FxTwitter,
+  because FxTwitter isn't X;
 - **unavailable**: nothing was retrieved, with the reason (deleted, protected, rate limited);
 - **pasted text** (`user_supplied`): text you supplied, not checked against X.
 
 ## What it isn't
 
-- **Not a scraper.** It reads X only through the official X API, with your own token. It never uses session
-  cookies, logins or unofficial endpoints, so it can't read protected posts.
+- **Not a scraper.** It reads public posts through FxTwitter's public API or the official X API, and says which.
+  It never uses session cookies or logins, so it can't read protected posts. Images and video come back as links to
+  X's own media hosts, with the author's alt text; it doesn't download or describe them.
 - **Not a writer.** It never posts, likes or follows, and it never fills a missing post with generated text.
-- **Not a store.** It keeps nothing; your token is read from the environment and never written out.
+- **Not a store.** It keeps nothing; a token is read from the environment, sent only to `api.x.com`, and never
+  written out.
 
 ## Output
 
@@ -90,8 +102,9 @@ One read-only tool, `read_post` (`url`, optional `thread`, optional `format`: `m
 it; both return what the command line returns.
 
 **Hosted, no token.** `https://threadreceipt.com/api/mcp` (streamable HTTP), listed in the
-[MCP Registry](https://registry.modelcontextprotocol.io) as `com.threadreceipt/threadreceipt`. It reads X with the site's token, within
-the site's shared spend budget and a per-address limit, so it can say the budget is used up.
+[MCP Registry](https://registry.modelcontextprotocol.io) as `com.threadreceipt/threadreceipt`. It reads through
+FxTwitter, with a per-address limit; threads and posts FxTwitter can't find use the site's X token within a shared
+spend budget, so it can say the budget is used up.
 
 ```bash
 claude mcp add --transport http threadreceipt https://threadreceipt.com/api/mcp
@@ -103,10 +116,12 @@ Other clients that take a server URL:
 { "mcpServers": { "threadreceipt": { "url": "https://threadreceipt.com/api/mcp" } } }
 ```
 
-**Local, your token.** `threadreceipt-mcp` from the npm package (0.2.0 or later), over stdio. It calls only
-`api.x.com`, from your machine.
+**Local.** `threadreceipt-mcp` from the npm package (0.4.0 or later for use without a token), over stdio. It calls
+`api.fxtwitter.com`, and `api.x.com` only when you set a token, from your machine.
 
 ```bash
+claude mcp add threadreceipt -- npx -y -p threadreceipt threadreceipt-mcp
+# or, with your token for threads:
 claude mcp add threadreceipt -e X_BEARER_TOKEN=... -- npx -y -p threadreceipt threadreceipt-mcp
 ```
 
@@ -127,7 +142,7 @@ In Claude Code, the plugin below sets up the local server and a skill for you.
 ## Claude Code plugin
 
 A local MCP server with one tool, `read_post`, and a skill that tells Claude how to act on each status. Everything
-runs from files bundled in the plugin, and the X token is a masked plugin setting.
+runs from files bundled in the plugin, and the optional X token is a masked plugin setting.
 
 ```
 /plugin marketplace add Mora-AI-Content-Studio/threadreceipt
@@ -169,6 +184,8 @@ should redirect there.
 | `auth_failed` | The token is wrong or revoked. Make a new one at console.x.com. |
 | `quota_exhausted` or `rate_limited` | Your X credits or rate limit ran out. Wait, or add credits. |
 | `not_authorized` | The post is from a protected account; the API can't read it. |
+| `not_found_unconfirmed` | FxTwitter couldn't find the post: deleted, protected or age-restricted, or FxTwitter failed. With `X_BEARER_TOKEN` set, X is asked instead. |
+| `thread_needs_x_token` | Threads need the official API. Set `X_BEARER_TOKEN`. |
 | `npx: command not found: threadreceipt-mcp` | Use `npx -y -p threadreceipt threadreceipt-mcp` (the package name differs from the command), version 0.2.0 or later. |
 | The hosted server or link swap says the budget is used up | The site's shared X budget is spent for the day or month. Use the local server or the command line with your own token. |
 

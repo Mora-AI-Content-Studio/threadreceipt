@@ -1,0 +1,74 @@
+{
+  "lookups": {
+    "2060000000000000061": {
+      "status": 200,
+      "body": {
+        "code": 200,
+        "message": "OK",
+        "status": {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2060000000000000061",
+          "id": "2060000000000000061",
+          "text": "Thirty seconds on how the export works.",
+          "raw_text": {
+            "text": "Thirty seconds on how the export works.",
+            "display_text_range": [
+              0,
+              39
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": null,
+          "media": {
+            "all": [
+              {
+                "type": "video",
+                "id": "3100000000000000611",
+                "url": "https://video.twimg.com/amplify_video/3100000000000000611/vid/avc1/1280x720/hi.mp4",
+                "thumbnail_url": "https://pbs.twimg.com/amplify_video_thumb/3100000000000000611/img/thumb.jpg",
+                "width": 1280,
+                "height": 720,
+                "duration": 30.5,
+                "formats": [
+                  {
+                    "container": "mp4",
+                    "url": "https://video.twimg.com/amplify_video/3100000000000000611/vid/avc1/480x270/lo.mp4",
+                    "bitrate": 256000
+                  },
+                  {
+                    "container": "mp4",
+                    "url": "https://video.twimg.com/amplify_video/3100000000000000611/vid/avc1/1280x720/hi.mp4",
+                    "bitrate": 2176000
+                  },
+                  {
+                    "container": "m3u8",
+                    "url": "https://video.twimg.com/amplify_video/3100000000000000611/pl/list.m3u8"
+                  }
+                ]
+              }
+            ]
+          },
+          "provider": "twitter",
+          "reposted_by": null
+        }
+      },
+      "shape": "fxtwitter"
+    }
+  }
+}

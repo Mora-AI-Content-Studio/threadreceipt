@@ -1,0 +1,79 @@
+{
+  "lookups": {
+    "2060000000000000072": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "2060000000000000072",
+          "text": "A photo and a clip. https://t.co/med72",
+          "author_id": "2400000000000000001",
+          "conversation_id": "2060000000000000072",
+          "created_at": "2026-11-20T10:00:00.000Z",
+          "edit_history_post_ids": [
+            "2060000000000000072"
+          ],
+          "entities": {
+            "urls": [
+              {
+                "start": 20,
+                "end": 38,
+                "url": "https://t.co/med72",
+                "expanded_url": "https://x.com/ada_example/status/2060000000000000072/photo/1",
+                "display_url": "pic.x.com/med72"
+              }
+            ]
+          },
+          "attachments": {
+            "media_keys": [
+              "3_3100000000000000721",
+              "7_3100000000000000722"
+            ]
+          }
+        },
+        "includes": {
+          "users": [
+            {
+              "id": "2400000000000000001",
+              "name": "Ada Example",
+              "username": "ada_example"
+            }
+          ],
+          "media": [
+            {
+              "media_key": "3_3100000000000000721",
+              "type": "photo",
+              "url": "https://pbs.twimg.com/media/Xp000721.jpg",
+              "alt_text": "A desk with two monitors.",
+              "width": 1600,
+              "height": 900
+            },
+            {
+              "media_key": "7_3100000000000000722",
+              "type": "video",
+              "preview_image_url": "https://pbs.twimg.com/ext_tw_video_thumb/3100000000000000722/pu/img/t.jpg",
+              "duration_ms": 12000,
+              "width": 1280,
+              "height": 720,
+              "variants": [
+                {
+                  "content_type": "application/x-mpegURL",
+                  "url": "https://video.twimg.com/ext_tw_video/3100000000000000722/pu/pl/list.m3u8"
+                },
+                {
+                  "content_type": "video/mp4",
+                  "bit_rate": 832000,
+                  "url": "https://video.twimg.com/ext_tw_video/3100000000000000722/pu/vid/640x360/a.mp4"
+                },
+                {
+                  "content_type": "video/mp4",
+                  "bit_rate": 2176000,
+                  "url": "https://video.twimg.com/ext_tw_video/3100000000000000722/pu/vid/1280x720/b.mp4"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

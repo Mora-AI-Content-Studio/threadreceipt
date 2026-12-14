@@ -22,7 +22,7 @@ export const SITE_DESCRIPTION =
 /** What the tool refuses to do. The page and the Markdown version both list these. */
 export const NEVER = [
   'Fill a missing post with generated text.',
-  'Use session cookies or unofficial endpoints. It reads X only through the official API.',
+  'Use session cookies or logins. It reads public posts through FxTwitter or the official X API, and says which.',
   "Call a result complete when it can't check.",
 ] as const
 

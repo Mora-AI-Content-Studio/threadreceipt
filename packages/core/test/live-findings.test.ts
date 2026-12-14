@@ -1,6 +1,6 @@
 // Findings from the live audit review (2026-12-10), each pinned with the real response shape.
 import { describe, expect, it } from 'vitest'
-import { ingest, recordedSource, render } from '../src/index.ts'
+import { blockText, ingest, recordedSource, render } from '../src/index.ts'
 
 const ADA = { id: '2400000000000000001', name: 'Ada Example', username: 'ada_example' }
 const BEN = { id: '2400000000000000002', name: 'Ben Sample', username: 'ben_sample' }
@@ -79,7 +79,7 @@ describe('live audit findings', () => {
         ],
       },
     })
-    expect(r.items[0]?.blocks[0]?.text).toBe('Code: github.com/foo')
+    expect(blockText(r.items[0]?.blocks[0])).toBe('Code: github.com/foo')
   })
 
   it('zero-width characters that can hide text are shown; the emoji joiner stays', async () => {
@@ -111,7 +111,7 @@ describe('live audit findings', () => {
         ],
       },
     })
-    expect(r.items[0]?.blocks[0]?.text).toBe('Read https://example.com/docs')
+    expect(blockText(r.items[0]?.blocks[0])).toBe('Read https://example.com/docs')
   })
 
   it('a t.co link X made from a bare word shows the word', async () => {
@@ -126,7 +126,7 @@ describe('live audit findings', () => {
         ],
       },
     })
-    expect(r.items[0]?.blocks[0]?.text).toBe('See CLAUDE.md')
+    expect(blockText(r.items[0]?.blocks[0])).toBe('See CLAUDE.md')
   })
 
   it("a reply to another account is not called part of the author's thread", async () => {

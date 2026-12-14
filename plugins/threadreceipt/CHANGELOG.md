@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 (2026-12-13)
+
+- Bundles threadreceipt 0.4.0. The X token is now optional: without it, posts and articles are read through
+  FxTwitter, free, and marked "not verified"; with it, threads work and X is asked when FxTwitter can't find a post.
+- Images and video come back as links with the author's alt text, and articles keep their headings, lists and images.
+- The skill reads the new lines (`Image:`, `Article text:`) and reasons (`thread_needs_x_token`,
+  `third_party_unverified`), and tells Claude not to describe an image it hasn't opened.
+
 ## 0.2.6 (2026-12-13)
 
 - Bundles threadreceipt 0.3.0 (the same behaviour as 0.2.5; the MCP server reports version 0.3.0).

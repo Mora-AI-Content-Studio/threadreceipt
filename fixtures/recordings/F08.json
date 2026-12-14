@@ -1,0 +1,117 @@
+{
+  "lookups": {
+    "2060000000000000068": {
+      "status": 200,
+      "body": {
+        "code": 200,
+        "message": "OK",
+        "status": {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2060000000000000068",
+          "id": "2060000000000000068",
+          "text": "Worth your ten minutes.",
+          "raw_text": {
+            "text": "Worth your ten minutes.",
+            "display_text_range": [
+              0,
+              23
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": null,
+          "media": {},
+          "quote": {
+            "type": "status",
+            "url": "https://x.com/ben_sample/status/2060000000000000069",
+            "id": "2060000000000000069",
+            "text": "https://t.co/art69",
+            "raw_text": {
+              "text": "https://t.co/art69",
+              "display_text_range": [
+                0,
+                18
+              ],
+              "facets": []
+            },
+            "author": {
+              "id": "2400000000000000002",
+              "name": "Ben Sample",
+              "screen_name": "ben_sample",
+              "url": "https://x.com/ben_sample",
+              "type": "profile"
+            },
+            "replies": 0,
+            "reposts": 0,
+            "likes": 0,
+            "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+            "created_timestamp": 1795168800,
+            "possibly_sensitive": false,
+            "is_note_tweet": false,
+            "community_note": null,
+            "lang": "en",
+            "replying_to": null,
+            "media": {},
+            "article": {
+              "id": "3100000000000000690",
+              "title": "Why the empty state matters",
+              "cover_media": {
+                "id": "QXBpTWVkaWE63100000000000000691",
+                "media_id": "3100000000000000691",
+                "media_key": "3_3100000000000000691",
+                "media_info": {
+                  "__typename": "ApiImage",
+                  "original_img_url": "https://pbs.twimg.com/media/Ar000691.jpg",
+                  "original_img_width": 1600,
+                  "original_img_height": 900
+                }
+              },
+              "media_entities": [],
+              "content": {
+                "blocks": [
+                  {
+                    "data": {},
+                    "entityRanges": [],
+                    "inlineStyleRanges": [],
+                    "key": "b1",
+                    "text": "Most people never see the filters.",
+                    "type": "unstyled"
+                  },
+                  {
+                    "data": {},
+                    "entityRanges": [],
+                    "inlineStyleRanges": [],
+                    "key": "b2",
+                    "text": "They see the empty state first.",
+                    "type": "unstyled"
+                  }
+                ],
+                "entityMap": []
+              }
+            },
+            "provider": "twitter",
+            "reposted_by": null
+          },
+          "provider": "twitter",
+          "reposted_by": null
+        }
+      },
+      "shape": "fxtwitter"
+    }
+  }
+}

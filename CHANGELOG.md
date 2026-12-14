@@ -3,6 +3,24 @@
 The npm package `threadreceipt` (command line, library and MCP server). The Claude Code plugin has its own
 changelog: [`plugins/threadreceipt/CHANGELOG.md`](./plugins/threadreceipt/CHANGELOG.md).
 
+## 0.4.0 (2026-12-13)
+
+- No X account needed. Posts and articles are read through FxTwitter (`api.fxtwitter.com`, free, no key) by default.
+  With `X_BEARER_TOKEN` set, the official X API is the fallback when FxTwitter can't find or read a post, and reads
+  threads. `--source auto|x|fxtwitter` chooses (`x` is the old behaviour). The token is sent only to `api.x.com`.
+  Library: `fxTwitterSource`, `pickSources` and `IngestOptions.fallback` (ADR 0010).
+- Every result says where it came from (`retrieved_from: fxtwitter`). FxTwitter results are at most `unknown`, with
+  `third_party_unverified` and the `edits_not_checked` hint. New reasons: `not_found_unconfirmed` (FxTwitter's 404,
+  which can't tell deleted from protected), `third_party_failed`, `thread_needs_x_token`, `media_linked`,
+  `article_embed_not_included`. New hint: `repost_original_shown`.
+- Images and video come back as links to `pbs.twimg.com` and `video.twimg.com` (anything else is dropped), with the
+  author's alt text: `Image:`, `Video:` and `GIF:` lines in Markdown, `media` on items, quoted posts and article
+  blocks in JSON. The official query now asks for media. `media_not_included` now means media that couldn't be linked.
+- Articles read through FxTwitter keep their structure: headings, lists, code, links and images in place.
+- A repost link shows the original post in full, for both sources, instead of `repost_not_expanded`.
+- Markdown: an `Article text:` (or `Quoted article text:`) label before an article's body, and one list's items on
+  adjacent lines.
+
 ## 0.3.0 (2026-12-13)
 
 - A quoted post now comes with its author. The X query asks for `referenced_posts.id.author_id` (on lookups and

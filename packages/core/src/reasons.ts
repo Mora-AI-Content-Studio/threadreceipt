@@ -32,6 +32,16 @@ export const REASONS = [
   { code: 'upstream_error', status: 'unavailable', text: 'X returned an error, so nothing was retrieved.' },
   { code: 'not_in_recording', status: 'unavailable', text: 'The recording has no response for this post.' },
   {
+    code: 'not_found_unconfirmed',
+    status: 'unavailable',
+    text: "FxTwitter didn't find the post. It may be deleted, protected or age-restricted; with an X API token, X itself is asked.",
+  },
+  {
+    code: 'third_party_failed',
+    status: 'unavailable',
+    text: "FxTwitter, the free reader used without a token, couldn't read the post. Try again, or add an X API token to read it from X directly.",
+  },
+  {
     code: 'article_link_needs_post_url',
     status: 'unavailable',
     text: 'This is an article reader link with no post ID. Open the article on X, choose Share, then Copy link, and use that post link.',
@@ -54,7 +64,21 @@ export const REASONS = [
     text: 'The post quotes another post that could not be retrieved.',
   },
   { code: 'poll_not_included', status: 'partial', text: 'The post has a poll, which is not included.' },
-  { code: 'media_not_included', status: 'partial', text: 'The post has images or video, which are not included.' },
+  {
+    code: 'media_not_included',
+    status: 'partial',
+    text: 'One or more images or videos are not included, because X sent no usable link for them.',
+  },
+  {
+    code: 'media_linked',
+    status: 'partial',
+    text: 'Images and video are included as links and alt text, not described. Open them to see what they show.',
+  },
+  {
+    code: 'article_embed_not_included',
+    status: 'partial',
+    text: 'The article embeds something other than an image or code (for example a post), which is not included.',
+  },
   { code: 'author_missing', status: 'partial', text: 'X did not return who wrote this post.' },
   { code: 'text_missing', status: 'partial', text: 'X returned no text for this post.' },
   {
@@ -116,6 +140,16 @@ export const REASONS = [
     text: 'There is no check yet that the article text is the full body rather than a preview.',
   },
   {
+    code: 'third_party_unverified',
+    status: 'unknown',
+    text: 'Read through FxTwitter, a free open-source reader of X, not from X itself, so it is not confirmed whole.',
+  },
+  {
+    code: 'thread_needs_x_token',
+    status: 'unknown',
+    text: "Only the linked post was read. The author's thread is searched through the official X API, which needs an X API token.",
+  },
+  {
     code: 'import_unverified',
     status: 'unknown',
     text: 'This came from an imported file, not a live request to X, so it cannot be confirmed as whole.',
@@ -128,6 +162,11 @@ export type Reason = (typeof REASONS)[number]['code']
 export const HINTS = [
   { code: 'in_thread', text: 'This post is part of a thread. Ask for the thread to get the other posts.' },
   { code: 'edited', text: 'This post was edited. The latest version is shown.' },
+  { code: 'repost_original_shown', text: 'The link is a repost. The original post is shown, with its own author.' },
+  {
+    code: 'edits_not_checked',
+    text: 'FxTwitter does not report edit history, so an edited post shows its latest version without saying so.',
+  },
   {
     code: 'handle_mismatch',
     text: 'The link named a different account than the one that wrote the post. The source URL uses the real author.',

@@ -1,8 +1,9 @@
 // Turns validated API posts into items. Owns: which text is the post's text, link expansion, quotes and articles.
-import type { ApiPost, ApiUser } from './api.ts'
+import type { ApiMedia, ApiPost, ApiUser } from './api.ts'
 import { postUrl } from './identity.ts'
+import { toMedia } from './media.ts'
 import type { Reason } from './reasons.ts'
-import type { Author, Block, Item, QuotedPost } from './types.ts'
+import type { Author, Block, Item, Media, QuotedPost } from './types.ts'
 
 // Long posts come back truncated in `text` with the full text in `note_post`. Any text ending in the truncation mark
 // without a note_post counts as truncated: a false "partial" is acceptable, a false "complete" is not. Length isn't
@@ -71,7 +72,6 @@ function postText(post: ApiPost, reasons: Reason[]): string {
 function contentChecks(post: ApiPost, users: readonly ApiUser[], reasons: Reason[]): void {
   if (!post.author_id || !users.some((u) => u.id === post.author_id)) reasons.push('author_missing')
   if (post.attachments?.poll_ids?.length) reasons.push('poll_not_included')
-  if (post.attachments?.media_keys?.length) reasons.push('media_not_included')
   if (post.referenced_posts?.some((r) => r.type === 'retweeted')) reasons.push('repost_not_expanded')
 }
 
@@ -90,20 +90,155 @@ function articleMarkdown(article: Record<string, unknown>): Block[] {
   })
 }
 
-function articleBlocks(post: ApiPost, reasons: Reason[]): { title: string | null; blocks: Block[] } {
+/** The media a post or article lists, as links. Anything listed but unusable is reported, never dropped quietly. */
+function mediaFor(keys: readonly string[], media: readonly ApiMedia[], reasons: Reason[]): Media[] {
+  const out: Media[] = []
+  for (const key of keys) {
+    const m = media.find((x) => x.media_key === key)
+    const linked = m ? toMedia(m) : null
+    if (linked) out.push(linked)
+    else reasons.push('media_not_included')
+  }
+  if (out.length) reasons.push('media_linked')
+  return out
+}
+
+const mediaKeyOf = (v: unknown): string | null =>
+  typeof v === 'string' && v
+    ? v
+    : v && typeof v === 'object' && typeof (v as { media_key?: unknown }).media_key === 'string'
+      ? (v as { media_key: string }).media_key
+      : null
+
+type Draft = { type?: unknown; text?: unknown; entityRanges?: unknown }
+type Entity = { type?: unknown; data?: unknown }
+
+/** Draft.js entity maps come as an object keyed by id or as a list of { key, value }. */
+function entityMapOf(raw: unknown): Map<string, Entity> {
+  const map = new Map<string, Entity>()
+  if (Array.isArray(raw)) {
+    for (const e of raw) {
+      if (e && typeof e === 'object' && 'key' in e && 'value' in e)
+        map.set(String(e.key), (e as { value: Entity }).value)
+    }
+  } else if (raw && typeof raw === 'object') {
+    for (const [k, v] of Object.entries(raw)) map.set(k, v as Entity)
+  }
+  return map
+}
+
+const MAX_LINK = 2048
+
+/** A block's text with each linked span followed by its link, when the link isn't already the visible text. */
+function linkedText(text: string, ranges: unknown, entities: Map<string, Entity>): string {
+  if (!Array.isArray(ranges)) return text
+  const links = ranges
+    .map((r) => {
+      const e = entities.get(String((r as { key?: unknown }).key))
+      const url = (e?.data as { url?: unknown } | undefined)?.url
+      const offset = Number((r as { offset?: unknown }).offset)
+      const length = Number((r as { length?: unknown }).length)
+      return e?.type === 'LINK' && typeof url === 'string' && /^https?:\/\//.test(url) && url.length <= MAX_LINK
+        ? { end: offset + length, url, span: text.slice(offset, offset + length) }
+        : null
+    })
+    .filter((x): x is { end: number; url: string; span: string } => x !== null && x.end <= text.length)
+    .sort((a, b) => b.end - a.end)
+  let out = text
+  for (const l of links) {
+    const bare = l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    if (l.span.includes(bare)) continue
+    out = `${out.slice(0, l.end)} (${l.url})${out.slice(l.end)}`
+  }
+  return out
+}
+
+/**
+ * An article as structured blocks (FxTwitter sends X's Draft.js content): headings, list items, paragraphs, the
+ * author's Markdown (code and tables) and images in place. Anything else embedded is reported, never guessed at.
+ */
+function structuredArticle(
+  article: Record<string, unknown>,
+  content: { blocks: unknown[]; entityMap?: unknown },
+  media: readonly ApiMedia[],
+  reasons: Reason[],
+): Block[] {
+  const entities = entityMapOf(content.entityMap)
+  const byId = (id: unknown) => media.find((m) => typeof id === 'string' && m.media_key.endsWith(`_${id}`))
+  const out: Block[] = []
+  const cover = mediaKeyOf(article.cover_media)
+  if (cover) {
+    const m = media.find((x) => x.media_key === cover)
+    const linked = m ? toMedia(m) : null
+    if (linked) out.push({ type: 'media', media: linked })
+    else reasons.push('media_not_included')
+  }
+  for (const raw of content.blocks) {
+    const b = (raw ?? {}) as Draft
+    const type = typeof b.type === 'string' ? b.type : 'unstyled'
+    const text = normalizeNewlines(typeof b.text === 'string' ? b.text : '')
+    if (type === 'atomic') {
+      const range = Array.isArray(b.entityRanges) ? (b.entityRanges[0] as { key?: unknown } | undefined) : undefined
+      const e = entities.get(String(range?.key))
+      if (e?.type === 'DIVIDER') continue
+      if (e?.type === 'MARKDOWN') {
+        const md = (e.data as { markdown?: unknown } | undefined)?.markdown
+        if (typeof md === 'string' && md.trim()) out.push({ type: 'markdown', text: normalizeNewlines(md) })
+        continue
+      }
+      if (e?.type === 'MEDIA') {
+        const items = (e.data as { mediaItems?: unknown } | undefined)?.mediaItems
+        for (const it of Array.isArray(items) ? items : []) {
+          const m = byId((it as { mediaId?: unknown }).mediaId)
+          const linked = m ? toMedia(m) : null
+          if (linked) out.push({ type: 'media', media: linked })
+          else reasons.push('media_not_included')
+        }
+        continue
+      }
+      reasons.push('article_embed_not_included')
+      continue
+    }
+    const linked = linkedText(text, b.entityRanges, entities).replace(/\s+$/u, '')
+    if (!linked) continue
+    if (/^header-/.test(type)) out.push({ type: 'heading', text: linked })
+    else if (type === 'unordered-list-item' || type === 'ordered-list-item')
+      out.push({ type: 'listItem', text: linked, ordered: type === 'ordered-list-item' })
+    else out.push({ type: 'paragraph', text: linked })
+  }
+  if (out.some((b) => b.type === 'media')) reasons.push('media_linked')
+  return out
+}
+
+function articleBlocks(
+  post: ApiPost,
+  media: readonly ApiMedia[],
+  reasons: Reason[],
+): { title: string | null; blocks: Block[]; media: Media[] } {
   const article = post.article ?? {}
   const titleObj = post.article_title ?? {}
   const title =
     typeof article.title === 'string' ? article.title : typeof titleObj.title === 'string' ? titleObj.title : null
+  const content = article.content as { blocks?: unknown; entityMap?: unknown } | undefined
+  if (content && Array.isArray(content.blocks) && content.blocks.length) {
+    const blocks = structuredArticle(article, { blocks: content.blocks, entityMap: content.entityMap }, media, reasons)
+    if (blocks.some((b) => b.type !== 'media')) return { title, blocks, media: [] }
+  }
   const plain = typeof article.plain_text === 'string' ? article.plain_text : ''
-  const listed = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.length > 0)
-  if (listed(article.cover_media) || listed(article.media_entities)) reasons.push('media_not_included')
+  // The official API lists the cover and images by media key, without their place in the text.
+  const keys = [
+    mediaKeyOf(article.cover_media),
+    ...(Array.isArray(article.media_entities) ? article.media_entities : []),
+  ]
+    .map(mediaKeyOf)
+    .filter((k): k is string => Boolean(k))
+  const linked = mediaFor(keys, media, reasons)
   if (plain.trim()) {
     reasons.push('article_structure_unavailable', 'article_text_unverified')
-    return { title, blocks: [...paragraphs(plain), ...articleMarkdown(article)] }
+    return { title, blocks: [...paragraphs(plain), ...articleMarkdown(article)], media: linked }
   }
   reasons.push('article_body_missing')
-  return { title, blocks: [] }
+  return { title, blocks: [], media: linked }
 }
 
 export function toItem(
@@ -111,10 +246,12 @@ export function toItem(
   users: readonly ApiUser[],
   includedPosts: readonly ApiPost[],
   reasons: Reason[],
+  media: readonly ApiMedia[] = [],
 ): Item {
   const author = authorOf(post, users)
-  const article = isArticle(post) ? articleBlocks(post, reasons) : null
+  const article = isArticle(post) ? articleBlocks(post, media, reasons) : null
   const blocks = article ? article.blocks : paragraphs(postText(post, reasons))
+  const ownMedia = [...(article?.media ?? []), ...mediaFor(post.attachments?.media_keys ?? [], media, reasons)]
   contentChecks(post, users, reasons)
 
   let quoted: QuotedPost | null = null
@@ -125,13 +262,14 @@ export function toItem(
       const qAuthor = authorOf(q, users)
       contentChecks(q, users, reasons)
       // X sends a quoted article's body inside the quoted post (live check 2026-12-13), so it is read like any article.
-      const qArticle = isArticle(q) ? articleBlocks(q, reasons) : null
+      const qArticle = isArticle(q) ? articleBlocks(q, media, reasons) : null
       quoted = {
         id: q.id,
         url: postUrl(q.id, qAuthor.handle),
         author: qAuthor,
         article: qArticle ? { title: qArticle.title } : null,
         blocks: qArticle ? qArticle.blocks : paragraphs(postText(q, reasons)),
+        media: [...(qArticle?.media ?? []), ...mediaFor(q.attachments?.media_keys ?? [], media, reasons)],
       }
     } else {
       reasons.push('quoted_post_unavailable')
@@ -146,6 +284,7 @@ export function toItem(
     missingParentId: null,
     article: article ? { title: article.title } : null,
     blocks,
+    media: ownMedia,
     quoted,
   }
 }

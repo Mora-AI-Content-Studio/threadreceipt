@@ -9,7 +9,7 @@ import { SITE_URL } from '@/lib/site'
 
 type Env = Record<string, string | undefined>
 
-const FALLBACK = `Other ways to read it: the remote MCP server at ${SITE_URL}/api/mcp (tool read_post), or the command line with your own X API token: npx threadreceipt <link>.`
+const FALLBACK = `Other ways to read it: the remote MCP server at ${SITE_URL}/api/mcp (tool read_post), or the command line, free with no X account: npx threadreceipt <link>.`
 
 const REFUSED: Record<Exclude<ConvertState['kind'], 'result' | 'input-error' | 'idle'>, [number, string]> = {
   'live-off': [

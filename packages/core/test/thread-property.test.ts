@@ -8,7 +8,7 @@
 // another account's posts in search, lookups returning another author or another conversation, a missing
 // conversation_id on the linked post, a failed search, and a next_token left over (unread pages).
 import { describe, expect, it } from 'vitest'
-import { ingest, recordedSource } from '../src/index.ts'
+import { blockText, ingest, recordedSource } from '../src/index.ts'
 
 const A = { id: '2400000000000000001', name: 'Ada Example', username: 'ada_example' }
 const B = { id: '2400000000000000002', name: 'Ben Sample', username: 'ben_sample' }
@@ -197,7 +197,7 @@ describe('thread assembly holds its invariants over generated reply graphs', () 
       for (const item of result.items) {
         expect(item.author.handle, at).toBe('ada_example')
         expect(truth.has(item.id), `${at}: ${item.id} is off the linked post's thread`).toBe(true)
-        expect(item.blocks.map((b) => b.text).join('\n\n'), at).toBe(posts.get(item.id)?.text)
+        expect(item.blocks.map(blockText).join('\n\n'), at).toBe(posts.get(item.id)?.text)
       }
       if (result.reasons.includes('thread_replies_unverified')) closedByNumbering++
       expect(result.status, `${at}: a thread built from search is never complete`).not.toBe('complete')

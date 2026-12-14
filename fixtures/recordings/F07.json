@@ -1,0 +1,12 @@
+{
+  "lookups": {
+    "2060000000000000067": {
+      "status": 500,
+      "body": {
+        "code": 500,
+        "message": "API_FAIL"
+      },
+      "shape": "fxtwitter"
+    }
+  }
+}

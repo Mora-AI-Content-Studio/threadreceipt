@@ -83,7 +83,7 @@ describe('MCP endpoint', () => {
       4,
     )
     expect(body.result.isError).toBe(true)
-    expect(body.result.content[0].text).toMatch(/CLI with your own X API key/)
+    expect(body.result.content[0].text).toMatch(/Run the threadreceipt CLI instead/)
   })
   it('returns the same JSON as the site for the same link, apart from the fetch time', async () => {
     const url = 'https://x.com/ada_example/status/2060000000000000005'

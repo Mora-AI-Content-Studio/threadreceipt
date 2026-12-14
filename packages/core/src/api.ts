@@ -72,8 +72,31 @@ const Problem = z.object({
   title: z.string().optional(),
 })
 
+// Media objects (OpenAPI 2.175 Media). URLs are checked again in media.ts before anything is shown.
+const ApiMedia = z.object({
+  media_key: z.string(),
+  type: z.string().optional(),
+  url: z.string().nullish(),
+  preview_image_url: z.string().nullish(),
+  alt_text: z.string().nullish(),
+  width: z.number().nullish(),
+  height: z.number().nullish(),
+  duration_ms: z.number().nullish(),
+  variants: z
+    .array(
+      z.object({ content_type: z.string().optional(), url: z.string().optional(), bit_rate: z.number().optional() }),
+    )
+    .nullish(),
+})
+export type ApiMedia = z.infer<typeof ApiMedia>
+
 const Includes = z
-  .object({ users: z.array(ApiUser).nullish(), posts: z.array(ApiPost).nullish(), tweets: z.array(ApiPost).nullish() })
+  .object({
+    users: z.array(ApiUser).nullish(),
+    posts: z.array(ApiPost).nullish(),
+    tweets: z.array(ApiPost).nullish(),
+    media: z.array(ApiMedia).nullish(),
+  })
   .nullish()
 
 export const LookupBody = z.object({ data: ApiPost.nullish(), includes: Includes, errors: z.array(Problem).nullish() })

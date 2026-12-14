@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Local MCP server over stdio: one read tool, `read_post`, the same tool as the site's /api/mcp. It goes through
-// ingest() and render() like the CLI, so there is no second conversion path. The X token comes from the environment
-// (the Claude Code plugin fills X_BEARER_TOKEN from a masked plugin setting) and is never echoed.
+// ingest() and render() like the CLI, so there is no second conversion path. Posts are read through FxTwitter, free
+// and keyless; an X token, when set (the plugin fills it from an optional masked setting), adds the official API as
+// the fallback and for threads (ADR 0010). The token goes only to api.x.com and is never echoed.
 //
 //   stdin (one JSON-RPC message per line) ─▶ initialize | tools/list | tools/call | ping ─▶ stdout (one per line)
 //
@@ -10,19 +11,16 @@ import { createInterface } from 'node:readline'
 import { InputError } from './errors.ts'
 import { ingest } from './ingest.ts'
 import { render } from './render.ts'
-import { xApiSource } from './sources.ts'
+import { pickSources } from './sources.ts'
 import { READ_POST_TOOL } from './tool.ts'
 
 export { READ_POST_TOOL }
 
-export const MCP_SERVER_VERSION = '0.3.0'
+export const MCP_SERVER_VERSION = '0.4.0'
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
 type Out = { content: { type: 'text'; text: string }[]; isError?: boolean }
-
-const NO_TOKEN =
-  'No X API token is set. In Claude Code: /plugin, then threadreceipt, then Configure, and enter an official X API bearer token. Never paste it into the chat.'
 
 /** One tool call. Exported for tests; the token is passed in, never read from the arguments. */
 export async function readPost(args: unknown, token: string | undefined, fetchImpl?: typeof fetch): Promise<Out> {
@@ -36,11 +34,11 @@ export async function readPost(args: unknown, token: string | undefined, fetchIm
   if (a.thread !== undefined && typeof a.thread !== 'boolean') return text('"thread" must be true or false.', true)
   if (a.format !== undefined && a.format !== 'markdown' && a.format !== 'json')
     return text('"format" must be markdown or json.', true)
-  if (!token) return text(NO_TOKEN, true)
   try {
+    const { source, fallback } = pickSources({ token, fetch: fetchImpl })
     const result = await ingest(
       { url: a.url },
-      { scope: a.thread ? 'thread' : 'post', source: xApiSource(token, fetchImpl ? { fetch: fetchImpl } : {}) },
+      { scope: a.thread ? 'thread' : 'post', source, ...(fallback ? { fallback } : {}) },
     )
     return text(render(result, a.format === 'json' ? 'json' : 'markdown'))
   } catch (err) {

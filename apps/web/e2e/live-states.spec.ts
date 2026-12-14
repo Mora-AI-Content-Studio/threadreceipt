@@ -57,6 +57,29 @@ test('a live result is marked Live from X, with its status', async ({ page }) =>
   await shot(page, 'live-result')
 })
 
+test('a post read through FxTwitter shows its images in place, with alt text, and says where it came from', async ({
+  page,
+}) => {
+  // The fixture's image links point at pbs.twimg.com; serve them locally so nothing reaches X.
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAYAAAA7KqwyAAAAGUlEQVR4nGP4z8Dwn4ECwESJ5lEDRg0YBgAA3QQRAP3P+0gAAAAASUVORK5CYII=',
+    'base64',
+  )
+  await page.route('https://pbs.twimg.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: png }),
+  )
+  await page.goto(LIVE)
+  await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000062')
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByText('Live, through FxTwitter', { exact: true })).toBeVisible()
+  await expect(page.getByText('Read through FxTwitter, not X').first()).toBeVisible()
+  // The article's cover and its inline image, in the reading view.
+  const images = page.getByRole('tabpanel').locator('img[src^="https://pbs.twimg.com/media/"]')
+  await expect(images).toHaveCount(2)
+  await expect(page.getByText('What changed', { exact: true })).toBeVisible()
+  await shot(page, 'live-fxtwitter-article')
+})
+
 test('when X fails, the live result says nothing could be retrieved', async ({ page }) => {
   await page.goto(LIVE)
   await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')

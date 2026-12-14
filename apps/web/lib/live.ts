@@ -4,7 +4,9 @@
 //   request ─▶ kill switch (LIVE_CONVERSION !== 'on', or no token)        ─▶ off
 //           ─▶ per-IP limit (LIVE_PER_IP_PER_MIN, default 5)              ─▶ rate-limited
 //           ─▶ spend budget in USD                                       ─▶ budget-used
-//           ─▶ xApiSource(token, search page 25), each call metered (lib/metering.ts):
+//           ─▶ fxTwitterSource() first: free, keyless, unmetered (ADR 0010); the token never goes there
+//           ─▶ fallback xApiSource(token, search page 25), for threads and posts FxTwitter can't confirm,
+//              each call metered (lib/metering.ts):
 //                reserve its worst-case cost first (refused if it could cross the budget),
 //                then settle at the billed cost, or at the worst case if the call failed or can't be read.
 //
@@ -17,11 +19,11 @@
 //   only. On Vercel without the store, live is off: an instance-local budget can't hold on a public site.
 // Per-IP limits stay in memory: they limit a burst, and no visitor address is written anywhere.
 // The outer ceiling is still the X account's prepaid balance with auto-recharge off.
-import { worstCaseUsd, type XSource, xApiSource } from 'threadreceipt'
+import { fxTwitterSource, worstCaseUsd, type XSource, xApiSource } from 'threadreceipt'
 import { meteredSource, type Refusal, type SpendLedger } from './metering'
 
 export type LiveGate =
-  | { ok: true; source: XSource; refusal: () => Refusal | null }
+  | { ok: true; source: XSource; fallback: XSource; refusal: () => Refusal | null }
   | { ok: false; reason: 'off' | 'budget' | 'rate' }
 
 type Env = Record<string, string | undefined>
@@ -171,11 +173,13 @@ export function liveGate(
   recent.push(now)
   state.hits.set(ip, recent)
   let base: XSource
+  let free: XSource
   try {
     base = xApiSource(token, {
       searchPageSize: SITE_SEARCH_PAGE,
       ...(env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {}),
     })
+    free = fxTwitterSource(env.FXTWITTER_BASE_URL ? { baseUrl: env.FXTWITTER_BASE_URL } : {})
   } catch {
     // A configuration error (such as a wrong base URL) is not the visitor's to see: treat live as off.
     return { ok: false, reason: 'off' }
@@ -186,8 +190,9 @@ export function liveGate(
     store && caps
       ? sharedLedger(store, [spendKey(day.slice(0, 7)), spendKey(day)], [toMicros(caps.monthly), toMicros(caps.daily)])
       : memoryLedger(budget)
-  const { source, refusal } = meteredSource(base, ledger, SITE_SEARCH_PAGE)
-  return { ok: true, source, refusal }
+  // Only X costs money, so only the fallback is metered; FxTwitter answers first and costs nothing.
+  const { source: fallback, refusal } = meteredSource(base, ledger, SITE_SEARCH_PAGE)
+  return { ok: true, source: free, fallback, refusal }
 }
 
 /** The shared store as a ledger: every reserve and settle lands on this month's and today's counters. */

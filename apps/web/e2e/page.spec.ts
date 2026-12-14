@@ -90,7 +90,7 @@ test('a real post link explains that live conversion is off', async ({ page }) =
   await page.getByLabel('X post link').fill('https://x.com/someone/status/1234567890')
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByRole('heading', { name: 'Live conversion is off right now' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Use it with your own X API token' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Use the plugin or the command line' })).toBeVisible()
   await shot(page, 'live-off')
 })
 

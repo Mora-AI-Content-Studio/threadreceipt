@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { render } from '../src/index.ts'
+import { blockText, render } from '../src/index.ts'
 import { fixturesDir, manifest, runCase } from './helpers.ts'
 
 async function result(id: string) {
@@ -11,7 +11,7 @@ async function result(id: string) {
 }
 
 describe('render markdown matches hand-written gold', () => {
-  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04', 'I05', 'A05']) {
+  for (const id of ['P01', 'P05', 'T03', 'I01', 'I02', 'I03', 'I04', 'I05', 'A05', 'F02', 'F03', 'F08', 'F10', 'V01']) {
     it(id, async () => {
       const gold = readFileSync(join(fixturesDir, `gold/${id}.md`), 'utf8')
       expect(render(await result(id), 'markdown')).toBe(gold)
@@ -52,6 +52,11 @@ describe('render invariants on every fixture', () => {
         /^Quoted post: .+ · https:\/\/x\.com\/(?:[A-Za-z0-9_]{1,15}|i\/web)\/status\/\d{1,20}$/,
         /^Article title:$/,
         /^Quoted article title:$/,
+        /^Article text:$/,
+        /^Quoted article text:$/,
+        // Media: only an X media host, in angle brackets, re-checked by the renderer.
+        /^(?:Image|Video|GIF): <https:\/\/(?:pbs|video)\.twimg\.com\/[^\s<>]+>$/,
+        /^\*A media link was removed because it was not an X media link\.\*$/,
         /^Status: [a-z_]+\.$/,
         /^- [a-z_]+: /,
         /^Note: /,
@@ -75,14 +80,19 @@ describe('render invariants on every fixture', () => {
       for (const item of r.items) {
         for (const block of item.blocks) {
           // Rendered lines show hidden characters as code points, so compare against the same form.
-          const shown = block.text.replace(
+          const shown = blockText(block).replace(
             // biome-ignore lint/suspicious/noControlCharactersInRegex: matching control characters is the point
             /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u{E0000}-\u{E007F}]/gu,
             (c) => `[U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}]`,
           )
           for (const line of shown.split('\n').filter((l) => l.trim())) {
-            expect(body).toContain(`> ${line}`)
-            expect(body.split('\n')).not.toContain(line)
+            // Inside the quote, after any heading or list marker of our own ("## ", "- ", "2. ").
+            const lines = body.split('\n')
+            expect(
+              lines.some((l) => l.startsWith('> ') && l.endsWith(line)),
+              `not quoted: ${line}`,
+            ).toBe(true)
+            expect(lines).not.toContain(line)
           }
         }
       }

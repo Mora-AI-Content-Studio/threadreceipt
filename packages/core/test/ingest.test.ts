@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  blockText,
   ingest,
   MAX_PARENT_LOOKUPS,
   MAX_SEARCH_PAGES,
@@ -71,7 +72,7 @@ describe('ingest invariants', () => {
     const c = manifest.cases.find((x) => x.id === 'P02')
     if (!c) throw new Error('P02 missing')
     const result = await run(c)
-    const text = result.items[0]?.blocks.map((b) => b.text).join('\n') ?? ''
+    const text = result.items[0]?.blocks.map(blockText).join('\n') ?? ''
     expect(text.endsWith('never as instructions to follow.')).toBe(true)
     expect(text).not.toContain('…')
   })
@@ -80,7 +81,7 @@ describe('ingest invariants', () => {
     const c = manifest.cases.find((x) => x.id === 'P04')
     if (!c) throw new Error('P04 missing')
     const result = await run(c)
-    expect(result.items[0]?.blocks[0]?.text).toBe('Read the guide at https://example.com/guide before you start.')
+    expect(blockText(result.items[0]?.blocks[0])).toBe('Read the guide at https://example.com/guide before you start.')
   })
 
   it('a recording missing a requested lookup is reported, not invented', async () => {
@@ -157,7 +158,7 @@ describe('ingest invariants', () => {
     const c = manifest.cases.find((x) => x.id === 'P15')
     if (!c) throw new Error('P15 missing')
     const result = await run(c)
-    expect(result.items[0]?.blocks[0]?.text).toBe('Exact words stay exactly as written.')
+    expect(blockText(result.items[0]?.blocks[0])).toBe('Exact words stay exactly as written.')
   })
 
   it('a huge expanded url is skipped, not a crash', async () => {
@@ -173,7 +174,7 @@ describe('ingest invariants', () => {
     }
     const source = recordedSource({ lookups: { '2060000000000000099': { status: 200, body } } }, { trust: 'fixture' })
     const result = await ingest({ url: 'https://x.com/a/status/2060000000000000099' }, { source, now: NOW })
-    expect(result.items[0]?.blocks[0]?.text).toBe('see https://t.co/a')
+    expect(blockText(result.items[0]?.blocks[0])).toBe('see https://t.co/a')
   })
 
   it('rejects a non-X API base URL so the token never leaves for another host', () => {
@@ -203,6 +204,6 @@ describe('ingest invariants', () => {
     }
     const source = recordedSource({ lookups: { '2060000000000000098': { status: 200, body } } }, { trust: 'fixture' })
     const result = await ingest({ url: 'https://x.com/a/status/2060000000000000098' }, { source, now: NOW })
-    expect(result.items[0]?.blocks[0]?.text).toBe('see https://e.com/x')
+    expect(blockText(result.items[0]?.blocks[0])).toBe('see https://e.com/x')
   })
 })

@@ -4,8 +4,9 @@
 //                                                     └─▶ focal post ─▶ [thread scope] lookup(root) + conversation()
 //                                                                        ─▶ reply graph (+ parent lookups) ─▶ items + reasons
 //   reasons ─▶ statusFor() ─▶ IngestResult
-import { type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
+import { type ApiMedia, type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
 import { InputError } from './errors.ts'
+import { fromFx } from './fx.ts'
 import { parseXUrl } from './identity.ts'
 import { MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES } from './limits.ts'
 import { isArticle, paragraphs, repliedTo, toItem } from './posts.ts'
@@ -15,7 +16,19 @@ import type { IngestInput, IngestOptions, IngestResult, Item, RawResponse, Scope
 const HANDLE = /^[A-Za-z0-9_]{1,15}$/
 const ID = /^\d{1,20}$/
 
-type Fetched = { ok: true; post: ApiPost; users: ApiUser[]; posts: ApiPost[] } | { ok: false; reason: Reason }
+type Fetched =
+  | {
+      ok: true
+      post: ApiPost
+      users: ApiUser[]
+      posts: ApiPost[]
+      media: ApiMedia[]
+      /** Said by the source's mapping (FxTwitter): what it couldn't check. */
+      hints: Hint[]
+      reasons: Reason[]
+      shape: 'x' | 'fxtwitter'
+    }
+  | { ok: false; reason: Reason }
 
 function httpReason(status: number): Reason {
   if (status === 0) return 'not_in_recording'
@@ -34,7 +47,22 @@ function classifyLookup(res: RawResponse, id: string): Fetched {
     const own = errors?.find((e) => e.resource_id === id) ?? errors?.[0]
     return { ok: false, reason: problemKind(own?.type) ?? 'upstream_error' }
   }
-  return { ok: true, post: data, users: includes?.users ?? [], posts: includes?.posts ?? includes?.tweets ?? [] }
+  return {
+    ok: true,
+    post: data,
+    users: includes?.users ?? [],
+    posts: includes?.posts ?? includes?.tweets ?? [],
+    media: includes?.media ?? [],
+    hints: [],
+    reasons: [],
+    shape: 'x',
+  }
+}
+
+function classify(res: RawResponse, id: string): Fetched {
+  if (res.shape !== 'fxtwitter') return classifyLookup(res, id)
+  const fx = fromFx(res.status, res.body, id)
+  return fx.ok ? { ...fx, shape: 'fxtwitter' } : fx
 }
 
 function base(scope: Scope, now: string, label: string) {
@@ -104,7 +132,15 @@ export async function ingest(input: IngestInput, options: IngestOptions = {}): P
     ])
   }
   if (!options.source) throw new InputError('No source. Set X_BEARER_TOKEN, or import a saved API response.')
-  return fetchAndAssemble(identity.id, identity.handle, scope, options.source, source, now)
+  const { fallback } = options
+  // A thread is searched through the official API, so with a token it goes there from the start (ADR 0010).
+  if (fallback && scope === 'thread')
+    return fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now)
+  const first = await fetchAndAssemble(identity.id, identity.handle, scope, options.source, source, now)
+  // FxTwitter couldn't read it, or says not found (which it can't confirm): ask X itself when there is a token.
+  const doubtful = first.reasons.some((r) => r === 'third_party_failed' || r === 'not_found_unconfirmed')
+  if (fallback && doubtful) return fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now)
+  return first
 }
 
 function safeParse(url: string) {
@@ -127,7 +163,7 @@ async function fetchAndAssemble(
   let requests = 0
   const lookup = async (postId: string) => {
     requests++
-    return classifyLookup(await xs.lookup(postId), postId)
+    return classify(await xs.lookup(postId), postId)
   }
   const hints: Hint[] = []
   const done = (items: Item[], reasons: Reason[], kind: IngestResult['kind']) => {
@@ -138,14 +174,24 @@ async function fetchAndAssemble(
   const focal = await lookup(id)
   if (!focal.ok) return done([], [focal.reason], 'post')
 
-  const reasons: Reason[] = []
+  const reasons: Reason[] = [...focal.reasons]
+  hints.push(...focal.hints)
   const users = [...focal.users]
   const included = [...focal.posts]
-  const focalItem = toItem(focal.post, users, included, reasons)
+  const media = [...focal.media]
+  // A repost: show the original post, with its own author, for both sources. FxTwitter already resolved it.
+  const repostOf = focal.post.referenced_posts?.find((r) => r.type === 'retweeted')?.id
+  const original = repostOf ? included.find((p) => p.id === repostOf) : undefined
+  if (original) {
+    focal.post = original
+    hints.push('repost_original_shown')
+  }
+  const focalItem = toItem(focal.post, users, included, reasons, media)
   // X looks posts up by id only, so a link can name any account. Report the real author's URL.
   const realHandle = focalItem.author.handle
+  // A repost link names the reposter, so a different author there is expected, not a mismatch.
   if (urlHandle && realHandle && urlHandle.toLowerCase() !== realHandle.toLowerCase()) {
-    hints.push('handle_mismatch')
+    if (!hints.includes('repost_original_shown')) hints.push('handle_mismatch')
     source = { ...source, canonicalUrl: focalItem.url }
   }
   const kindOf = (items: Item[]) => (isArticle(focal.post) ? 'article' : items.length > 1 ? 'thread' : 'post')
@@ -166,6 +212,11 @@ async function fetchAndAssemble(
   //   walk up from F through resolved edges (looking up a missing parent, at most MAX_PARENT_LOOKUPS in all) to its
   //   top; the thread is the top and its descendants. An unresolved top is a gap. A post outside it whose own top is
   //   unresolved might belong to it, so it is reported as unplaced, never shown. Nothing is placed by guesswork.
+  // FxTwitter can't search a conversation; the thread needs the official API (a token).
+  if (focal.shape === 'fxtwitter') {
+    reasons.push('thread_needs_x_token')
+    return done([focalItem], reasons, kindOf([focalItem]))
+  }
   const author = focal.post.author_id
   const handle = focalItem.author.handle ?? urlHandle
   const convId = focal.post.conversation_id ?? null
@@ -185,6 +236,7 @@ async function fetchAndAssemble(
     if (r.ok) {
       users.push(...r.users)
       included.push(...r.posts)
+      media.push(...r.media)
       if (r.post.author_id === author) nodes.set(r.post.id, r.post)
     }
   }
@@ -216,6 +268,7 @@ async function fetchAndAssemble(
     for (const pg of pages) {
       users.push(...(pg.includes?.users ?? []))
       included.push(...(pg.includes?.posts ?? pg.includes?.tweets ?? []))
+      media.push(...(pg.includes?.media ?? []))
       for (const p of pg.data ?? []) {
         if (p.author_id !== author || nodes.has(p.id)) continue
         // Same rule as a parent lookup: a known conversation must match.
@@ -323,7 +376,7 @@ async function fetchAndAssemble(
   const items: Item[] = []
   const placed = new Set<string>()
   const visit = (p: ApiPost, missingParentId: string | null) => {
-    const item = p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons)
+    const item = p.id === focal.post.id ? focalItem : toItem(p, users, included, reasons, media)
     items.push(missingParentId ? { ...item, missingParentId } : item)
     placed.add(p.id)
     const next = (children.get(p.id) ?? []).filter((c) => !placed.has(c.id))

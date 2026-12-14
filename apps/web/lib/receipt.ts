@@ -10,7 +10,7 @@ export type Level = 'ok' | 'limit' | 'lost'
 export type Row = { key: string; level: Level; title: string; detail: string }
 
 const LIMITS = new Set([
-  'media_not_included',
+  'media_linked',
   'poll_not_included',
   'repost_not_expanded',
   'article_structure_unavailable',
@@ -19,7 +19,13 @@ const LIMITS = new Set([
 ])
 
 const SHORT: Record<string, string> = {
-  media_not_included: 'Images or video not included',
+  media_not_included: 'Some images or video missing',
+  media_linked: 'Images and video as links, not described',
+  article_embed_not_included: 'An embedded post in the article not included',
+  third_party_unverified: 'Read through FxTwitter, not X',
+  not_found_unconfirmed: 'FxTwitter could not find the post',
+  third_party_failed: 'FxTwitter did not answer',
+  thread_needs_x_token: 'Threads need an X API token',
   poll_not_included: 'Poll not included',
   repost_not_expanded: 'Repost not expanded',
   article_structure_unavailable: 'Article layout as plain text',
@@ -59,6 +65,20 @@ export function receipt(r: IngestResult, reasonText: Record<string, string>): Ro
               detail: first.article?.title ? `"${first.article.title}"` : 'Links expanded to their full address.',
             },
       )
+    }
+    const media = r.items.flatMap((item) => [
+      ...item.blocks.filter((b) => b.type === 'media'),
+      ...item.media,
+      ...(item.quoted?.media ?? []),
+      ...(item.quoted?.blocks.filter((b) => b.type === 'media') ?? []),
+    ]).length
+    if (media) {
+      rows.push({
+        key: 'media',
+        level: 'ok',
+        title: media === 1 ? 'One image or video' : `${media} images or videos`,
+        detail: "Linked from X's own media hosts, with the author's alt text where there is any.",
+      })
     }
     for (const item of r.items) {
       const q = item.quoted

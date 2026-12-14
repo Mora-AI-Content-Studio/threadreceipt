@@ -1,0 +1,12 @@
+{
+  "lookups": {
+    "2060000000000000065": {
+      "status": 404,
+      "body": {
+        "code": 404,
+        "message": "NOT_FOUND"
+      },
+      "shape": "fxtwitter"
+    }
+  }
+}

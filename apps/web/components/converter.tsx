@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck, Clock, Gauge, Info, Link2Off } from 'lucide-r
 import { motion, useReducedMotion } from 'motion/react'
 import dynamic from 'next/dynamic'
 import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
-import { type Block, type IngestResult, type Item, parseXUrl } from 'threadreceipt'
+import { type Block, type IngestResult, type Item, type Media, parseXUrl } from 'threadreceipt'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -233,7 +233,7 @@ function ResultView({
   const reduced = useReducedMotion() ?? false
   const cliLink = (
     <a className={styles.link} href="#use">
-      Use it with your own X API token
+      Use the plugin or the command line
     </a>
   )
   if (state.kind === 'idle') return null
@@ -243,7 +243,7 @@ function ResultView({
       <EmptyState
         icon={<Link2Off size={24} strokeWidth={1.75} />}
         title="Live conversion is off right now"
-        description={`Post ${state.id} is a valid link, but this site isn't converting real posts right now. The example still works, and the plugin and command line convert with your own X API token.`}
+        description={`Post ${state.id} is a valid link, but this site isn't converting real posts right now. The example still works, and the plugin and command line convert any public post for free, with no X account.`}
         action={cliLink}
       />
     )
@@ -253,7 +253,7 @@ function ResultView({
       <EmptyState
         icon={<Gauge size={24} strokeWidth={1.75} />}
         title="This site's free conversions are used up"
-        description="This site has a small, fixed monthly budget for X API calls, and it has been spent. The example still works, and the plugin and command line convert with your own X API token."
+        description="This site has a small, fixed monthly budget for X API calls, and it has been spent. The example still works, and the plugin and command line convert any public post for free, with no X account."
         action={cliLink}
       />
     )
@@ -278,8 +278,16 @@ function ResultView({
   const { result, markdown, json, sample } = state
   // X failed or limited the request: nothing was retrieved this time, but trying again may work.
   const transient =
-    result.status === 'unavailable' && result.reasons.some((r) => r === 'upstream_error' || r === 'rate_limited')
-  const origin = sample ? 'Example post' : live ? 'Live from X' : 'From a recording'
+    result.status === 'unavailable' &&
+    result.reasons.some((r) => r === 'upstream_error' || r === 'rate_limited' || r === 'third_party_failed')
+  const viaFx = result.provenance.retrievedFrom === 'fxtwitter'
+  const origin = sample
+    ? 'Example post'
+    : live
+      ? viaFx
+        ? 'Live, through FxTwitter'
+        : 'Live from X'
+      : 'From a recording'
   if (!result.items.length) {
     return (
       <div className={styles.sheet}>
@@ -468,23 +476,116 @@ function formatDate(iso: string): string {
     : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
+// The core already allows only X's media hosts; this is the same check again at the last step before the browser.
+const MEDIA_HOST = /^https:\/\/(?:pbs|video)\.twimg\.com\//
+
+/**
+ * One image, video or GIF from X's own media hosts, shown as the author posted it. The alt text is the author's and is
+ * shown as text under it. No referrer is sent, and nothing loads until the reader scrolls to it.
+ */
+function MediaView({ m }: { m: Media }) {
+  if (!MEDIA_HOST.test(m.url)) return null
+  const poster = m.previewUrl && MEDIA_HOST.test(m.previewUrl) ? m.previewUrl : undefined
+  const ratio = m.width && m.height ? `${m.width} / ${m.height}` : undefined
+  return (
+    <figure className={styles.media}>
+      {m.kind === 'photo' ? (
+        // biome-ignore lint/performance/noImgElement: a remote X image shown as is; next/image would proxy it
+        <img
+          src={m.url}
+          alt={m.alt ?? ''}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          style={ratio ? { aspectRatio: ratio } : undefined}
+        />
+      ) : (
+        <video
+          src={m.url}
+          poster={poster}
+          controls
+          preload="none"
+          playsInline
+          loop={m.kind === 'gif'}
+          muted={m.kind === 'gif'}
+          style={ratio ? { aspectRatio: ratio } : undefined}
+        />
+      )}
+      <figcaption className={styles.muted}>
+        {m.alt ? `Alt text: ${m.alt}` : m.kind === 'photo' ? 'Image, no alt text' : m.kind === 'gif' ? 'GIF' : 'Video'}
+        {' · '}
+        <a href={m.url} target="_blank" rel="noopener noreferrer">
+          Open
+        </a>
+      </figcaption>
+    </figure>
+  )
+}
+
 /** Source text as text: React escapes it, so post text is never rendered as Markdown or HTML. */
 function Blocks({ blocks }: { blocks: Block[] }) {
+  let n = 0
   return (
     <>
-      {blocks.map((b, i) =>
-        b.type === 'markdown' ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: blocks are a fixed, ordered list
-          <pre key={i} className={styles.authorCode}>
-            {b.text}
-          </pre>
-        ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: blocks are a fixed, ordered list
-          <p key={i}>{b.text}</p>
-        ),
-      )}
+      {blocks.map((b, i) => {
+        if (b.type === 'listItem' && b.ordered) n++
+        else n = 0
+        // biome-ignore-start lint/suspicious/noArrayIndexKey: blocks are a fixed, ordered list
+        if (b.type === 'media') return <MediaView key={i} m={b.media} />
+        if (b.type === 'markdown')
+          return (
+            <pre key={i} className={styles.authorCode}>
+              {b.text}
+            </pre>
+          )
+        if (b.type === 'heading')
+          return (
+            <p key={i} className={styles.articleHeading}>
+              {b.text}
+            </p>
+          )
+        if (b.type === 'listItem')
+          return (
+            <p key={i} className={styles.listItem} data-marker={b.ordered ? `${n}.` : '•'}>
+              {b.text}
+            </p>
+          )
+        return <p key={i}>{b.text}</p>
+        // biome-ignore-end lint/suspicious/noArrayIndexKey: blocks are a fixed, ordered list
+      })}
     </>
   )
+}
+
+/**
+ * Blocks under a "Read more" clamp. Images that open the text (an article's cover) sit above the clamp, so the fade
+ * never cuts a picture in half; images further down open with the text.
+ */
+function ClampedBlocks({ blocks, lines, empty }: { blocks: Block[]; lines: number; empty: string }) {
+  const lead = blocks.findIndex((b) => b.type !== 'media')
+  const head = lead === -1 ? blocks : blocks.slice(0, lead)
+  const rest = lead === -1 ? [] : blocks.slice(lead)
+  if (!blocks.length) return <p className={styles.muted}>{empty}</p>
+  return (
+    <>
+      {head.length ? <Blocks blocks={head} /> : null}
+      {rest.length ? (
+        <ExpandableText lines={lines}>
+          <Blocks blocks={rest} />
+        </ExpandableText>
+      ) : null}
+    </>
+  )
+}
+
+function MediaList({ media }: { media: Media[] }) {
+  return media.length ? (
+    <div className={styles.mediaList}>
+      {media.map((m) => (
+        <MediaView key={m.url} m={m} />
+      ))}
+    </div>
+  ) : null
 }
 
 function Reader({ result }: { result: IngestResult }) {
@@ -500,13 +601,12 @@ function Reader({ result }: { result: IngestResult }) {
             </p>
           ) : null}
           {item.article?.title ? <p className={styles.articleTitle}>{item.article.title}</p> : null}
-          {item.blocks.length ? (
-            <ExpandableText lines={8}>
-              <Blocks blocks={item.blocks} />
-            </ExpandableText>
-          ) : (
-            <p className={styles.muted}>No text was returned for this post.</p>
-          )}
+          <ClampedBlocks
+            blocks={item.blocks}
+            lines={item.article ? 14 : 8}
+            empty="No text was returned for this post."
+          />
+          <MediaList media={item.media} />
           {item.quoted ? (
             <div className={styles.quote}>
               <p className={styles.name}>
@@ -519,9 +619,7 @@ function Reader({ result }: { result: IngestResult }) {
                     <p className={styles.articleTitle}>{item.quoted.article.title}</p>
                   ) : null}
                   {item.quoted.blocks.length ? (
-                    <ExpandableText lines={4}>
-                      <Blocks blocks={item.quoted.blocks} />
-                    </ExpandableText>
+                    <ClampedBlocks blocks={item.quoted.blocks} lines={4} empty="" />
                   ) : (
                     <p className={styles.muted}>X sent only a link to this article. Nothing is filled in for it.</p>
                   )}
@@ -531,6 +629,7 @@ function Reader({ result }: { result: IngestResult }) {
               ) : (
                 <p className={styles.muted}>No text was returned for the quoted post.</p>
               )}
+              <MediaList media={item.quoted.media} />
             </div>
           ) : null}
         </article>

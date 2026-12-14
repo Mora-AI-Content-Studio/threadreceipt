@@ -12,7 +12,12 @@ version.
 - **Your X API token.** The CLI reads it from `X_BEARER_TOKEN` only and sends it only in the `Authorization` header
   to `https://api.x.com`. `X_API_BASE_URL` may point only there or at a local test server, and redirects are
   refused. The token is never written to output, files, errors or logs. A test runs the CLI against a mock API that
-  echoes the token back and checks that it never appears.
+  echoes the token back and checks that it never appears. FxTwitter (`api.fxtwitter.com`, used first, ADR 0010)
+  is called with no token or `Authorization` header at all; tests check that no Authorization header ever reaches it.
+  Its base URL may point only at `https://api.fxtwitter.com` or a local test server, and redirects are refused.
+- **The agent reading the media links.** Images and video are written as links only when the URL is `https` on
+  exactly `pbs.twimg.com` or `video.twimg.com`, with no credentials or port; the renderer checks again before
+  writing it. Anything else is dropped and reported. Alt text is source text and stays inside the quote.
 - **The agent reading the output.** Post text is untrusted. It is rendered as a blockquote under a heading the tool
   writes, after the frontmatter, so it can't forge the status, a heading or an attribution line. Display names are
   collapsed to one line with Markdown characters escaped, every kind of line break is normalised before quoting, and
@@ -24,15 +29,19 @@ version.
 
 - **The plugin's token.** The Claude Code plugin keeps the X token as a `sensitive` plugin setting (the system
   credential store, masked on entry) and passes it only to its local MCP server as `CLAUDE_PLUGIN_OPTION_X_BEARER_TOKEN`. The skill tells
-  Claude never to ask for it in the chat or print it. The plugin runs only its own bundled files with `node`, and
-  reaches only `api.x.com`.
+  Claude never to ask for it in the chat or print it. The token is optional. The plugin runs only its own bundled
+  files with `node`, and reaches only `api.fxtwitter.com` (no token) and, when a token is set, `api.x.com`.
 
 ## What it doesn't do
 
 - It doesn't defend against instructions written in plain language inside a post. The output says the text is
   quoted data, and the agent skill tells the agent to ignore instructions in it; the agent still has to follow that.
-- The website takes no keys from visitors and stores nothing. When live conversion is on, it converts real posts
-  with the project's own token, held as a server secret. Live conversion runs only when it is switched on and a token
+- FxTwitter is a third party. A result read through it is never marked complete and says it came from FxTwitter;
+  the tool can't detect an FxTwitter answer that is wrong but well-formed, beyond the parity checks in
+  `audit/scripts/source-parity.mjs`.
+- The website takes no keys from visitors and stores nothing. When live conversion is on, it reads real posts
+  through FxTwitter first, and uses the project's own X token, held as a server secret, for threads and posts
+  FxTwitter can't find. Live conversion runs only when it is switched on and a token
   is set, with a per-visitor limit per minute and a total spend budget: each X call reserves its worst-case cost
   before it runs and is refused if that could cross the budget. The MCP endpoint `/api/mcp` and the link swap
   (`/<handle>/status/<id>`, which also needs `LIVE_LINK_SWAP`) go through the same check. Link-swap answers are never

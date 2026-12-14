@@ -560,12 +560,13 @@
       "url": "https://x.com/ada_example/status/2060000000000000026",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
-        "reasons": [
-          "repost_not_expanded"
-        ],
+        "status": "complete",
+        "reasons": [],
         "items": [
-          "2060000000000000026"
+          "2060000000000000025"
+        ],
+        "hints": [
+          "repost_original_shown"
         ]
       },
       "recording": "recordings/P13.json"
@@ -1151,12 +1152,13 @@
       "url": "https://x.com/ada_example/status/2060000000000000039",
       "shapeVerified": true,
       "expect": {
-        "status": "partial",
-        "reasons": [
-          "repost_not_expanded"
-        ],
+        "status": "complete",
+        "reasons": [],
         "items": [
-          "2060000000000000039"
+          "2060000000000000025"
+        ],
+        "hints": [
+          "repost_original_shown"
         ]
       },
       "recording": "recordings/P17.json"
@@ -1215,6 +1217,219 @@
         ]
       },
       "recording": "recordings/A06.json"
+    },
+    {
+      "id": "F01",
+      "split": "dev",
+      "covers": "FxTwitter: a post with a photo and its alt text comes back as a link and quoted alt text",
+      "url": "https://x.com/ada_example/status/2060000000000000060",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "media_linked"
+        ],
+        "items": [
+          "2060000000000000060"
+        ],
+        "hints": [
+          "edits_not_checked"
+        ]
+      },
+      "recording": "recordings/F01.json"
+    },
+    {
+      "id": "F02",
+      "split": "dev",
+      "covers": "FxTwitter: a video keeps its best mp4, its stream and its preview image",
+      "url": "https://x.com/ada_example/status/2060000000000000061",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "media_linked"
+        ],
+        "items": [
+          "2060000000000000061"
+        ],
+        "hints": [
+          "edits_not_checked"
+        ]
+      },
+      "recording": "recordings/F02.json"
+    },
+    {
+      "id": "F03",
+      "split": "dev",
+      "covers": "FxTwitter: a structured article keeps its cover, headings, lists, links, inline image and code, and says what it left out",
+      "url": "https://x.com/ada_example/status/2060000000000000062",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "article_embed_not_included",
+          "media_linked"
+        ],
+        "items": [
+          "2060000000000000062"
+        ],
+        "hints": [
+          "edits_not_checked"
+        ]
+      },
+      "recording": "recordings/F03.json"
+    },
+    {
+      "id": "F04",
+      "split": "dev",
+      "covers": "FxTwitter: a repost link shows the original post in full and names the reposter in a hint",
+      "url": "https://x.com/ada_example/status/2060000000000000063",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified"
+        ],
+        "items": [
+          "2060000000000000064"
+        ],
+        "hints": [
+          "edits_not_checked",
+          "repost_original_shown"
+        ]
+      },
+      "recording": "recordings/F04.json"
+    },
+    {
+      "id": "F05",
+      "split": "dev",
+      "covers": "FxTwitter: a 404 with no backup source is reported as not found and unconfirmed, never as deleted",
+      "url": "https://x.com/ada_example/status/2060000000000000065",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "not_found_unconfirmed"
+        ],
+        "items": []
+      },
+      "recording": "recordings/F05.json"
+    },
+    {
+      "id": "F06",
+      "split": "dev",
+      "covers": "FxTwitter: a 404 falls back to the official API, which finds the post",
+      "url": "https://x.com/ada_example/status/2060000000000000066",
+      "shapeVerified": true,
+      "expect": {
+        "status": "complete",
+        "reasons": [],
+        "items": [
+          "2060000000000000066"
+        ]
+      },
+      "recording": "recordings/F06.json",
+      "fallback": "recordings/F06.fallback.json"
+    },
+    {
+      "id": "F07",
+      "split": "heldout",
+      "covers": "FxTwitter: a server error with no backup source is reported as the reader failing",
+      "url": "https://x.com/ada_example/status/2060000000000000067",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unavailable",
+        "reasons": [
+          "third_party_failed"
+        ],
+        "items": []
+      },
+      "recording": "recordings/F07.json"
+    },
+    {
+      "id": "F08",
+      "split": "dev",
+      "covers": "FxTwitter: a post quoting an article carries the quoted author, title, body and cover image",
+      "url": "https://x.com/ada_example/status/2060000000000000068",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "media_linked"
+        ],
+        "items": [
+          "2060000000000000068"
+        ],
+        "hints": [
+          "edits_not_checked"
+        ]
+      },
+      "recording": "recordings/F08.json"
+    },
+    {
+      "id": "F09",
+      "split": "dev",
+      "covers": "FxTwitter: a thread request without an X token returns the linked post and says the thread needs a token",
+      "url": "https://x.com/ada_example/status/2060000000000000070",
+      "scope": "thread",
+      "shapeVerified": true,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_needs_x_token"
+        ],
+        "items": [
+          "2060000000000000070"
+        ],
+        "hints": [
+          "edits_not_checked"
+        ]
+      },
+      "recording": "recordings/F09.json"
+    },
+    {
+      "id": "F10",
+      "split": "heldout",
+      "covers": "FxTwitter: hostile media (a link off X media hosts, alt text that imitates a status line) is dropped or stays quoted",
+      "url": "https://x.com/ada_example/status/2060000000000000071",
+      "shapeVerified": false,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "media_not_included",
+          "media_linked"
+        ],
+        "items": [
+          "2060000000000000071"
+        ],
+        "hints": [
+          "edits_not_checked"
+        ]
+      },
+      "recording": "recordings/F10.json"
+    },
+    {
+      "id": "V01",
+      "split": "dev",
+      "covers": "official API: a post with a photo (alt text) and a video from includes.media comes back as links",
+      "url": "https://x.com/ada_example/status/2060000000000000072",
+      "shapeVerified": true,
+      "expect": {
+        "status": "partial",
+        "reasons": [
+          "media_linked"
+        ],
+        "items": [
+          "2060000000000000072"
+        ]
+      },
+      "recording": "recordings/V01.json"
     }
   ]
 }

@@ -10,7 +10,7 @@ import { ingest } from './ingest.ts'
 import { MAX_THREAD_REQUESTS } from './limits.ts'
 import { HINTS, REASONS, type Status } from './reasons.ts'
 import { render } from './render.ts'
-import { recordedSource, xApiSource } from './sources.ts'
+import { pickSources, recordedSource, SOURCE_MODES, type SourceMode } from './sources.ts'
 import type { IngestInput, XSource } from './types.ts'
 
 const EXIT: Record<Status, number> = { complete: 0, partial: 3, unknown: 3, user_supplied: 3, unavailable: 4 }
@@ -25,17 +25,21 @@ Usage
   threadreceipt --text [<x-post-url>] < pasted.txt      wrap pasted text, marked as not checked against X
 
 Options
-  --thread        include the author's thread (up to ${MAX_THREAD_REQUESTS} requests; never "complete",
-                  since X search can miss posts; default is the single post)
+  --thread        include the author's thread (needs X_BEARER_TOKEN; up to ${MAX_THREAD_REQUESTS} requests; never
+                  "complete", since X search can miss posts; default is the single post)
   --json          print JSON instead of Markdown
   -o, --output    write to a file instead of stdout
+  --source MODE   auto (default): FxTwitter, a free reader of X, then the official X API when a token is set
+                  and FxTwitter can't confirm the post; x: official API only; fxtwitter: never call X
   --import FILE   read a recording ({ "lookups": {...}, "conversation": {...} }) instead of calling X
   --text          read pasted text from stdin
   --reasons       list every status reason and exit
   -h, --help      show this help
 
 Environment
-  X_BEARER_TOKEN  official X API bearer token (needed unless --import or --text). Never printed.
+  X_BEARER_TOKEN  official X API bearer token. Optional: without it, posts are read through FxTwitter (free, no
+                  account) and marked not confirmed whole. Needed for --thread and --source x. Never printed,
+                  and never sent anywhere but api.x.com.
 
 Exit codes
   0 complete   3 partial, unknown or pasted text   4 unavailable   2 usage error   1 internal error
@@ -103,6 +107,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
   try {
     let input: IngestInput
     let source: XSource | undefined
+    let fallback: XSource | undefined
     if (values.text) {
       input = url ? { text: await readStdin(), url } : { text: await readStdin() }
     } else {
@@ -111,13 +116,26 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
       if (values.import) {
         source = recordedSource(await readImport(values.import), { trust: 'import' })
       } else {
-        const token = env.X_BEARER_TOKEN?.trim()
-        if (!token) throw new InputError('Set X_BEARER_TOKEN to an official X API bearer token, or use --import.')
-        source = xApiSource(token, env.X_API_BASE_URL ? { baseUrl: env.X_API_BASE_URL } : {})
+        const mode = values.source ?? 'auto'
+        if (!SOURCE_MODES.includes(mode as SourceMode)) {
+          throw new InputError(`--source must be one of: ${SOURCE_MODES.join(', ')}.`)
+        }
+        const picked = pickSources({
+          mode: mode as SourceMode,
+          token: env.X_BEARER_TOKEN,
+          xBaseUrl: env.X_API_BASE_URL,
+          fxBaseUrl: env.FXTWITTER_BASE_URL,
+        })
+        source = picked.source
+        fallback = picked.fallback
       }
     }
     if (values.output) await checkOutputPath(values.output)
-    const result = await ingest(input, { source, scope: values.thread ? 'thread' : 'post' })
+    const result = await ingest(input, {
+      source,
+      scope: values.thread ? 'thread' : 'post',
+      ...(fallback ? { fallback } : {}),
+    })
     const output = render(result, values.json ? 'json' : 'markdown')
     if (values.output) {
       await safeWrite(values.output, output)
@@ -145,6 +163,7 @@ function parse(argv: string[]) {
       json: { type: 'boolean' },
       output: { type: 'string', short: 'o' },
       import: { type: 'string' },
+      source: { type: 'string' },
       text: { type: 'boolean' },
       reasons: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },

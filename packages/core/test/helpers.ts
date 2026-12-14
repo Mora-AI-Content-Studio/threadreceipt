@@ -12,6 +12,7 @@ export type ManifestCase = {
   scope?: 'post' | 'thread'
   trust?: 'fixture' | 'import'
   recording: string | null
+  fallback?: string | null
   text?: string
   shapeVerified: boolean
   expect: { status: string; reasons: string[]; items?: string[]; hints?: string[] }
@@ -33,5 +34,11 @@ export async function runCase(c: ManifestCase) {
   const { ingest, recordedSource } = await import('../src/index.ts')
   const source = c.recording ? recordedSource(loadRecording(c), { trust: c.trust ?? 'fixture' }) : undefined
   const input = c.text !== undefined ? { text: c.text, url: c.url } : { url: c.url }
-  return ingest(input, { source, scope: c.scope ?? 'post', now: NOW })
+  const fallback = c.fallback
+    ? recordedSource(JSON.parse(readFileSync(join(fixturesDir, c.fallback), 'utf8')), {
+        trust: 'fixture',
+        label: 'x-api',
+      })
+    : undefined
+  return ingest(input, { source, scope: c.scope ?? 'post', now: NOW, ...(fallback ? { fallback } : {}) })
 }

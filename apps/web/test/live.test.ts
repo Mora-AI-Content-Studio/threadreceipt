@@ -26,7 +26,17 @@ let base = ''
 let calls = 0
 let mode: 'ok' | 'unreadable' = 'ok'
 let delayMs = 0
+// FxTwitter requests (/2/status/{id}) go to the same stand-in. By default it can't find the post, so the metered X
+// fallback runs as before; fxPost makes it answer instead. fxAuth records any Authorization header FxTwitter got.
+let fxPost: unknown = null
+const fxAuth: (string | undefined)[] = []
 const server = createServer((req, res) => {
+  if (req.url?.startsWith('/2/status/')) {
+    fxAuth.push(req.headers.authorization)
+    res.writeHead(fxPost ? 200 : 404, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(fxPost ? { code: 200, message: 'OK', status: fxPost } : { code: 404, message: 'NOT_FOUND' }))
+    return
+  }
   calls++
   const ok = req.headers.authorization === `Bearer ${SECRET}`
   setTimeout(() => {
@@ -45,6 +55,8 @@ beforeEach(() => {
   calls = 0
   mode = 'ok'
   delayMs = 0
+  fxPost = null
+  fxAuth.length = 0
 })
 
 const env = (extra: Record<string, string> = {}) => ({
@@ -52,6 +64,7 @@ const env = (extra: Record<string, string> = {}) => ({
   LIVE_BUDGET_USD: '5',
   X_BEARER_TOKEN: SECRET,
   X_API_BASE_URL: base,
+  FXTWITTER_BASE_URL: base,
   ...extra,
 })
 const LINK = 'https://x.com/ada_example/status/2060000000000000001'
@@ -153,7 +166,7 @@ describe('live gate, budget refused part-way', () => {
     mode = 'unreadable'
     const other = liveGate('11.0.0.2', e)
     if (!other.ok) throw new Error(other.reason)
-    for (let i = 0; i < 8; i++) await other.source.lookup('2060000000000000001')
+    for (let i = 0; i < 8; i++) await other.fallback.lookup('2060000000000000001')
     const r = await convertUrl(LINK, false, NOW, () => gate)
     expect(r).toEqual({ kind: 'budget-used', url: LINK })
   })
@@ -171,7 +184,7 @@ describe('live gate, search pages', () => {
     try {
       const gate = liveGate('12.0.0.1', e)
       if (!gate.ok) throw new Error(gate.reason)
-      await gate.source.conversation('2060000000000000010', 'ada_example', 'page-two')
+      await gate.fallback.conversation('2060000000000000010', 'ada_example', 'page-two')
     } finally {
       globalThis.fetch = original
     }
@@ -384,5 +397,40 @@ describe.skipIf(!hasRedis)('spend scripts on a real Redis', () => {
     expect([cli('GET', 'm'), cli('GET', 'd')]).toEqual(['390000', '390000'])
     expect(eval_(SPEND_SCRIPTS.adjust, ['m', 'd'], -180_000)).toBe('1')
     expect([cli('GET', 'm'), cli('GET', 'd')]).toEqual(['210000', '210000'])
+  })
+})
+
+describe('live gate, FxTwitter first (ADR 0010)', () => {
+  const fx = {
+    type: 'status',
+    id: '2060000000000000001',
+    text: 'A plain post with one line of authored text.',
+    raw_text: { text: 'A plain post with one line of authored text.', facets: [] },
+    author: { id: '2400000000000000001', name: 'Ada Example', screen_name: 'ada_example' },
+    created_timestamp: 1795000000,
+    media: { all: [{ type: 'photo', id: '31', url: 'https://pbs.twimg.com/media/a.jpg', width: 10, height: 10 }] },
+    reposted_by: null,
+  }
+
+  it('answers from FxTwitter without calling or charging X, and never sends FxTwitter the token', async () => {
+    fxPost = fx
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('13.0.0.1', env({ LIVE_PER_IP_PER_MIN: '100' })))
+    if (r.kind !== 'result') throw new Error(r.kind)
+    expect(r.result.provenance.retrievedFrom).toBe('fxtwitter')
+    expect(r.result.reasons).toContain('third_party_unverified')
+    expect(r.markdown).toContain('Image: <https://pbs.twimg.com/media/a.jpg>')
+    expect(calls).toBe(0)
+    expect(liveSpend()).toEqual({ spentUsd: 0, reservedUsd: 0 })
+    expect(fxAuth).toEqual([undefined])
+    expect(r.markdown + r.json).not.toContain(SECRET)
+  })
+
+  it('falls back to X, metered, when FxTwitter cannot find the post', async () => {
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('13.0.0.2', env({ LIVE_PER_IP_PER_MIN: '100' })))
+    if (r.kind !== 'result') throw new Error(r.kind)
+    expect(r.result.status).toBe('complete')
+    expect(calls).toBe(1)
+    expect(liveSpend().spentUsd).toBeGreaterThan(0)
+    expect(fxAuth).toEqual([undefined])
   })
 })

@@ -133,7 +133,7 @@ export default async function Page() {
         <div className={styles.column}>
           <p className={styles.note}>
             {live
-              ? 'Free on this site, read through the official X API, and nothing is stored. The plugin and command line use your own X API token. Not affiliated with X.'
+              ? 'Free on this site and in the plugin and command line, with no X account: posts are read through FxTwitter, a free open-source reader of X, and each result says so. Nothing is stored. Not affiliated with X.'
               : 'Live conversion is off right now, so only the example converts. Nothing is stored. Post text is quoted word for word. Not affiliated with X.'}
           </p>
 

@@ -24,6 +24,7 @@ next-env.d.ts
 .vercel
 .env*
 artifacts/live-raw/
+artifacts/fx-raw/
 artifacts/screens/web/*preview*
 audit/spend-ledger.jsonl
 

@@ -1,6 +1,6 @@
 {
   "name": "threadreceipt",
-  "description": "Read X (Twitter) posts, threads and articles in Claude as Markdown: the author's exact words, threads in order, and a status that says plainly what is missing. Official X API with your own token; nothing stored.",
+  "description": "Read X (Twitter) posts and articles in Claude as Markdown: the author's exact words, images as links, and a status that says plainly what is missing. Free through FxTwitter with no account; add your own X API token for threads. Nothing stored.",
   "owner": {
     "name": "Mora AI Content Studio",
     "url": "https://www.mora-marketer.com"
@@ -9,7 +9,7 @@
     {
       "name": "threadreceipt",
       "source": "./plugins/threadreceipt",
-      "description": "Read X (Twitter) posts, threads and articles in Claude as Markdown: the author's exact words, threads in order, and a status that says plainly what is missing. Official X API with your own token; nothing stored.",
+      "description": "Read X (Twitter) posts and articles in Claude as Markdown: the author's exact words, images as links, and a status that says plainly what is missing. Free through FxTwitter with no account; add your own X API token for threads. Nothing stored.",
       "category": "productivity",
       "tags": ["x", "twitter", "tweets", "threads", "thread-reader", "x-api", "markdown", "quotes", "citations", "mcp"]
     }

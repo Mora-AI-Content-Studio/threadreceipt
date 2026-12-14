@@ -69,10 +69,12 @@ One pipeline, `ingest()` then `render()`, sits behind four transports: the CLI, 
 and the local stdio MCP server (`packages/core/src/mcp.ts`, bundled into the plugin; ADR 0007).
 No transport holds conversion logic.
 
-- **Sources** (`packages/core/src/sources.ts`): an `XSource` returns raw official X API responses and never
-  normalises them. `xApiSource` calls X live. `recordedSource` replays a recording, with `trust: 'fixture'` for tests
-  or `'import'` for a user's file. The core caps imports at `unknown`. A request the recording doesn't hold comes
-  back as status 0, which the core reports as `not_in_recording`.
+- **Sources** (`packages/core/src/sources.ts`): an `XSource` returns raw responses and never normalises them.
+  `fxTwitterSource` (free, keyless, tagged `shape: 'fxtwitter'`, mapped only in `fx.ts`) answers first; `xApiSource`
+  calls X live, as the fallback and for threads. `pickSources` is the one place a transport chooses (ADR 0010).
+  `recordedSource` replays a recording, with `trust: 'fixture'` for tests or `'import'` for a user's file. The core
+  caps imports at `unknown`. A request the recording doesn't hold comes back as status 0, which the core reports as
+  `not_in_recording`.
 - **Core** (`ingest.ts`, `posts.ts`): classifies each HTTP result, assembles items, and walks thread search pages up
   to `MAX_SEARCH_PAGES`. It then derives `status` from the reasons it collected. A doubtful case leans to partial or
   unknown and never to complete.

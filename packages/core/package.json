@@ -1,6 +1,6 @@
 {
   "name": "threadreceipt",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Turn an X post, thread or article into Markdown and JSON that says what it did and didn't retrieve.",
   "type": "module",
   "license": "MIT",

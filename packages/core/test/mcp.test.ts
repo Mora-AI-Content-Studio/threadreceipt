@@ -6,20 +6,30 @@ import { loadRecording, manifest } from './helpers.ts'
 
 const TOKEN = 'sekret-token-value-123'
 
-// A fake X API that answers lookups from a fixture recording and records the Authorization header it saw.
+// A fake network: api.x.com answers from an official-shaped recording, api.fxtwitter.com from an FxTwitter-shaped
+// one (anything it doesn't hold is FxTwitter's 404). Each host's Authorization headers are recorded.
 function fakeX(caseId: string) {
   const c = manifest.cases.find((x) => x.id === caseId)
   if (!c) throw new Error(caseId)
-  const rec = loadRecording(c) as { lookups: Record<string, { status: number; body: unknown }> }
+  const rec = loadRecording(c) as { lookups: Record<string, { status: number; body: unknown; shape?: string }> }
   const auth: string[] = []
+  const fxAuth: string[] = []
   const f = (async (input: URL | string, init?: RequestInit) => {
     const u = new URL(String(input))
-    auth.push(new Headers(init?.headers).get('authorization') ?? '')
+    const header = new Headers(init?.headers).get('authorization') ?? ''
+    if (u.hostname === 'api.fxtwitter.com') {
+      fxAuth.push(header)
+      const id = /^\/2\/status\/(\d+)$/.exec(u.pathname)?.[1]
+      const res = id ? rec.lookups[id] : undefined
+      const hit = res?.shape === 'fxtwitter' ? res : { status: 404, body: { code: 404, message: 'NOT_FOUND' } }
+      return new Response(JSON.stringify(hit.body), { status: hit.status })
+    }
+    auth.push(header)
     const id = /\/2\/tweets\/(\d+)$/.exec(u.pathname)?.[1]
     const res = id ? rec.lookups[id] : undefined
     return new Response(JSON.stringify(res?.body ?? {}), { status: res?.status ?? 404 })
   }) as typeof fetch
-  return { f, auth, url: c.url }
+  return { f, auth, fxAuth, url: c.url }
 }
 
 describe('local MCP server (stdio protocol)', () => {
@@ -58,21 +68,40 @@ describe('local MCP server (stdio protocol)', () => {
 })
 
 describe('read_post', () => {
-  it('without a token, says where to set it and calls nothing', async () => {
-    const { f, auth, url } = fakeX('P01')
+  it('without a token, reads through FxTwitter, says so, and never calls X', async () => {
+    const { f, auth, fxAuth, url } = fakeX('F01')
     const out = await readPost({ url }, undefined, f)
-    expect(out.isError).toBe(true)
-    expect(out.content[0]?.text).toMatch(/plugin.*Configure/)
+    const text = out.content[0]?.text ?? ''
+    expect(out.isError).toBeUndefined()
+    expect(text).toContain('retrieved_from: fxtwitter')
+    expect(text).toContain('third_party_unverified')
+    expect(text).toMatch(/^Image: <https:\/\/pbs\.twimg\.com\//m)
     expect(auth).toEqual([])
+    expect(fxAuth).toEqual([''])
+  })
+
+  it('with a token, FxTwitter still never sees it; X is asked only when FxTwitter cannot find the post', async () => {
+    const { f, auth, fxAuth, url } = fakeX('P01')
+    const out = await readPost({ url }, TOKEN, f)
+    expect(out.content[0]?.text).toContain('status: complete')
+    expect(fxAuth).toEqual([''])
+    expect(auth).toEqual([`Bearer ${TOKEN}`])
+  })
+
+  it('a thread without a token returns the linked post and says a token is needed', async () => {
+    const { f, url } = fakeX('F09')
+    const out = await readPost({ url, thread: true }, undefined, f)
+    expect(out.content[0]?.text).toContain('thread_needs_x_token')
   })
 
   it('rejects bad arguments before any request', async () => {
-    const { f, auth } = fakeX('P01')
+    const { f, auth, fxAuth } = fakeX('P01')
     expect((await readPost({}, TOKEN, f)).isError).toBe(true)
     expect((await readPost({ url: 'https://x.com/a/status/1', format: 'html' }, TOKEN, f)).isError).toBe(true)
     expect((await readPost({ url: 'https://x.com/a/status/1', thread: 'yes' }, TOKEN, f)).isError).toBe(true)
     expect((await readPost({ url: 'https://example.com/not-x' }, TOKEN, f)).isError).toBe(true)
     expect(auth).toEqual([])
+    expect(fxAuth).toEqual([])
   })
 
   it('converts a post with the same pipeline as the CLI, sending the token only in the header', async () => {

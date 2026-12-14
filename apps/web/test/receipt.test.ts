@@ -14,7 +14,7 @@ const run = async (id: string) => {
 }
 
 describe('receipt', () => {
-  it('a post quoting an article: text, quoted author and article are ticked; media and article notes are limits', async () => {
+  it('a post quoting an article: text, quoted author and article are ticked; the unlinked cover is lost', async () => {
     const r = await run('A05')
     const rows = receipt(r, text)
     expect(rows.filter((x) => x.level === 'ok').map((x) => x.title)).toEqual([
@@ -22,9 +22,12 @@ describe('receipt', () => {
       'Quoted post and its author',
       'Quoted article text',
     ])
-    expect(rows.filter((x) => x.level === 'lost')).toEqual([])
-    expect(rows.filter((x) => x.level === 'limit').map((x) => x.key)).toEqual(r.reasons)
-    expect(pill(r, rows)).toEqual({ tone: 'neutral', text: 'Partial: images or video not included and 2 more' })
+    // The recording predates the media query: X named the cover image but sent no link for it.
+    expect(rows.filter((x) => x.level === 'lost').map((x) => x.key)).toEqual(['media_not_included'])
+    expect(rows.filter((x) => x.level === 'limit').map((x) => x.key)).toEqual(
+      r.reasons.filter((c) => c !== 'media_not_included'),
+    )
+    expect(pill(r, rows).text).toBe('Partial: some images or video missing and 2 more')
   })
 
   it('a complete post has no gaps and a success pill', async () => {

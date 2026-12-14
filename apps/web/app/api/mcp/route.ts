@@ -8,8 +8,10 @@ import { liveGate } from '@/lib/live'
 import { clientIp } from '@/lib/request'
 
 const NOT_CONVERTED: Record<Exclude<ConvertState['kind'], 'result' | 'input-error'>, string> = {
-  'live-off': 'Live conversion is off on this server. Run the threadreceipt CLI with your own X API key instead.',
-  'budget-used': "This server's X API budget is used up. Run the threadreceipt CLI with your own X API key instead.",
+  'live-off':
+    'Live conversion is off on this server. Run the threadreceipt CLI instead (npx threadreceipt <link>): free, with no X account.',
+  'budget-used':
+    "This server's X API budget is used up. Run the threadreceipt CLI instead (npx threadreceipt <link>): free, with no X account.",
   'rate-limited': 'Too many conversions from this address. Wait a minute and try again.',
   error: 'Something went wrong while converting. Nothing was returned; try again later.',
   idle: 'Give an x.com or twitter.com post link.',
@@ -18,7 +20,7 @@ const NOT_CONVERTED: Record<Exclude<ConvertState['kind'], 'result' | 'input-erro
 // The core's tool definition as the zod shape mcp-handler wants. Every limit and description is read from it.
 const FIELDS = READ_POST_TOOL.inputSchema.properties
 /** threadreceipt's version, as the stdio server reports it. test/mcp.test.ts fails if it drifts from packages/core. */
-const SERVER_VERSION = '0.3.0'
+const SERVER_VERSION = '0.4.0'
 
 const INPUT = {
   url: z.string().max(FIELDS.url.maxLength).describe(FIELDS.url.description),

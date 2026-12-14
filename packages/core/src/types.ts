@@ -6,7 +6,33 @@ export type Scope = 'post' | 'thread'
  * Source text. `markdown` is a block the author wrote in Markdown inside an article (a fenced code block or a table),
  * kept verbatim from X's article.entities.code[].content.
  */
-export type Block = { type: 'paragraph'; text: string } | { type: 'markdown'; text: string }
+export type Block =
+  | { type: 'paragraph'; text: string }
+  | { type: 'markdown'; text: string }
+  | { type: 'heading'; text: string }
+  | { type: 'listItem'; text: string; ordered: boolean }
+  | { type: 'media'; media: Media }
+
+/** The text of a block; an image or video has none (its alt text is on the media). */
+export function blockText(b: Block | undefined): string {
+  return !b || b.type === 'media' ? '' : b.text
+}
+
+/**
+ * An image, video or GIF, as links. URLs are https on pbs.twimg.com or video.twimg.com only (media.ts). `url` is
+ * the image, or a video's best mp4; `streamUrl` a video's m3u8; `previewUrl` its thumbnail. `alt` is the author's
+ * alt text: source text, untrusted.
+ */
+export type Media = {
+  kind: 'photo' | 'video' | 'gif'
+  url: string
+  previewUrl: string | null
+  streamUrl: string | null
+  alt: string | null
+  width: number | null
+  height: number | null
+  durationMs: number | null
+}
 
 export type Author = { id: string; name: string | null; handle: string | null }
 
@@ -17,6 +43,7 @@ export type QuotedPost = {
   author: Author
   article: { title: string | null } | null
   blocks: Block[]
+  media: Media[]
 }
 
 export type Item = {
@@ -28,6 +55,7 @@ export type Item = {
   missingParentId: string | null
   article: { title: string | null } | null
   blocks: Block[]
+  media: Media[]
   quoted: QuotedPost | null
 }
 
@@ -45,8 +73,11 @@ export type IngestResult = {
   provenance: { retrievedFrom: string; fetchedAt: string; requests: number }
 }
 
-/** A raw HTTP response from the official X API, or a recorded one. */
-export type RawResponse = { status: number; body: unknown }
+/**
+ * A raw HTTP response, live or recorded. `shape` says whose: the official X API (the default) or FxTwitter
+ * (`fxtwitter`, mapped by the core in fx.ts, never by the source).
+ */
+export type RawResponse = { status: number; body: unknown; shape?: 'x' | 'fxtwitter' | undefined }
 
 /**
  * Where raw official-API responses come from. Two adapters: `xApiSource` (live) and `recordedSource` (a saved
@@ -65,6 +96,8 @@ export type IngestInput = { url: string } | { text: string; url?: string }
 
 export type IngestOptions = {
   source?: XSource | undefined
+  /** Tried when `source` is FxTwitter and it fails, returns a doubtful not-found, or a thread is asked for. */
+  fallback?: XSource | undefined
   scope?: Scope
   /** ISO timestamp; defaults to the current time. Tests pass a fixed value. */
   now?: string

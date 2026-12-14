@@ -41,10 +41,16 @@ describe('cli', () => {
     expect(r.out).toContain('thread_tail_unverified\tunknown\t')
   })
 
-  it('exits 2 with a clear message when no token and no import', async () => {
-    const r = await cli([P01])
+  it('exits 2 with a clear message when --source x has no token', async () => {
+    const r = await cli([P01, '--source', 'x'])
     expect(r.code).toBe(2)
     expect(r.err).toContain('X_BEARER_TOKEN')
+  })
+
+  it('exits 2 on an unknown --source', async () => {
+    const r = await cli([P01, '--source', 'cookies'])
+    expect(r.code).toBe(2)
+    expect(r.err).toContain('--source must be one of')
   })
 
   it('exits 2 on a non-X link', async () => {
@@ -169,7 +175,7 @@ describe('cli with a live-shaped mock API', () => {
   afterAll(() => server.close())
 
   it('a live single post is complete and sends the token only in the header', async () => {
-    const r = await cli([P01], { env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base } })
+    const r = await cli([P01, '--source', 'x'], { env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base } })
     expect(r.code).toBe(0)
     expect(r.out).toContain('status: complete')
     expect(seen.at(-1)).toContain('auth=ok')
@@ -179,7 +185,7 @@ describe('cli with a live-shaped mock API', () => {
   })
 
   it('never prints the token, even when the API echoes it back', async () => {
-    const r = await cli(['https://x.com/ada_example/status/2060000000000000099', '--json'], {
+    const r = await cli(['https://x.com/ada_example/status/2060000000000000099', '--json', '--source', 'x'], {
       env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base },
     })
     expect(r.code).toBe(4)
@@ -202,7 +208,10 @@ describe('cli against the stand-in X API', () => {
   afterAll(() => stop())
 
   it('converts a four-page thread with the live path and exits 3 for partial', async () => {
-    const r = await cli([c?.url ?? '', '--thread', '--json'], { env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base } })
+    // Auto mode: a thread goes straight to the official API. FxTwitter points at a closed port, so it can't answer.
+    const r = await cli([c?.url ?? '', '--thread', '--json'], {
+      env: { X_BEARER_TOKEN: SECRET, X_API_BASE_URL: base, FXTWITTER_BASE_URL: 'http://127.0.0.1:9' },
+    })
     expect(r.code).toBe(3)
     const out = JSON.parse(r.out)
     expect(out.status).toBe(c?.expect.status)
@@ -210,5 +219,63 @@ describe('cli against the stand-in X API', () => {
     expect(out.items.map((i: { id: string }) => i.id)).toEqual(c?.expect.items)
     expect(out.provenance.requests).toBe(5)
     expect(r.out + r.err).not.toContain(SECRET)
+  })
+})
+
+describe('cli without an X account (FxTwitter first, ADR 0010)', () => {
+  // A local FxTwitter stand-in answering /2/status/{id} from the F-fixtures, and an X stand-in for the fallback.
+  const fxSeen: { url: string; auth: boolean }[] = []
+  const fxCases = ['F01', 'F06'].map(
+    (id) => loadRecording(manifest.cases.find((c) => c.id === id) as never) as Recording,
+  )
+  const fx = createServer((req, res) => {
+    fxSeen.push({ url: req.url ?? '', auth: req.headers.authorization !== undefined })
+    const id = req.url?.match(/^\/2\/status\/(\d+)$/)?.[1] ?? ''
+    const hit = fxCases.map((r) => r.lookups[id]).find(Boolean) ?? { status: 404, body: { code: 404 } }
+    res.writeHead(hit.status, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(hit.body))
+  })
+  let fxBase = ''
+  let xBase = ''
+  let stopX = () => {}
+  beforeAll(async () => {
+    await new Promise<void>((r) => fx.listen(0, '127.0.0.1', () => r()))
+    const addr = fx.address()
+    fxBase = typeof addr === 'object' && addr ? `http://127.0.0.1:${addr.port}` : ''
+    const f06 = manifest.cases.find((c) => c.id === 'F06')
+    const back = JSON.parse(readFileSync(join(fixturesDir, f06?.fallback ?? ''), 'utf8')) as Recording
+    const s = await serveStandIn(back)
+    xBase = s.baseUrl
+    stopX = () => s.server.close()
+  })
+  afterAll(() => {
+    fx.close()
+    stopX()
+  })
+
+  it('reads a post with no token at all, says so, and links the image', async () => {
+    const c = manifest.cases.find((x) => x.id === 'F01')
+    const r = await cli([c?.url ?? ''], { env: { FXTWITTER_BASE_URL: fxBase } })
+    expect(r.code).toBe(3)
+    expect(r.out).toContain('retrieved_from: fxtwitter')
+    expect(r.out).toContain('third_party_unverified')
+    expect(r.out).toMatch(/^Image: <https:\/\/pbs\.twimg\.com\//m)
+  })
+
+  it('falls back to the official API when FxTwitter cannot find the post, and never sends FxTwitter the token', async () => {
+    const c = manifest.cases.find((x) => x.id === 'F06')
+    const r = await cli([c?.url ?? '', '--json'], {
+      env: { FXTWITTER_BASE_URL: fxBase, X_BEARER_TOKEN: SECRET, X_API_BASE_URL: xBase },
+    })
+    expect(r.code).toBe(0)
+    expect(JSON.parse(r.out).status).toBe('complete')
+    expect(fxSeen.length).toBeGreaterThan(0)
+    expect(fxSeen.every((s) => !s.auth)).toBe(true)
+    expect(r.out + r.err).not.toContain(SECRET)
+  })
+
+  it('refuses an FxTwitter base URL that is neither FxTwitter nor local', async () => {
+    const r = await cli([P01], { env: { FXTWITTER_BASE_URL: 'https://evil.example' } })
+    expect(r.code).toBe(2)
   })
 })

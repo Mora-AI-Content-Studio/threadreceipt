@@ -1,8 +1,8 @@
 {
   "name": "threadreceipt",
   "displayName": "threadreceipt: read X posts and threads",
-  "version": "0.2.6",
-  "description": "Read X (Twitter) posts, threads and articles in Claude as Markdown: the author's exact words, threads in order, and a status that says plainly what is missing. Official X API with your own token; nothing stored.",
+  "version": "0.3.0",
+  "description": "Read X (Twitter) posts and articles in Claude as Markdown: the author's exact words, images as links, and a status that says plainly what is missing. Free through FxTwitter with no account; add your own X API token for threads. Nothing stored.",
   "author": {
     "name": "Mora AI Content Studio",
     "url": "https://www.mora-marketer.com"
@@ -14,10 +14,10 @@
   "userConfig": {
     "x_bearer_token": {
       "type": "string",
-      "title": "X API bearer token",
-      "description": "An official X API bearer token (console.x.com, pay-per-use). Stored in your system credential store and passed only to the local threadreceipt server. Never paste it into the chat.",
+      "title": "X API bearer token (optional)",
+      "description": "Optional. An official X API bearer token (console.x.com, pay-per-use) for threads, and to check with X when FxTwitter can't find a post. Stored in your system credential store, passed only to the local threadreceipt server, and sent only to api.x.com. Never paste it into the chat.",
       "sensitive": true,
-      "required": true
+      "required": false
     }
   }
 }

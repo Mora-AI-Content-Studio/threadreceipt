@@ -2,7 +2,12 @@ import { z } from 'zod'
 import { InputError } from './errors.ts'
 import type { RawResponse, XSource } from './types.ts'
 
-const Response = z.object({ status: z.number().int(), body: z.unknown() })
+const Response = z.object({
+  status: z.number().int(),
+  body: z.unknown(),
+  // Whose response it is: the official X API (default) or FxTwitter (ADR 0010).
+  shape: z.enum(['x', 'fxtwitter']).optional(),
+})
 // `conversation` is one search page, or a list of pages linked by each page's meta.next_token.
 const Recording = z.object({
   lookups: z.record(z.string(), Response),
@@ -56,8 +61,11 @@ export function recordedSource(
 const POST_FIELDS = 'article,article_title,note_post,conversation_id,created_at,entities,attachments'
 // referenced_posts.id.author_id returns a quoted post's author; without it X sends the quote but not who wrote it.
 // Not in X OpenAPI 2.175; accepted live on lookup and full-archive search (2026-12-13, spend ledger).
-const EXPANSIONS = 'author_id,referenced_posts,referenced_posts.id.author_id,in_reply_to_user_id'
+// Media (attachments, an article's cover and images) comes back as links and alt text in the same request (ADR 0010).
+const EXPANSIONS =
+  'author_id,referenced_posts,referenced_posts.id.author_id,in_reply_to_user_id,attachments.media_keys,article.cover_media,article.media_entities'
 const USER_FIELDS = 'name,username'
+const MEDIA_FIELDS = 'url,preview_image_url,alt_text,variants,type,width,height,duration_ms'
 const TIMEOUT_MS = 10_000
 
 /** X IDs carry their creation time (ms since 2010-11-04T01:42:54.657Z, shifted left 22 bits). One second earlier. */
@@ -69,7 +77,46 @@ export function startTimeFor(rootId: string): { start_time?: string } {
 }
 
 /** The exact query every live request sends. Exported so the capped API test sends the same thing. */
-export const X_API_QUERY = { 'post.fields': POST_FIELDS, expansions: EXPANSIONS, 'user.fields': USER_FIELDS } as const
+export const X_API_QUERY = {
+  'post.fields': POST_FIELDS,
+  expansions: EXPANSIONS,
+  'user.fields': USER_FIELDS,
+  'media.fields': MEDIA_FIELDS,
+} as const
+
+const FX_BASE = 'https://api.fxtwitter.com'
+
+/**
+ * FxTwitter (FxEmbed, MIT, https://github.com/FxEmbed/FxEmbed): a free, keyless reader of public X posts (ADR 0010).
+ * It takes no token, so the X token can never reach it. Raw responses are tagged `fxtwitter`; the core maps them
+ * (fx.ts). It can't search a conversation, so threads need the official API. One request per lookup; no retries.
+ */
+export function fxTwitterSource(options: { baseUrl?: string; fetch?: typeof fetch } = {}): XSource {
+  const base = options.baseUrl ?? FX_BASE
+  const parsed = new URL(base)
+  const local = parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+  if (base !== FX_BASE && !local) {
+    throw new InputError('The FxTwitter base URL must be https://api.fxtwitter.com (or a local test server).')
+  }
+  const doFetch = options.fetch ?? fetch
+  return {
+    label: 'fxtwitter',
+    trust: 'live',
+    lookup: async (id) => {
+      try {
+        const res = await doFetch(new URL(`/2/status/${encodeURIComponent(id)}`, base), {
+          headers: { 'User-Agent': 'threadreceipt (+https://github.com/Mora-AI-Content-Studio/threadreceipt)' },
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+          redirect: 'error',
+        })
+        return { status: res.status, body: await res.json().catch(() => null), shape: 'fxtwitter' }
+      } catch {
+        return { status: 599, body: null, shape: 'fxtwitter' }
+      }
+    },
+    conversation: async () => ({ status: 0, body: null, shape: 'fxtwitter' }),
+  }
+}
 
 /**
  * Live official X API. The token stays inside this closure: it is never put in a URL, a result or an error message.
@@ -119,4 +166,32 @@ export function xApiSource(
         ...fields,
       }),
   }
+}
+
+export type SourceMode = 'auto' | 'x' | 'fxtwitter'
+export const SOURCE_MODES: readonly SourceMode[] = ['auto', 'x', 'fxtwitter']
+
+/**
+ * The one place a transport picks its sources (ADR 0010). `auto` (the default) reads through FxTwitter first and,
+ * when an X token is set, falls back to the official API for posts FxTwitter can't confirm and for threads. `x` is
+ * the official API only (needs a token); `fxtwitter` never calls X. The token is only ever handed to `xApiSource`.
+ */
+export function pickSources(options: {
+  mode?: SourceMode | undefined
+  token?: string | undefined
+  xBaseUrl?: string | undefined
+  fxBaseUrl?: string | undefined
+  fetch?: typeof fetch | undefined
+}): { source: XSource; fallback?: XSource } {
+  const mode = options.mode ?? 'auto'
+  const token = options.token?.trim() || undefined
+  const f = options.fetch ? { fetch: options.fetch } : {}
+  const x = token ? xApiSource(token, { ...f, ...(options.xBaseUrl ? { baseUrl: options.xBaseUrl } : {}) }) : undefined
+  if (mode === 'x') {
+    if (!x)
+      throw new InputError('The official X API needs X_BEARER_TOKEN. Leave out --source x to read through FxTwitter.')
+    return { source: x }
+  }
+  const fx = fxTwitterSource({ ...f, ...(options.fxBaseUrl ? { baseUrl: options.fxBaseUrl } : {}) })
+  return mode === 'fxtwitter' || !x ? { source: fx } : { source: fx, fallback: x }
 }

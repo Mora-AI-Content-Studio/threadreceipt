@@ -27,10 +27,12 @@ function cachedHeadlessShell(): string | undefined {
 const executablePath =
   process.env.PW_CHROMIUM_PATH || (existsSync(chromium.executablePath()) ? undefined : cachedHeadlessShell())
 
-// Ports: E2E_PORT (default 3417) and the next three for the app servers, E2E_PORT + 82 for the X stand-in. Set a
+// Ports: E2E_PORT (default 3417) and the next three for the app servers, E2E_PORT + 82 for the X stand-in and
+// E2E_PORT + 83 for the FxTwitter stand-in. Set a
 // different base to run beside another session's e2e run.
 const PORT = Number(process.env.E2E_PORT) || 3417
 const MOCK_X = PORT + 82
+const MOCK_FX = PORT + 83
 
 export default defineConfig({
   testDir: 'e2e',
@@ -50,6 +52,11 @@ export default defineConfig({
   webServer: [
     { command: `node e2e/mock-x.mjs ${MOCK_X}`, url: `http://127.0.0.1:${MOCK_X}/health`, reuseExistingServer: false },
     {
+      command: `node e2e/mock-fx.mjs ${MOCK_FX}`,
+      url: `http://127.0.0.1:${MOCK_FX}/health`,
+      reuseExistingServer: false,
+    },
+    {
       command: `pnpm exec next start -H 127.0.0.1 -p ${PORT}`,
       url: `http://127.0.0.1:${PORT}`,
       reuseExistingServer: false,
@@ -65,6 +72,7 @@ export default defineConfig({
         X_BEARER_TOKEN: 'e2e-fake',
         LIVE_BUDGET_USD: '0',
         X_API_BASE_URL: 'http://127.0.0.1:9',
+        FXTWITTER_BASE_URL: 'http://127.0.0.1:9',
       },
     },
     {
@@ -78,6 +86,7 @@ export default defineConfig({
         LIVE_PER_IP_PER_MIN: '0',
         LIVE_BUDGET_USD: '5',
         X_API_BASE_URL: 'http://127.0.0.1:9',
+        FXTWITTER_BASE_URL: 'http://127.0.0.1:9',
       },
     },
     {
@@ -91,6 +100,8 @@ export default defineConfig({
         LIVE_BUDGET_USD: '5',
         LIVE_PER_IP_PER_MIN: '100',
         X_API_BASE_URL: `http://127.0.0.1:${MOCK_X}`,
+        // FxTwitter answers its fixtures; any other post is its 404, which falls back to the X stand-in.
+        FXTWITTER_BASE_URL: `http://127.0.0.1:${MOCK_FX}`,
       },
     },
   ],

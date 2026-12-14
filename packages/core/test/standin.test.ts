@@ -1,10 +1,27 @@
 // Every recording through the live adapter: xApiSource asking a stand-in that answers from the recording gives the
 // same result as replaying the recording directly. This checks the requests xApiSource sends and how it reads the
 // answers, across every fixture, threads and error cases included, with no network.
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { answer, standInFetch } from '../../../fixtures/x-standin.ts'
-import { ingest, type Recording, recordedSource, xApiSource } from '../src/index.ts'
-import { loadRecording, manifest, NOW } from './helpers.ts'
+import { fxTwitterSource, ingest, type Recording, recordedSource, xApiSource } from '../src/index.ts'
+import { fixturesDir, loadRecording, manifest, NOW } from './helpers.ts'
+
+const isFx = (rec: Recording) => Object.values(rec.lookups).some((r) => r.shape === 'fxtwitter')
+
+/** A stand-in for api.fxtwitter.com that answers /2/status/{id} from the recording and records every header sent. */
+function fxStandIn(rec: Recording) {
+  const seen: Headers[] = []
+  const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    seen.push(new Headers(init?.headers))
+    const id = new URL(String(input)).pathname.match(/^\/2\/status\/(\d+)$/)?.[1] ?? ''
+    const r = rec.lookups[id] ?? { status: 404, body: { code: 404, message: 'NOT_FOUND' } }
+    return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } })
+  }) as typeof globalThis.fetch
+  return { fetch, seen }
+}
 
 const compared: string[] = []
 const live = manifest.cases.filter((c) => c.recording && (c.trust ?? 'fixture') === 'fixture' && c.text === undefined)
@@ -26,12 +43,38 @@ describe('stand-in X API', () => {
     it(`${c.id}: the live adapter gives the same result as the recording`, async () => {
       const rec = loadRecording(c) as Recording
       const scope = c.scope ?? 'post'
+      const back = c.fallback
+        ? (JSON.parse(readFileSync(join(fixturesDir, c.fallback), 'utf8')) as Recording)
+        : undefined
       const replay = await ingest(
         { url: c.url },
-        { source: recordedSource(rec, { trust: 'fixture' }), scope, now: NOW },
+        {
+          source: recordedSource(rec, { trust: 'fixture' }),
+          scope,
+          now: NOW,
+          ...(back ? { fallback: recordedSource(back, { trust: 'fixture' }) } : {}),
+        },
       )
-      const { fetch } = standInFetch(rec)
-      const viaLive = await ingest({ url: c.url }, { source: xApiSource('stand-in', { fetch }), scope, now: NOW })
+      let viaLive: Awaited<ReturnType<typeof ingest>>
+      if (isFx(rec)) {
+        const fx = fxStandIn(rec)
+        const fallback = back ? xApiSource('stand-in', { fetch: standInFetch(back).fetch }) : undefined
+        viaLive = await ingest(
+          { url: c.url },
+          {
+            source: fxTwitterSource({ baseUrl: 'http://127.0.0.1:9', fetch: fx.fetch }),
+            scope,
+            now: NOW,
+            ...(fallback ? { fallback } : {}),
+          },
+        )
+        // Token isolation: the X token never travels to FxTwitter, whatever the case.
+        expect(fx.seen.length).toBeGreaterThan(0)
+        for (const h of fx.seen) expect(h.has('authorization')).toBe(false)
+      } else {
+        const { fetch } = standInFetch(rec)
+        viaLive = await ingest({ url: c.url }, { source: xApiSource('stand-in', { fetch }), scope, now: NOW })
+      }
       // A request the recording doesn't hold is status 0 on replay and an outage (503) over HTTP, so those differ.
       if (replay.reasons.includes('not_in_recording')) return
       expect(viaLive.status).toBe(replay.status)

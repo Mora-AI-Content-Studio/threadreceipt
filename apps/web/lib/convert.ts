@@ -1,7 +1,7 @@
 // The web transport. Holds no conversion logic: it picks a source and calls the core, exactly as the CLI does.
-// Synthetic samples always convert from their recordings. Other post links go to X only through the live provider
-// the server action passes in (lib/live.ts: key, budget, rate limit, kill switch); without it they return
-// `live-off`. Kept free of Next imports so the parity test can call it directly.
+// Synthetic samples always convert from their recordings. Other post links go through the live provider the server
+// action passes in (lib/live.ts: kill switch, rate limit, then FxTwitter first and X, metered, as the fallback);
+// without it they return `live-off`. Kept free of Next imports so the parity test can call it directly.
 import { type IngestResult, InputError, ingest, parseXUrl, recordedSource, render } from 'threadreceipt'
 import manifest from '../../../fixtures/manifest.json'
 import a01 from '../../../fixtures/recordings/A01.json'
@@ -98,7 +98,7 @@ export async function convertUrl(
           if (gate.reason === 'rate') return { kind: 'rate-limited', url }
           return { kind: 'live-off', url, id: identity.id }
         }
-        result = await ingest({ url }, { ...options, source: gate.source })
+        result = await ingest({ url }, { ...options, source: gate.source, fallback: gate.fallback })
         // A refused call answered ingest with a stand-in, so show why it was refused, not the result. The spend store
         // being unreachable is an error (nothing reached X unmetered); the budget running out part-way is budget-used.
         const refused = gate.refusal()

@@ -18,6 +18,7 @@ type Case = {
   url: string
   scope?: 'post' | 'thread'
   trust?: 'fixture' | 'import'
+  fallback?: string | null
   recording: string | null
   text?: string
   shapeVerified: boolean
@@ -45,7 +46,11 @@ for (const c of manifest.cases) {
     ? recordedSource(JSON.parse(readFileSync(join(fixtures, c.recording), 'utf8')), { trust: c.trust ?? 'fixture' })
     : undefined
   const input = c.text !== undefined ? { text: c.text, url: c.url } : { url: c.url }
-  const r = await ingest(input, { source, scope: c.scope ?? 'post', now: NOW })
+  // A backup source (ADR 0010): the official API, used when the first source fails or can't confirm a post.
+  const fallback = c.fallback
+    ? recordedSource(JSON.parse(readFileSync(join(fixtures, c.fallback), 'utf8')), { trust: 'fixture', label: 'x-api' })
+    : undefined
+  const r = await ingest(input, { source, scope: c.scope ?? 'post', now: NOW, ...(fallback ? { fallback } : {}) })
   const t0 = performance.now()
   const md = render(r, 'markdown')
   render(r, 'json')

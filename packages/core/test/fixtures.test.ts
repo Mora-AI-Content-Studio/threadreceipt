@@ -13,7 +13,7 @@ const lookupSchema = ajv.getSchema('x#/$defs/GetPostsByIdResponse')
 const searchSchema = ajv.getSchema('x#/$defs/SearchPostsAllResponse')
 
 type Rec = {
-  lookups: Record<string, { status: number; body: unknown }>
+  lookups: Record<string, { status: number; body: unknown; shape?: string }>
   conversation?: { status: number; body: unknown }
 }
 
@@ -27,7 +27,8 @@ describe('fixture recordings match X OpenAPI', () => {
     it(`${c.id}: ${c.covers}`, () => {
       const rec = loadRecording(c) as Rec
       for (const [id, res] of Object.entries(rec.lookups)) {
-        if (res.status !== 200) continue
+        // FxTwitter responses are not X's shape; source-parity.mjs checks them against real captures instead.
+        if (res.status !== 200 || res.shape === 'fxtwitter') continue
         const valid = lookupSchema?.(res.body)
         expect(valid, `${c.id} lookup ${id}: ${JSON.stringify(lookupSchema?.errors?.slice(0, 3))}`).toBe(true)
       }
