@@ -161,6 +161,15 @@ const attr = (html, re) => html.match(re)?.[1]
   check('MCP Registry proof is served', res.status === 200 && /^v=MCPv1; k=ed25519; p=\S+/.test(body))
 }
 
+// IndexNow's key file (scripts/indexnow.mjs): the key is public by design.
+{
+  const res = await get('/2c702616260acf0484d47554fd2bdb54.txt')
+  check(
+    'IndexNow key file is served',
+    res.status === 200 && (await res.text()).trim() === '2c702616260acf0484d47554fd2bdb54',
+  )
+}
+
 // Old hosts redirect here, except the MCP endpoint.
 for (const old of oldHosts) {
   const res = await get(`https://${old}/llms.txt?x=1`)
