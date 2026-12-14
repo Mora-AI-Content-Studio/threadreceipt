@@ -89,7 +89,8 @@ results are never marked complete.
 One read-only tool, `read_post` (`url`, optional `thread`, optional `format`: `markdown` or `json`). Two ways to run
 it; both return what the command line returns.
 
-**Hosted, no token.** `https://threadreceipt.com/api/mcp` (streamable HTTP). It reads X with the site's token, within
+**Hosted, no token.** `https://threadreceipt.com/api/mcp` (streamable HTTP), listed in the
+[MCP Registry](https://registry.modelcontextprotocol.io) as `com.threadreceipt/threadreceipt`. It reads X with the site's token, within
 the site's shared spend budget and a per-address limit, so it can say the budget is used up.
 
 ```bash

@@ -106,6 +106,20 @@ threadreceipt.com; one live post through the swap (`jack/status/20`, complete, a
 X link found `/llms.txt` and converted the post. Next, founder only: verify threadreceipt.com in Google Search Console
 and Bing Webmaster Tools and submit the sitemap; publish npm 0.2.1 or later so the npm README carries the MCP section.
 
+**Search, share cards and listings (2026-12-14, night).** Google Search Console verified (domain property, DNS TXT)
+and the sitemap submitted by the founder; the home page was "unknown to Google" at first inspection, as expected for a
+new domain, and indexing is requested. Author named: Justin Tomlinson in JSON-LD (Person `@id`
+https://justin-tomlinson.vercel.app/#person, the same node his portfolio's threadreceipt page uses), meta and footer.
+Favicon: 16 to 144 px frames, all 8-bit RGBA (eb5dd6b broke the Turbopack build with RGB frames; da0d052 fixed it).
+Footer links the sitemap. MCP Registry: published `com.threadreceipt/threadreceipt` 0.2.0, remote
+`https://threadreceipt.com/api/mcp`, status active, proved by `/.well-known/mcp-registry-auth` (HTTP auth; the
+Ed25519 private key is in `~/.config/threadreceipt/` on the founder's Mac, never in the repo). `pnpm check:live`
+(scripts/check-live-site.mjs) checks the page, share cards as Twitterbot and facebookexternalhit, favicon frames,
+robots, sitemap, llms.txt, the swap with samples, MCP and old-host redirects, without calling X; all passed after
+79e35c0, and it runs daily in CI (`.github/workflows/live-check.yml`). The SEO suite's live-release verifier passes.
+Google's favicon service still returns its default icon: it fills in after Google's first crawl. Also shipped
+elsewhere: profile README cards (jut147/jut147) and three Lab pages on justin-tomlinson.vercel.app.
+
 **WAITING on the founder** (as of 2026-12-11; the goal can't finish these alone):
 1. ~~npm 0.2.0~~ done 2026-12-11: the founder added the trusted publisher; tag `v0.2.0` published through GitHub
    Actions with provenance (sigstore log 4343777642). Checked from an empty folder: `npx threadreceipt@0.2.0 --help`
