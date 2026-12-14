@@ -1,0 +1,53 @@
+# Architecture deepening (2026-12-13)
+
+Source: an `/improve-codebase-architecture` review of the hot spots in the last 150 commits. It named six candidates. The
+founder asked for them to be planned and built without the interview step, so the calls below were made on their
+behalf and are recorded here for review. Branch `arch/deepening`, worktree `../social-ingest-arch`. Not pushed: a
+push to `main` deploys production.
+
+## Built
+
+| # | Candidate | Commit | Outcome |
+|---|---|---|---|
+| 1 | One metered source for the site's spend guard | `752cadd` | `apps/web/lib/metering.ts` wraps any `XSource`; the shared store and the in-memory total are two `SpendLedger` adapters. `convertUrl` reads one `refusal()`. |
+| 5 | Request limits in one module | `d52c530` | `packages/core/src/limits.ts`; CLI help and the truncation reason read it. ADR 0004 amended. |
+| 2 | One `read_post` definition for both MCP transports | `31542a8` | `packages/core/src/tool.ts`; `/api/mcp` derives its zod shape; a test compares the two listings. |
+| 3 | Recordings typed by core's `Recording` | `172d0eb` | `fixtures/author.ts` imports core's type and is now type-checked (it had drifted in four cases). |
+| 4 | One recording-backed X stand-in | `875ab33` | `fixtures/x-standin.ts`; every fixture now also runs through the real `xApiSource`. |
+
+## Calls made without the founder
+
+- **Behaviour on a refused call stays as it was.** When the budget runs out partway through a thread, the site
+  still shows "budget used" and discards the partial result, even though the earlier calls were billed. The code
+  comment shows this was deliberate. Showing the partial result with a reason would be a product change (a new
+  reason in `reasons.ts`, ADR 0002, site copy), so it is left as an open question below.
+- **The refusal stays out of core.** A refused call still answers `ingest` with a stand-in 429 so it stops asking.
+  The stand-in now lives in one place (`metering.ts`), and the visitor's state comes only from `refusal()`.
+- **The site's pre-check stays at three calls ($1.665).** Pricing all eight calls of a thread up front ($5.88 at
+  page size 25) would exceed the $5 monthly cap and switch live conversion off on production. A test pins it.
+- **The reason text keeps "four pages" in words.** It is built from `MAX_SEARCH_PAGES` so it follows the limit, and
+  today's text, and every gold file, is unchanged.
+- **Metering stays in `apps/web`, not core.** Its only callers are the site's two ledgers. Moving it to core would add
+  public npm exports for no second caller.
+
+## Left out, and why
+
+- **The audit scripts' metering** (`audit/scripts/live-audit.mjs`, `xapi-test.mjs`). They call paid X with no
+  base-URL override, so a refactor can't be run or checked without spending. `xapi-test.mjs` is raw fetch, not an
+  `XSource`, so it isn't a copy of the same steps anyway.
+- **`SAMPLES` read from the manifest** (part of candidate 3). Another session has uncommitted edits to that block of
+  `apps/web/lib/convert.ts`; changing it now would conflict.
+- **Shared builders for the property and live-findings tests** (part of candidate 3). Their builders are small and
+  shaped by their own tests; a shared module would have one real caller. The real fault was the untyped
+  `author.ts`, which is fixed.
+- **The live-gate and core MCP tests keep their own fakes** (part of candidate 4). They check the Authorization
+  header and unreadable bodies, which the stand-in doesn't model.
+- **Candidate 6, recordings that check which conversation was asked for.** Speculative: it changes the recording
+  format for a bug class that `thread_conversation_unknown` and the `xApiSource` query test already cover. Not
+  built; worth revisiting only if a wrong-conversation bug turns up.
+
+## Open questions for the founder
+
+1. When the budget runs out partway through a thread, should the site show the partial result it already paid for,
+   marked partial with a budget reason, instead of "budget used"?
+2. Merge: the branch is ready to merge into `main` once reviewed; merging and pushing deploys production.
