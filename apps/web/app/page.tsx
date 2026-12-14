@@ -109,7 +109,9 @@ export default async function Page() {
                   src="/prints/shower-black-yellow.webp"
                   alt=""
                   fill
-                  priority
+                  // The hero print is the LCP element on phones. Next 16 deprecates priority: fetch it first instead.
+                  loading="eager"
+                  fetchPriority="high"
                   sizes="100vw"
                 />
                 <span className={styles.heroCredit}>The Shower, Félix Vallotton, 1894</span>
