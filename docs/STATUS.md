@@ -2,6 +2,21 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**FxTwitter first, images and video, 2026-12-13 (ADR 0010, founder's decision).** No X account is needed any more:
+posts and articles are read through FxTwitter (free, keyless); with a token, the official API is the fallback and
+reads threads. Results say where they came from, and FxTwitter results are at most `unknown`
+(`third_party_unverified`). Images and video come back as links to X's media hosts with alt text, in the Markdown,
+the JSON and the page's reading view; articles keep headings, lists, code and inline images. Transports: CLI
+`--source auto|x|fxtwitter`, MCP and plugin token optional, the site FxTwitter first and unmetered with X behind the
+existing gate. Evals: 78 fixtures (F01 to F10 in FxTwitter's real shape, V01 official media), 78/78 status and
+reasons, 14/14 gold, 0 false completes; `pnpm eval:parity` (free, FxTwitter against the saved official responses,
+raw fields and whole pipeline) 13/13. Checks: `pnpm check` (589 tests), e2e 122 including an article read through an
+FxTwitter stand-in with its images shown. Versions: npm 0.4.0, plugin 0.3.0, bundle rebuilt. Commit 2ddaaea, local.
+Not done: a paid call to confirm the new official media expansions on a real post (about $0.03, needs approval);
+FxTwitter's thread endpoint; the 50-post parity bar that could let FxTwitter results reach `complete`; plugin evals
+not rerun after the skill change (about $6, needs approval). Open risk: directory policy 3.F on hosts the plugin
+doesn't control (ADR 0010).
+
 **Quoted posts and quoted articles, 2026-12-13.** The founder pasted a live post that quotes an X Article and got
 `partial` with `author_missing` and `article_body_missing`. One capped live read (spend ledger, script
 `quote-article-probe`, billed estimate $0.03) showed both were ours: (1) the query never asked for the quoted post's
@@ -186,7 +201,7 @@ Evidence: `audit/repositories.md` (21 repos at pinned SHAs, Xtracticle blocked),
   competitor site walks.
 - Capped official X API test approved: hard cap $2, public test URLs only, key in `.env.local` as `X_BEARER_TOKEN`.
 - CLI and skill: official API plus local import only. No unofficial-provider adapter in this repo; the adapter
-  interface stays open.
+  interface stays open. (Superseded 2026-12-13 by ADR 0010: FxTwitter first.)
 - Live-call accounting: about 20 keyless calls were approved. Used: 20 in the baseline (Jina 9, FxTwitter 11), 1
   extra Jina call, and an unrecorded number of FxTwitter calls by the sweep agent. No further keyless calls.
 
