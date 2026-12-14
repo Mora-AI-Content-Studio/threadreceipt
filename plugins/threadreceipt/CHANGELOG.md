@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 (2026-12-13)
+
+- Bundles threadreceipt 0.3.0 (the same behaviour as 0.2.5; the MCP server reports version 0.3.0).
+
 ## 0.2.5 (2026-12-13)
 
 - A quoted post now comes with its author: the X query asks for `referenced_posts.id.author_id`, so quotes no longer
