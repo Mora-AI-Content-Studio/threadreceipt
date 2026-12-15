@@ -3,31 +3,50 @@
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
 **Result page redesign, 2026-12-15 (committed, not pushed; waiting for the founder's approval of the screenshots).**
-Plan and decisions in `docs/design/result-reader-plan.md`; brief in `docs/design/result-reader-brief.md`.
+Plan, decisions and scroll traces in `docs/design/result-reader-plan.md`; brief in
+`docs/design/result-reader-brief.md`.
 - **Founder's decisions:** after screenshots of two prototypes (`artifacts/review-2026-12-15/prototypes/`), one
   document layout (not a card that opens with `card-to-article`), and one post by default with a "Read the thread"
   offer.
-- **The page:** every result reads as a document. Title and byline, a quiet receipt, one sticky action bar (Copy for
-  your agent, Copy agent link, .md, .json), the views as a segmented control, then the text in a 68-character
-  column with no clamp. Articles get real `h2`/`h3` with ids and an Arc Pro `toc-progress` contents list; threads
-  get one heading per post.
-- **Arc Pro:** `toc-progress` was added from the Arc Pro connection's source, with the licence steps done
-  (notices, `THIRD_PARTY_NOTICES.md`, `LICENSE` and README exclusion).
-- **Defects fixed from the brief:** the lowercased status badge (now the label alone, coloured by status); the
-  duplicate image rows; the stale "one more X request" line; inverted heading sizes; full-width text; raw code
-  fences; unbounded images; the clamp that cut images. On a phone the action bar is one row at the top of the
-  window, so the bottom cookie banner can't cover it.
-- **Convert and scroll:** the page no longer moves when Convert is pressed. When the result arrives it is scrolled
-  into view (`nearest`) and its heading is focused, and the region keeps its height while loading. The founder's
-  "stayed at the hero" case did not reproduce in three variants (traces in the plan).
-- **Checks:** `pnpm check` exits 0. `pnpm e2e` (`E2E_PORT=4517`): 130 passed, 6 skipped (desktop-only clipboard and
-  download checks on the phone project). New tests cover the agent link, the contents jump, the code block copy, the
-  receipt's page text and badge tone, and axe on a long article in light and dark at both sizes. Screenshots:
-  `artifacts/screens/web/result-*.png` (9 scenarios at 1440 and 390, light and dark, plus viewport frames of the
-  live article and thread).
+- **The page:** every result reads as a document.
+  - **Order:** title and byline, a quiet receipt, one sticky action bar (Copy for your agent, Copy agent link, .md,
+    .json), the views as a segmented control, then the text.
+  - **Text:** 17 px, a 680 px column and a 33 em measure, with no clamp. Measured: a median of 69 characters a
+    line, where `68ch` gave 86.
+  - **Structure:** articles get real `h2`/`h3` with ids and an Arc Pro `toc-progress` contents list; threads get
+    one heading per post.
+  - **Quoted articles:** they show their first blocks, then "Show the whole article", cutting only at whole
+    blocks.
+- **Defects fixed from the brief:**
+  - the lowercased status badge: it now shows the label alone, coloured by status;
+  - the duplicate image rows;
+  - the stale "one more X request" line;
+  - inverted heading sizes, full-width text and raw code fences;
+  - unbounded images (now at most 28rem tall);
+  - the clamp that cut images.
+- **Cookie banner on phones:** checked with the banner showing (a placeholder analytics ID locally). At 390, on
+  arrival, the action bar sits at 388 to 482 px and the banner starts at 654 px, so it can't cover the actions
+  (`result-view-cookie-banner-article-light-390.png`).
+- **Convert and scroll:**
+  - **At the field:** the page stays still, and the region keeps its height while loading.
+  - **From inside a result:** pressing "Read the thread" there jumps at once to the loading state.
+  - **On arrival:** the header lands at the top, or a short result scrolls just into view, and the heading takes
+    focus.
+  - **Traced:** both paths, after the fix. The founder's "stayed at the hero" case did not reproduce in three
+    variants before the fix.
+- **Checks:**
+  - **`pnpm check`:** exits 0 (740 tests).
+  - **`pnpm e2e` (`E2E_PORT=4517`):** 130 passed and 6 skipped (the desktop-only clipboard and download checks, on
+    the phone project).
+  - **New tests:** the agent link, the contents jump, the code block copy (no fence lines; the Markdown keeps them),
+    the receipt's page text, badge tone by status, and axe on a long article in light and dark at both sizes.
+  - **Screenshots:** `artifacts/screens/web/result-*.png`.
+    - All 9 scenarios at 1440 and 390, light and dark.
+    - Viewport frames of the live article and thread, a photo with alt text, a video, and a post quoting an article
+      with a cover.
 - **Fresh design review** (Opus subagent, no builder context). Fixed:
   - receipt title and detail ran together in the page text;
-  - the contents came after the whole article in keyboard order;
+  - the contents came after the article in keyboard order;
   - the Partial badge changed colour with the rows;
   - the Markdown view cut lines;
   - the contents column was too narrow;
@@ -38,6 +57,14 @@ Plan and decisions in `docs/design/result-reader-plan.md`; brief in `docs/design
   - "Read the thread" on posts with no thread sign (the founder's choice: a thread's first post carries no sign);
   - merging the two FxTwitter rows (they are separate reasons, and each keeps its row);
   - the code block header (Arc `code-block`'s own).
+- **For the founder:**
+  - **Arc Pro:** `toc-progress` is committed from the source the Arc Pro connection returned. That includes a notice
+    I wrote at the top of each file (Arc's licence asks for "the Arc Pro notice" but gives no wording), a
+    `@ts-nocheck` line, and the exclusion in `LICENSE`, the README and `THIRD_PARTY_NOTICES.md`. It needs a clear
+    yes, or a registry install with `ARC_PRO_TOKEN`, before any push.
+  - **Badge wording:** the reviewer noted that an FxTwitter article with images shows "Partial" (from
+    `media_linked`), while the status key says FxTwitter reads are "Not verified". It is consistent with ADR 0002,
+    but the key's wording may be worth a look.
 - **Not done:** live pages were walked against a local replay of FxTwitter captures, not production. Not pushed.
 
 **Keyless threads, 2026-12-14 (ADR 0011; released in 0.5.0, see below).** Threads read through

@@ -134,7 +134,7 @@ test('Copy agent link copies the address an agent can fetch, and says what it is
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await sample(page, 'Post with a quote')
   await page.getByRole('button', { name: 'Copy agent link' }).click()
-  await expect(page.getByText(/Any agent that can fetch a link gets this Markdown/)).toBeVisible()
+  await expect(page.getByText(/Fetching it returns this result as Markdown/)).toBeVisible()
   const link = await page.evaluate(() => navigator.clipboard.readText())
   expect(link).toMatch(/^https:\/\/[^/]+\/ada_example\/status\/2060000000000000005$/)
   // A thread's agent link asks for the thread.

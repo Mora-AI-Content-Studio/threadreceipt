@@ -12,7 +12,6 @@ import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { ExpandableText } from '@/components/arc/expandable-text/expandable-text'
 import { Input } from '@/components/arc/input/input'
 import { motionTokens } from '@/components/arc/lib/motion-tokens'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
@@ -99,8 +98,18 @@ export function Converter({
     const form = new FormData()
     form.set('url', withScheme(shown))
     if (nextThread) form.set('thread', 'on')
-    setHold(resultRef.current?.offsetHeight || undefined)
-    // The page stays where it is: Convert shows it is working, and the result is brought into view when it arrives.
+    const region = resultRef.current
+    if (region && region.getBoundingClientRect().top < 0) {
+      // Pressed from inside a result the reader has scrolled into ("Read the thread" under a long post): go to the
+      // top of the region now, where the loading state shows, rather than leave the reader in the old text's place.
+      // 'instant': the page's smooth scrolling would be cut short as the old result gives way to the loading state.
+      region.scrollIntoView({ block: 'start', behavior: 'instant' })
+      setHold(undefined)
+    } else {
+      // Otherwise the page stays where it is: Convert shows it is working, and the region keeps its height so the page
+      // below doesn't jump. The result is brought into view when it arrives.
+      setHold(region?.offsetHeight || undefined)
+    }
     startTransition(() => dispatch(form))
   }
 
@@ -118,10 +127,12 @@ export function Converter({
     const region = resultRef.current
     if (region) {
       const top = region.getBoundingClientRect().top
-      if (top < 0 || top > window.innerHeight * 0.6)
-        // 'nearest': a short result scrolls only until it is all in view (the field often stays visible); a long one
-        // lands with its header at the top.
-        region.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
+      const behavior = reduced ? 'auto' : 'smooth'
+      // A region that starts above the window lands with its header at the top. One that starts low on the screen
+      // scrolls only until it is in view ('nearest'): a short result often leaves the field visible, a long one
+      // still lands with its header at the top.
+      if (top < 0) region.scrollIntoView({ behavior, block: 'start' })
+      else if (top > window.innerHeight * 0.6) region.scrollIntoView({ behavior, block: 'nearest' })
     }
     headingRef.current?.focus({ preventScroll: true })
   }, [settled, inputError, reduced])
@@ -636,7 +647,11 @@ function ActionBar({
             size="sm"
             aria-label="Copy agent link"
             onClick={() =>
-              copy(agentLink, 'link', 'Link copied. Any agent that can fetch a link gets this Markdown from it.')
+              copy(
+                agentLink,
+                'link',
+                'Link copied. Fetching it returns this result as Markdown, so an agent can read it.',
+              )
             }
           >
             <Link2 size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -841,9 +856,7 @@ function Quote({ quoted }: { quoted: NonNullable<Item['quoted']> }) {
       {quoted.article?.title ? <p className={styles.quoteTitle}>{quoted.article.title}</p> : null}
       {quoted.article ? (
         quoted.blocks.length ? (
-          <ExpandableText lines={6}>
-            <Blocks blocks={quoted.blocks} />
-          </ExpandableText>
+          <QuotedArticle blocks={quoted.blocks} />
         ) : (
           <p className={styles.muted}>X sent only a link to this article. Nothing is filled in for it.</p>
         )
@@ -854,5 +867,30 @@ function Quote({ quoted }: { quoted: NonNullable<Item['quoted']> }) {
       )}
       <MediaList media={quoted.media} />
     </figure>
+  )
+}
+
+/**
+ * A quoted article inside a post: its opening images, its first two blocks of text, then the rest behind "Show the
+ * whole article". Cutting at whole blocks never splits an image, and the hidden part stays in the page for agents.
+ */
+function QuotedArticle({ blocks }: { blocks: Block[] }) {
+  const lead = blocks.findIndex((b) => b.type !== 'media')
+  const head = lead === -1 ? blocks : blocks.slice(0, lead)
+  const rest = lead === -1 ? [] : blocks.slice(lead)
+  let cut = 0
+  while (cut < rest.length && cut < 2 && rest[cut]?.type !== 'media') cut++
+  const more = rest.slice(cut)
+  return (
+    <>
+      <Blocks blocks={head} />
+      <Blocks blocks={rest.slice(0, cut)} />
+      {more.length ? (
+        <details className={styles.more}>
+          <summary>Show the whole article</summary>
+          <Blocks blocks={more} />
+        </details>
+      ) : null}
+    </>
   )
 }

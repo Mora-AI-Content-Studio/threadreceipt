@@ -32,9 +32,21 @@ Measured with a scroll trace (scrollY, the region's top and height, and page hei
   likeliest cause is that the one scroll is tied to the press and never repeated, so anything that stops it leaves the
   page where it was. That is unproven.
 
-**Fix:** don't move the page on submit. The Convert button shows it is working, and the skeleton keeps the
-region's place. When the result arrives, bring its header into view if it isn't already, and focus it. While loading,
-the region keeps the previous result's height, so a second conversion doesn't collapse the page.
+**Fix (built, then traced again):**
+
+- **At the field:** pressing Convert leaves the page where it is. The button shows it is working, and the region
+  keeps the previous result's height, so a second conversion doesn't collapse the page.
+- **Inside a result:** pressed from inside a result the reader has scrolled into ("Read the thread" under a
+  post), the page jumps at once to the top of the region, where the loading state shows. The jump is instant,
+  because a smooth scroll was cut short when the old result gave way.
+- **When the result arrives:** a region that starts above the window lands with its header at the top. One that
+  starts low on the screen scrolls only until it is in view. A short result often leaves the field visible; a long
+  one still lands with its header at the top. The region's heading takes focus.
+- **Traces after the fix:**
+  - "Read the thread" from the bottom of a post at 390×600: the loading line is in view at 46 ms, and the result
+    lands with its top at 20 px.
+  - A second conversion after reading deep into the article: the loading line is visible throughout, and the
+    615 px result scrolls just into view.
 
 ## Decisions
 
@@ -62,7 +74,7 @@ What changes:
 
 Recommendation: **one layout that adapts.** **Founder's decision (2026-12-15): direction A, after seeing both prototypes** (`artifacts/review-2026-12-15/prototypes/`).
 
-- **One reading column:** every result uses the same column, about 720 px (the hero panel's width): header,
+- **One reading column:** every result uses the same column, 680 px (a little narrower than the hero panel): header,
   receipt, action bar, then the content.
 - **Long content:** an article, a long post or a thread is shown whole, with no clamp. With four or more headings,
   or more than three posts, a contents list sits in the right-hand margin on wide screens and above the content on
@@ -91,7 +103,7 @@ One action bar under the receipt. It sticks to the top of the window while the r
 | Action | Control | Label | Confirms |
 | --- | --- | --- | --- |
 | Copy the Markdown | primary `button` | Copy for your agent | "Copied. Paste it into your agent." beside it |
-| Copy the link-swap URL | secondary `button`, small | Copy agent link | "Link copied. Any agent that can fetch a link gets the Markdown." |
+| Copy the link-swap URL | secondary `button`, small | Copy agent link | "Link copied. Fetching it returns this result as Markdown, so an agent can read it." |
 | Save the Markdown file | secondary `button`, small, download icon | .md | the label becomes "Saved" for a moment |
 | Save the JSON file | secondary `button`, small, download icon | .json | the label becomes "Saved" for a moment |
 
@@ -120,12 +132,14 @@ no). It would also add an `Accept` rule that agents sending browser-like headers
 4. **Content:**
    - **Article:** the title is the region's `h2` at display size, and the article's headings become `h3` with ids.
    - **Thread:** each post starts with an `h3` ("Post 3 of 12") with an id, and posts are separated by a rule.
-   - **Text:** 17 px on a 1.65 line height, at most 68 characters a line.
+   - **Text:** 17 px on a 1.65 line height, at most 68 characters a line. The measure is 33 em, because `68ch`
+     measured 86 characters a line in Valley Sans; 33 em measures a median of 69.
    - **Code:** the author's code blocks render in Arc `code-block` (mono, copy button), with the fence lines hidden in
      view only. The Markdown and JSON outputs are unchanged.
    - **Images:** at most 28 rem tall, each a link that opens it full size. The caption shows the author's alt text
      when there is any and nothing when there isn't.
-   - **Quoted posts:** one bordered box with no inner box. A quoted article's text keeps a short clamp.
+   - **Quoted posts:** one bordered box with no inner box. A quoted article shows its opening images and first two
+     blocks of text, then "Show the whole article". It cuts at whole blocks, so no image is split.
 5. **Contents:** Arc Pro `toc-progress`, with one entry per heading (or per post for a thread).
 
 ## States
