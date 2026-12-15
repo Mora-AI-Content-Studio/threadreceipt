@@ -29,7 +29,7 @@ function ways(mcpUrl: string): Way[] {
       lead: 'Claude reads X links through threadreceipt and tells you what is missing before it quotes.',
       code: '/plugin marketplace add Mora-AI-Content-Studio/threadreceipt\n/plugin install threadreceipt@threadreceipt',
       file: 'Claude Code',
-      note: 'No X account needed: posts are read through FxTwitter, free. For whole threads, open /plugin, choose threadreceipt and Configure to add your own X API token.',
+      note: "No X account needed: posts and threads are read through FxTwitter, free. To check with X itself when FxTwitter can't, open /plugin, choose threadreceipt and Configure to add your own X API token.",
     },
     {
       id: 'cli',

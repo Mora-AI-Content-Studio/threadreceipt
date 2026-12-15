@@ -223,7 +223,7 @@ async function fetchAndAssemble(
   const viaFx = focal.shape === 'fxtwitter'
   let fxPosts: ApiPost[] | null = null
   if (viaFx) {
-    requests++
+    if (author) requests++
     const res = author ? await xs.conversation(focal.post.id, handle ?? '') : null
     const th =
       res && author && res.shape === 'fxtwitter'
@@ -251,6 +251,13 @@ async function fetchAndAssemble(
   const nodes = new Map<string, ApiPost>([[focal.post.id, focal.post]])
   // FxTwitter's own copy of the linked post carries the edge it decided by id; the shown item stays focalItem.
   for (const p of fxPosts ?? []) nodes.set(p.id, p)
+  // The single-post read says the linked post replies to the author; FxTwitter's thread copy may have lost that edge.
+  const fxFocal = nodes.get(focal.post.id) as ApiPost
+  const ownParent = repliedTo(focal.post)
+  if (viaFx && ownParent && !repliedTo(fxFocal) && focal.post.in_reply_to_user_id === author) {
+    const refs = [...(fxFocal.referenced_posts ?? []), { type: 'replied_to' as const, id: ownParent }]
+    nodes.set(focal.post.id, { ...fxFocal, referenced_posts: refs, in_reply_to_user_id: author })
+  }
   const tried = new Set<string>([focal.post.id])
   if (!viaFx && rootId !== focal.post.id) {
     tried.add(rootId)
@@ -416,7 +423,7 @@ async function fetchAndAssemble(
   else {
     // Every author post FxTwitter returned is on the linked post's chain, so none is hidden: each chain the walk from
     // the start doesn't reach is shown too, all in time order, with its own gap or unknown start (ADR 0011 point 4).
-    // A chain that starts with a reply to someone else is a separate chain (ADR 0002) and is left out.
+    // A head chain beside a start that reached a head is a separate chain (ADR 0002): left out, and said.
     const inThread = reachable(children)
     const tops = new Map<string, { top: ApiPost; e: Edge }>([[start.id, { top: start, e: startEdge }]])
     for (const p of nodes.values()) {
@@ -429,9 +436,12 @@ async function fetchAndAssemble(
         top = nodes.get(e.parent) as ApiPost
         e = edgeOf(top)
       }
-      const toOther = Boolean(top.in_reply_to_user_id && top.in_reply_to_user_id !== author)
       if (e.kind === 'resolved') e = { kind: 'unknown' }
-      if (!(e.kind === 'head' && toOther) && !tops.has(top.id)) tops.set(top.id, { top, e })
+      if (tops.has(top.id)) continue
+      // A chain that starts at a head is another chain only when the linked post's own chain reached a head; when that
+      // chain broke (a gap or an unknown start), this head may be the thread's start, so it is shown.
+      if (e.kind === 'head' && startEdge.kind === 'head') reasons.push('thread_post_unplaced')
+      else tops.set(top.id, { top, e })
     }
     for (const { top, e } of [...tops.values()].sort((a, b) => byTime(a.top, b.top))) {
       if (!placed.has(top.id)) visitTop(top, e)

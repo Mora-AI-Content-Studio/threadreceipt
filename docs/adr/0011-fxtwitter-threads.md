@@ -40,9 +40,12 @@ Implements the "phase 2" that ADR 0010 point 2 left open, and changes one part o
    - a `replying_to.status` held among the author's entries is a reply to the author, whatever the screen name says
      (a renamed handle);
    - one not held, whose screen name is the author's, is a reply to the author with a missing parent;
+   - one not held with no screen name is an edge we can't read (shown, never dropped);
    - one whose screen name is another account's is a reply to someone else (that account's id if FxTwitter returned
      one of its posts, otherwise a placeholder that is never an author id);
-   - `null` on the author's first entry is the start; `null` on any later entry is an edge we can't read.
+   - `null` on the raw first entry of the list is the start; anywhere else, including after a tombstone or an entry
+     that didn't map, it is an edge we can't read. When the single-post read says the linked post replies to the
+     author and the thread copy lost that edge, the single-post edge is kept.
 4. **Assembly.** The official path's reply-graph walk, with these differences:
    - nodes are the shown post plus the author's mapped entries; nothing else enters;
    - no parent lookups in this version: a missing parent is usually deleted or withheld, so a lookup would mostly
@@ -51,7 +54,9 @@ Implements the "phase 2" that ADR 0010 point 2 left open, and changes one part o
    - every author entry is on the linked post's chain by FxTwitter's construction, so none is hidden silently. After
      the walk from the start, each author chain not yet shown is shown after it, in time order, marked
      `missingParentId` when its parent is missing (reason `thread_gap`) or with `thread_start_unknown` when its edge
-     can't be read. A chain that starts with a reply to someone else is a separate chain (ADR 0002) and is not shown.
+     can't be read. A chain that starts at a head (the author's own root, or a reply to someone else) is shown when
+     the linked post's chain broke (it may be the thread's start); when that chain reached a head, the other chain is
+     a separate one (ADR 0002), left out with `thread_post_unplaced`.
    - no `thread_conversation_unknown`, no end-marker rule and no `thread_tail_unverified`: those describe X search.
      Instead every such result carries `thread_unrolled_by_third_party` (unknown): "The thread was put together by
      FxTwitter from X's conversation view. It follows one branch and can stop early or leave posts out without
@@ -72,6 +77,11 @@ Implements the "phase 2" that ADR 0010 point 2 left open, and changes one part o
    site reads again through FxTwitter alone and returns that result instead of "budget used".
 8. **Changing text.** `thread_post_unplaced` loses its mention of X search ("it replies to a post that wasn't
    returned"), since the official path is not the only one any more.
+
+Diff review (fresh Opus reviewer, 2026-12-14): request changes; the three findings on hidden or mislabelled posts
+(a broken chain under another account's post, a deleted first post, a reference with no screen name) and the
+separate-root case are fixed above, with fixtures F30 to F35. Known limit: at most `MAX_FX_THREAD_ENTRIES` (200)
+entries are read; a longer thread is cut, which `thread_unrolled_by_third_party` already allows for.
 
 ## Consequences
 

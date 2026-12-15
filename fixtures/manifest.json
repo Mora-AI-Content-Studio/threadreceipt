@@ -1883,6 +1883,148 @@
       },
       "recording": "recordings/F29.json",
       "fallback": "recordings/F29.fallback.json"
+    },
+    {
+      "id": "F30",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a thread under another account's post with a deleted middle: the author's first post is still shown",
+      "url": "https://x.com/ada_example/status/2061000000000000193",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_gap"
+        ],
+        "items": [
+          "2061000000000000191",
+          "2061000000000000193",
+          "2061000000000000194"
+        ]
+      },
+      "recording": "recordings/F30.json"
+    },
+    {
+      "id": "F31",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: the first post was deleted and the next has no reply reference: its start can't be read, not a clean start",
+      "url": "https://x.com/ada_example/status/2061000000000000202",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000202",
+          "2061000000000000203"
+        ]
+      },
+      "recording": "recordings/F31.json"
+    },
+    {
+      "id": "F32",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a reply reference with no screen name is shown, with its start unknown, never dropped",
+      "url": "https://x.com/ada_example/status/2061000000000000211",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000211",
+          "2061000000000000212",
+          "2061000000000000214"
+        ]
+      },
+      "recording": "recordings/F32.json"
+    },
+    {
+      "id": "F33",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a second root by the author (a reply to another account) isn't joined to the thread, and the result says so",
+      "url": "https://x.com/ada_example/status/2061000000000000222",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_post_unplaced"
+        ],
+        "items": [
+          "2061000000000000222",
+          "2061000000000000223"
+        ]
+      },
+      "recording": "recordings/F33.json"
+    },
+    {
+      "id": "F34",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "FxTwitter thread: FxTwitter fails on the thread (HTTP 500), so with a token the official search reads it",
+      "url": "https://x.com/ada_example/status/2061000000000000101",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [],
+        "status": "unknown",
+        "reasons": [
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2061000000000000101",
+          "2061000000000000102",
+          "2061000000000000103"
+        ]
+      },
+      "recording": "recordings/F34.json",
+      "fallback": "recordings/F34.fallback.json"
+    },
+    {
+      "id": "F35",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: the thread lists the linked post under another author, so the thread is not used",
+      "url": "https://x.com/ada_example/status/2061000000000000232",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_needs_x_token"
+        ],
+        "items": [
+          "2061000000000000232"
+        ]
+      },
+      "recording": "recordings/F35.json"
     }
   ]
 }

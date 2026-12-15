@@ -105,8 +105,8 @@ it; both return what the command line returns.
 
 **Hosted, no token.** `https://threadreceipt.com/api/mcp` (streamable HTTP), listed in the
 [MCP Registry](https://registry.modelcontextprotocol.io) as `com.threadreceipt/threadreceipt`. It reads through
-FxTwitter, with a per-address limit; threads and posts FxTwitter can't find use the site's X token within a shared
-spend budget, so it can say the budget is used up.
+FxTwitter, threads included, with a per-address limit; a post FxTwitter can't find, or a thread it can't return,
+uses the site's X token within a shared spend budget, so it can say the budget is used up.
 
 ```bash
 claude mcp add --transport http threadreceipt https://threadreceipt.com/api/mcp

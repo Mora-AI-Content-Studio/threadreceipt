@@ -36,7 +36,7 @@
           "lang": "en",
           "replying_to": {
             "screen_name": "ada_example",
-            "post": "2061000000000000162"
+            "status": "2061000000000000162"
           },
           "media": {},
           "provider": "twitter",
@@ -81,7 +81,7 @@
         "lang": "en",
         "replying_to": {
           "screen_name": "ada_example",
-          "post": "2061000000000000162"
+          "status": "2061000000000000162"
         },
         "media": {},
         "provider": "twitter",
@@ -119,7 +119,7 @@
           "lang": "en",
           "replying_to": {
             "screen_name": "ada_example",
-            "post": "2061000000000000162"
+            "status": "2061000000000000162"
           },
           "media": {},
           "provider": "twitter",
@@ -156,7 +156,7 @@
           "lang": "en",
           "replying_to": {
             "screen_name": "ada_example",
-            "post": "2061000000000000161"
+            "status": "2061000000000000161"
           },
           "media": {},
           "provider": "twitter",

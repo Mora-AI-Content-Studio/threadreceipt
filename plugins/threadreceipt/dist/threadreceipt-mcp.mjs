@@ -5652,10 +5652,11 @@ function fromFxThread(status, body, id, authorId, max) {
 	const users = [];
 	const included = [];
 	const media = [];
-	for (const raw of b.thread.slice(0, max)) {
+	for (const [index, raw] of b.thread.slice(0, max).entries()) {
 		const e = obj(raw);
 		const eid = str(e.id);
-		if (e.type === "tombstone" || !eid || !ID$2.test(eid) || seen.has(eid)) continue;
+		if (seen.has(eid ?? "")) continue;
+		if (e.type === "tombstone" || !eid || !ID$2.test(eid)) continue;
 		seen.add(eid);
 		const one = fromFx(200, {
 			code: 200,
@@ -5669,7 +5670,8 @@ function fromFxThread(status, body, id, authorId, max) {
 		mapped.push({
 			post: one.post,
 			replying,
-			handle: str(obj(e.author).screen_name)
+			handle: str(obj(e.author).screen_name),
+			first: index === 0
 		});
 	}
 	const linked = mapped.find((m) => m.post.id === id);
@@ -5679,7 +5681,7 @@ function fromFxThread(status, body, id, authorId, max) {
 	const held = new Set(own.map((m) => m.post.id));
 	return {
 		ok: true,
-		posts: own.map(({ post, replying, handle }, i) => {
+		posts: own.map(({ post, replying, handle, first }) => {
 			const { referenced_posts: refs, in_reply_to_user_id: _ignored, ...rest } = post;
 			const quotes = (refs ?? []).filter((r) => r.type === "quoted");
 			const parent = replying ? str(replying.status) ?? str(replying.post) : void 0;
@@ -5687,16 +5689,23 @@ function fromFxThread(status, body, id, authorId, max) {
 				...rest,
 				referenced_posts: quotes
 			} : rest;
-			if (!replying || !parent || !ID$2.test(parent)) return i === 0 ? base : {
+			const unknown = {
 				...base,
 				in_reply_to_user_id: authorId
 			};
+			if (!replying || !parent || !ID$2.test(parent)) return first ? base : unknown;
 			const edge = { referenced_posts: [...quotes, {
 				type: "replied_to",
 				id: parent
 			}] };
-			const sameName = str(replying.screen_name)?.toLowerCase() === handle?.toLowerCase();
-			if (held.has(parent) || sameName) return {
+			if (held.has(parent)) return {
+				...base,
+				...edge,
+				in_reply_to_user_id: authorId
+			};
+			const name = str(replying.screen_name);
+			if (!name) return unknown;
+			if (name.toLowerCase() === handle?.toLowerCase()) return {
 				...base,
 				...edge,
 				in_reply_to_user_id: authorId
@@ -6545,7 +6554,7 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now, hasFallba
 	const viaFx = focal.shape === "fxtwitter";
 	let fxPosts = null;
 	if (viaFx) {
-		requests++;
+		if (author) requests++;
 		const res = author ? await xs.conversation(focal.post.id, handle ?? "") : null;
 		const th = res && author && res.shape === "fxtwitter" ? fromFxThread(res.status, res.body, focal.post.id, author, 200) : { ok: false };
 		if (!th.ok) {
@@ -6570,6 +6579,19 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now, hasFallba
 	if (!convId && !viaFx) reasons.push("thread_conversation_unknown");
 	const nodes = /* @__PURE__ */ new Map([[focal.post.id, focal.post]]);
 	for (const p of fxPosts ?? []) nodes.set(p.id, p);
+	const fxFocal = nodes.get(focal.post.id);
+	const ownParent = repliedTo(focal.post);
+	if (viaFx && ownParent && !repliedTo(fxFocal) && focal.post.in_reply_to_user_id === author) {
+		const refs = [...fxFocal.referenced_posts ?? [], {
+			type: "replied_to",
+			id: ownParent
+		}];
+		nodes.set(focal.post.id, {
+			...fxFocal,
+			referenced_posts: refs,
+			in_reply_to_user_id: author
+		});
+	}
 	const tried = /* @__PURE__ */ new Set([focal.post.id]);
 	if (!viaFx && rootId !== focal.post.id) {
 		tried.add(rootId);
@@ -6727,9 +6749,10 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now, hasFallba
 				top = nodes.get(e.parent);
 				e = edgeOf(top);
 			}
-			const toOther = Boolean(top.in_reply_to_user_id && top.in_reply_to_user_id !== author);
 			if (e.kind === "resolved") e = { kind: "unknown" };
-			if (!(e.kind === "head" && toOther) && !tops.has(top.id)) tops.set(top.id, {
+			if (tops.has(top.id)) continue;
+			if (e.kind === "head" && startEdge.kind === "head") reasons.push("thread_post_unplaced");
+			else tops.set(top.id, {
 				top,
 				e
 			});

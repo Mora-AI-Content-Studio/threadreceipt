@@ -162,16 +162,19 @@ export function fromFxThread(status: number, body: unknown, id: string, authorId
   if (status !== 200 || num(b.code) !== 200 || str(obj(b.status).id) !== id || !Array.isArray(b.thread)) {
     return { ok: false }
   }
-  type Mapped = { post: ApiPost; replying: Obj | null; handle: string | undefined }
+  // `first`: the raw first entry of the list, with nothing set aside before it (the only place a missing reference may
+  // mean the start, ADR 0011 point 3).
+  type Mapped = { post: ApiPost; replying: Obj | null; handle: string | undefined; first: boolean }
   const seen = new Set<string>()
   const mapped: Mapped[] = []
   const users: ApiUser[] = []
   const included: ApiPost[] = []
   const media: ApiMedia[] = []
-  for (const raw of b.thread.slice(0, max)) {
+  for (const [index, raw] of b.thread.slice(0, max).entries()) {
     const e = obj(raw)
     const eid = str(e.id)
-    if (e.type === 'tombstone' || !eid || !ID.test(eid) || seen.has(eid)) continue
+    if (seen.has(eid ?? '')) continue
+    if (e.type === 'tombstone' || !eid || !ID.test(eid)) continue
     seen.add(eid)
     const one = fromFx(200, { code: 200, status: e }, eid)
     if (!one.ok) continue
@@ -179,23 +182,28 @@ export function fromFxThread(status: number, body: unknown, id: string, authorId
     included.push(...one.posts)
     media.push(...one.media)
     const replying = e.replying_to && typeof e.replying_to === 'object' ? obj(e.replying_to) : null
-    mapped.push({ post: one.post, replying, handle: str(obj(e.author).screen_name) })
+    mapped.push({ post: one.post, replying, handle: str(obj(e.author).screen_name), first: index === 0 })
   }
   const linked = mapped.find((m) => m.post.id === id)
   if (!linked || linked.post.author_id !== authorId) return { ok: false }
   const authorOf = new Map(mapped.map((m) => [m.post.id, m.post.author_id]))
   const own = mapped.filter((m) => m.post.author_id === authorId)
   const held = new Set(own.map((m) => m.post.id))
-  const posts = own.map(({ post, replying, handle }, i): ApiPost => {
+  const posts = own.map(({ post, replying, handle, first }): ApiPost => {
     const { referenced_posts: refs, in_reply_to_user_id: _ignored, ...rest } = post
     const quotes = (refs ?? []).filter((r) => r.type === 'quoted')
     const parent = replying ? (str(replying.status) ?? str(replying.post)) : undefined
     const base: ApiPost = quotes.length ? { ...rest, referenced_posts: quotes } : rest
-    // No reference: the start only on the author's first entry; later, an edge that can't be read (ADR 0011 point 3).
-    if (!replying || !parent || !ID.test(parent)) return i === 0 ? base : { ...base, in_reply_to_user_id: authorId }
+    const unknown = { ...base, in_reply_to_user_id: authorId }
+    // No reference: the start only on the raw first entry; anywhere else (after a deleted or dropped post too) an edge
+    // that can't be read (ADR 0011 point 3).
+    if (!replying || !parent || !ID.test(parent)) return first ? base : unknown
     const edge = { referenced_posts: [...quotes, { type: 'replied_to' as const, id: parent }] }
-    const sameName = str(replying.screen_name)?.toLowerCase() === handle?.toLowerCase()
-    if (held.has(parent) || sameName) return { ...base, ...edge, in_reply_to_user_id: authorId }
+    if (held.has(parent)) return { ...base, ...edge, in_reply_to_user_id: authorId }
+    const name = str(replying.screen_name)
+    // A parent we don't hold, with no screen name to say whose it is: shown with its start unknown, never dropped.
+    if (!name) return unknown
+    if (name.toLowerCase() === handle?.toLowerCase()) return { ...base, ...edge, in_reply_to_user_id: authorId }
     const other = authorOf.get(parent)
     return { ...base, ...edge, in_reply_to_user_id: other && other !== authorId ? other : OTHER_ACCOUNT }
   })

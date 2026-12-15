@@ -87,7 +87,7 @@ type FxOpts = {
   media?: FxMedia[]
   article?: unknown
   quote?: unknown
-  replyingTo?: { screen_name: string; post: string }
+  replyingTo?: { screen_name?: string; post?: string; status?: string }
   repostedBy?: User
   note?: boolean
 }
@@ -499,7 +499,8 @@ const one = (p: unknown) => ok(p, users)
 // FxTwitter threads (api.fxtwitter.com/2/thread/{id}, ADR 0011), shaped like the capture of 2026-12-14: the linked
 // status, the author's chain oldest first (each entry an FxTwitter status), and the author. Ids in their own range.
 const tid = (n: number) => `2061000000000000${String(n).padStart(3, '0')}`
-const fxReply = (to: User, post: string) => ({ screen_name: to.username, post })
+// FxTwitter's live key is `status` (artifacts/fx-raw); `post` is the older spelling the mapper also reads (F14).
+const fxReply = (to: User, status: string) => ({ screen_name: to.username, status })
 const fxThread = (status: unknown, thread: unknown, author: User = ada): Response => ({
   status: 200,
   body: { code: 200, status, thread, author: fxAuthor(author) },
@@ -2057,6 +2058,88 @@ const cases: Case[] = [
     ),
     split: 'heldout',
     fallback: xFallback,
+  },
+  fxCase(
+    'F30',
+    "a thread under another account's post with a deleted middle: the author's first post is still shown",
+    193,
+    [
+      fxStatus({ id: tid(190), author: ben, text: 'A question from Ben.' }),
+      fxStatus({ id: tid(191), author: ada, text: 'Ada answers, part 1.', replyingTo: fxReply(ben, tid(190)) }),
+      fxTomb(tid(192)),
+      fxStatus({ id: tid(193), author: ada, text: 'Ada answers, part 3.', replyingTo: fxReply(ada, tid(192)) }),
+      fxStatus({ id: tid(194), author: ada, text: 'Ada answers, part 4.', replyingTo: fxReply(ada, tid(193)) }),
+    ],
+    { status: 'partial', reasons: [...FX_THREAD, 'thread_gap'], items: [tid(191), tid(193), tid(194)] },
+  ),
+  fxCase(
+    'F31',
+    "the first post was deleted and the next has no reply reference: its start can't be read, not a clean start",
+    202,
+    [
+      fxTomb(tid(201)),
+      fxStatus({ id: tid(202), author: ada, text: 'Part two.' }),
+      fxStatus({ id: tid(203), author: ada, text: 'Part three.', replyingTo: fxReply(ada, tid(202)) }),
+    ],
+    { status: 'unknown', reasons: [...FX_THREAD, 'thread_start_unknown'], items: [tid(202), tid(203)] },
+  ),
+  fxCase(
+    'F32',
+    'a reply reference with no screen name is shown, with its start unknown, never dropped',
+    211,
+    [
+      ...fxChain([211, 212]),
+      fxStatus({ id: tid(214), author: ada, text: 'Part four.', replyingTo: { status: tid(213) } }),
+    ],
+    {
+      status: 'unknown',
+      reasons: [...FX_THREAD, 'thread_start_unknown'],
+      items: [tid(211), tid(212), tid(214)],
+    },
+  ),
+  fxCase(
+    'F33',
+    "a second root by the author (a reply to another account) isn't joined to the thread, and the result says so",
+    222,
+    [
+      fxStatus({ id: tid(221), author: ada, text: 'A post of its own.' }),
+      fxStatus({ id: tid(222), author: ada, text: 'A reply to Ben.', replyingTo: fxReply(ben, tid(220)) }),
+      fxStatus({ id: tid(223), author: ada, text: 'And more.', replyingTo: fxReply(ada, tid(222)) }),
+    ],
+    { status: 'unknown', reasons: [...FX_THREAD, 'thread_post_unplaced'], items: [tid(222), tid(223)] },
+  ),
+  {
+    ...fxCase(
+      'F34',
+      'FxTwitter fails on the thread (HTTP 500), so with a token the official search reads it',
+      101,
+      [],
+      {
+        status: 'unknown',
+        reasons: ['thread_tail_unverified'],
+        items: [tid(101), tid(102), tid(103)],
+        hints: [],
+      },
+    ),
+    recording: {
+      lookups: { [tid(101)]: fxOk(fxStatus({ id: tid(101), author: ada, text: 'Official post 1.' })) },
+      conversation: fxDown,
+    },
+    fallback: xFallback,
+    split: 'heldout',
+  },
+  {
+    ...fxCase('F35', 'the thread lists the linked post under another author, so the thread is not used', 232, [], {
+      status: 'unknown',
+      reasons: ['third_party_unverified', 'thread_needs_x_token'],
+      items: [tid(232)],
+    }),
+    recording: {
+      lookups: { [tid(232)]: fxOk(fxStatus({ id: tid(232), author: ada, text: 'Thread post 232.' })) },
+      conversation: fxThread(fxStatus({ id: tid(232), author: ada, text: 'Thread post 232.' }), [
+        fxStatus({ id: tid(232), author: ben, text: 'Thread post 232.' }),
+      ]),
+    },
   },
 ]
 

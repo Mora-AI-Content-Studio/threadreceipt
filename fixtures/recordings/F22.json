@@ -147,7 +147,7 @@
           "lang": "en",
           "replying_to": {
             "screen_name": "ada_example",
-            "post": "2061000000000000111"
+            "status": "2061000000000000111"
           },
           "media": {},
           "provider": "twitter",
@@ -184,7 +184,7 @@
           "lang": "en",
           "replying_to": {
             "screen_name": "ada_example",
-            "post": "2061000000000000111"
+            "status": "2061000000000000111"
           },
           "media": {},
           "provider": "twitter",
@@ -221,7 +221,7 @@
           "lang": "en",
           "replying_to": {
             "screen_name": "ada_example",
-            "post": "2061000000000000112"
+            "status": "2061000000000000112"
           },
           "media": {},
           "provider": "twitter",
