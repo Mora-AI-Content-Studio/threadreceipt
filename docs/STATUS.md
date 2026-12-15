@@ -17,8 +17,15 @@ pre-registered "in between" case: publish both rates with the caveat, no headlin
 flawed article grader). A follow-up ($1.32): the link swap doesn't get Claude Code's fetch tool exact words (2 of 12);
 the plugin does (12 of 12). A second fresh review (de190df) approved with one medium finding, fixed in ce61936
 (F36 to F38). On ce61936: pnpm check exits 0 (737 tests), pnpm e2e 122 of 122, and the live recheck of T1, T2, M1, M2
-is unchanged. The reach numbers stay uncleared until 40 hand labels check the secondary Claude judge. Next: the founder's go to push (production) and release
-(npm 0.5.0, plugin 0.4.0).
+is unchanged. The reach numbers stay uncleared until 40 hand labels check the secondary Claude judge.
+
+**Released 2026-12-15.** Pushed 7877984 to main (CI `check` green, e2e included); production reports MCP version
+0.5.0 and reads a 12-post thread (`bcherny/status/2017742741636321619`) through `/api/mcp` with no token:
+`retrieved_from: fxtwitter`, `partial` (`third_party_unverified`, `media_linked`, `thread_unrolled_by_third_party`).
+Tag `v0.5.0` published npm `threadreceipt@0.5.0` with provenance (sigstore log 4413125706); plugin 0.4.0. The npm log
+warns that tokens bypassing 2FA are being restricted for direct publishing: move the release to npm trusted
+publishing before the next tag. Next for the site: the result page redesign, briefed in
+`docs/design/result-reader-brief.md`.
 
 **Released 2026-12-14.** Pushed to main (CI `check` green, production took the build); npm `threadreceipt` 0.4.0
 published by tag `v0.4.0` with provenance (sigstore log 4390095495), `npx threadreceipt@0.4.0 --help` shows
