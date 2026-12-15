@@ -2,7 +2,7 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
-**Keyless threads, 2026-12-14 (ADR 0011; committed locally, not pushed or released).** Threads read through
+**Keyless threads, 2026-12-14 (ADR 0011; released in 0.5.0, see below).** Threads read through
 FxTwitter's unrolled thread with no X token; X search is the fallback. Design reviewed by a fresh Opus reviewer
 (approve with changes, all taken). Fixtures F11 to F29 written first; `pnpm check` exits 0 (692 tests, eval:offline,
 bundle current). Live, free, no token, built plugin command: the live-audit threads T1, T2, M1 and M2 come back with
