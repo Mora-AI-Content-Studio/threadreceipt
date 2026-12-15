@@ -219,7 +219,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md). Report a vulnerability privately, as
 
 ## Licence
 
-MIT ([`LICENSE`](./LICENSE)). X content stays under X's terms; the licence covers this project's code only.
+MIT ([`LICENSE`](./LICENSE)). X content stays under X's terms; the licence covers this project's code only. The Arc Pro files in `apps/web/components/arc/toc-progress/` are not covered by the MIT licence; they are used under the [Arc licence](https://uiarc.dev/license) (see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).
 
 The banner is Box Office (1893) by Félix Vallotton, recoloured in two inks, from the
 [Art Institute of Chicago](https://www.artic.edu/artworks/52819) (public domain, CC0).

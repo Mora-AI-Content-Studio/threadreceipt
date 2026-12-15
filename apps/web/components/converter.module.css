@@ -112,10 +112,6 @@
   scroll-margin-top: var(--space-6);
 }
 
-.result:empty {
-  display: none;
-}
-
 .srOnly {
   position: absolute;
   width: 1px;
@@ -137,8 +133,31 @@
   margin-top: 12px;
 }
 
+/* The result reads as a document: one column at the hero panel's width, with the contents in the margin beside it on
+   wide screens. Every state shares the column, so nothing changes width between a result and an error. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--reading-column));
+  justify-content: center;
+  align-items: start;
+  gap: var(--space-8);
+}
+
+.column {
+  --reading-column: 760px;
+  width: 100%;
+  max-width: var(--reading-column);
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.layout {
+  --reading-column: 760px;
+}
+
 .sheet {
-  padding: var(--space-6);
+  --sheet-pad: var(--space-8);
+  padding: var(--space-8) var(--sheet-pad);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
@@ -149,12 +168,27 @@
   font-size: var(--text-base);
 }
 
+/* Header: an article's title, then the byline with the status at its end. */
 .head {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.byline {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
-  padding-bottom: var(--space-5);
-  border-bottom: 1px solid var(--border);
 }
 
 .who {
@@ -171,6 +205,15 @@
   font-weight: 500;
 }
 
+.meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.status {
+  flex: none;
+}
+
 .muted {
   color: var(--text-secondary);
   font-weight: 400;
@@ -179,61 +222,38 @@
 .emptyHead {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
-.pill {
-  margin-top: var(--space-2);
-  max-width: 100%;
+/* The receipt: quieter than the content it describes. */
+.receipt {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
 }
 
-/* A long status ("Partial: a post is missing from the thread and 2 more") wraps instead of running off a phone. */
-.pill :global(span) {
-  max-width: 100%;
-  white-space: normal;
-  height: auto;
-}
-
-.body {
-  display: grid;
-  gap: var(--space-8);
-  padding-top: var(--space-6);
-}
-
-.h3 {
+.receiptHeading {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--foreground);
 }
 
-.key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin: 0 0 var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.keyItem {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.receipt {
-  list-style: none;
+.rows {
+  display: grid;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .row {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
+  gap: var(--space-2);
 }
 
 .ok,
@@ -257,61 +277,162 @@
 }
 
 .rowTitle {
-  display: block;
   font-weight: 500;
 }
 
-.rowDetail {
-  display: block;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+.rowTitle::after {
+  content: " ";
 }
 
-.actions {
+.rowDetail {
+  color: var(--text-secondary);
+}
+
+/* The action bar stays at the top of the window while the result scrolls under it. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-5) calc(-1 * var(--sheet-pad)) 0;
+  padding: var(--space-3) var(--sheet-pad);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.barButtons {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-5);
 }
 
-.followUp {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
+.barNote {
+  margin: 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 
-.followUp p {
-  margin: 0;
+.barNote:empty {
+  display: none;
 }
 
-.tabs {
+.viewRow {
+  margin-top: var(--space-6);
+}
+
+.output {
+  margin-top: var(--space-5);
   min-width: 0;
 }
 
-/* Reading view: the source as text. React escapes it, so post text is never rendered as Markdown or HTML. */
+/* Contents: in the margin on wide screens, a list that opens above the text on narrow ones. */
+.tocAside {
+  display: none;
+}
+
+.tocInline {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+}
+
+.tocInline summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.tocInline[open] summary {
+  margin-bottom: var(--space-3);
+}
+
+@media (min-width: 1200px) {
+  .layout[data-toc] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--reading-column)) minmax(0, 1fr);
+  }
+  .layout[data-toc] > .column {
+    grid-column: 2;
+  }
+  .tocAside {
+    display: block;
+    grid-column: 3;
+    position: sticky;
+    top: var(--space-6);
+    max-width: 260px;
+    max-height: calc(100dvh - 2 * var(--space-6));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .layout[data-toc] .tocInline {
+    display: none;
+  }
+}
+
+/* Reading: the text at the reading size, about 68 characters a line. React escapes it, so post text is never rendered
+   as Markdown or HTML. */
 .reader {
   display: grid;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
-  font-size: var(--text-base);
-  line-height: 1.6;
+  gap: var(--space-10);
+  margin-top: var(--space-6);
+  font-size: var(--text-lg);
+  line-height: 1.65;
   overflow-wrap: anywhere;
   min-width: 0;
 }
 
-.reader p {
-  margin: 0 0 var(--space-3);
+.reader p,
+.quote p {
+  max-width: 68ch;
+  margin: 0 0 var(--space-4);
   white-space: pre-line;
 }
 
 .readItem {
   min-width: 0;
+}
+
+.readItem > :last-child {
+  margin-bottom: 0;
+}
+
+.readItem + .readItem {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.postLabel {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  scroll-margin-top: 88px;
+}
+
+.articleHeading {
+  max-width: 68ch;
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: var(--leading-body);
+  scroll-margin-top: 88px;
+}
+
+.list {
+  max-width: 68ch;
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-6);
+}
+
+.list li {
+  margin-bottom: var(--space-1);
+  white-space: pre-line;
+}
+
+.list li::marker {
+  color: var(--text-secondary);
 }
 
 .gapNote {
@@ -322,77 +443,65 @@
   font-size: var(--text-sm);
 }
 
-.authorCode {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-3);
-  overflow-x: auto;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  white-space: pre;
+.code {
+  margin: 0 0 var(--space-5);
+  min-width: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
 }
 
 .quote {
   min-width: 0;
-  margin-top: var(--space-3);
-  padding: var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
+  font-size: var(--text-base);
 }
 
-.article {
-  margin-top: var(--space-3);
-  padding: var(--space-4);
-  background: var(--background);
-  border-radius: calc(var(--radius-control) - 4px);
+.quote > .name {
+  margin-bottom: var(--space-2);
 }
 
-.articleTitle {
+.quoteTitle {
   font-weight: 500;
   font-size: var(--text-lg);
-}
-
-.reader .articleHeading {
-  margin-top: var(--space-4);
-  font-weight: 500;
-  font-size: var(--text-lg);
-}
-
-.reader .listItem {
-  position: relative;
-  margin-bottom: var(--space-1);
-  padding-left: var(--space-5);
-}
-
-.reader .listItem::before {
-  content: attr(data-marker);
-  position: absolute;
-  left: 0;
-  color: var(--text-secondary);
 }
 
 .media {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-5);
   min-width: 0;
+}
+
+.mediaLink {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-control);
 }
 
 .media img,
 .media video {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
-  max-height: 32rem;
+  max-height: 28rem;
   object-fit: contain;
   background: var(--background);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
 }
 
+.media video {
+  width: 100%;
+}
+
 .media figcaption {
+  max-width: 68ch;
   margin-top: var(--space-2);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .mediaList {
@@ -401,9 +510,48 @@
   margin-top: var(--space-3);
 }
 
-@media (max-width: 480px) {
+.followUp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.followUp p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  /* The agent link keeps its name for screen readers and its icon, so the bar stays one row on a phone. */
+  .narrowHide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .sheet {
-    padding: var(--space-4);
+    --sheet-pad: var(--space-4);
+    padding: var(--space-5) var(--sheet-pad);
+  }
+  .title {
+    font-size: var(--text-2xl);
+  }
+  .byline {
+    flex-wrap: wrap;
+  }
+  .status {
+    flex-basis: 100%;
+    padding-left: calc(36px + var(--space-3));
+  }
+  .reader {
+    font-size: var(--text-base);
   }
   .followUp {
     flex-direction: column;
@@ -411,9 +559,10 @@
   }
 }
 
-/* Touch screens: the view tabs are full 44px targets (Arc's tabs land a fraction under on some phones). */
-@media (pointer: coarse) {
-  .tabs :global([role="tab"]) {
-    min-height: 44px;
+/* The narrowest phones: the download buttons drop their icon so the bar stays one row (their names still say
+   "Download the Markdown file" and "Download the JSON file"). */
+@media (max-width: 420px) {
+  .downloadIcon {
+    display: none;
   }
 }

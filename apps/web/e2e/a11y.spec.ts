@@ -36,7 +36,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('JSON view and field error have no WCAG violations', async ({ page }) => {
       await page.goto('/')
       await sample(page, 'Post with a quote')
-      await page.getByRole('tab', { name: 'JSON', exact: true }).click()
+      await page.getByRole('button', { name: 'JSON', exact: true }).click()
       await expect.poll(() => axe(page), { timeout: 5_000 }).toEqual([])
       await page.getByLabel('X post link').fill('not a link at all')
       await page.getByRole('button', { name: 'Convert' }).click()

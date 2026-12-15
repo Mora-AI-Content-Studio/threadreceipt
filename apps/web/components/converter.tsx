@@ -1,10 +1,10 @@
 'use client'
 
-import { CircleAlert, CircleCheck, Clock, Gauge, Info, Link2Off } from 'lucide-react'
+import { CircleAlert, CircleCheck, Clock, Download, Gauge, Info, Link2, Link2Off } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import dynamic from 'next/dynamic'
-import { type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from 'react'
-import { type Block, type IngestResult, type Item, type Media, parseXUrl } from 'threadreceipt'
+import { type ReactNode, type RefObject, startTransition, useActionState, useEffect, useRef, useState } from 'react'
+import type { Block, IngestResult, Item, Media } from 'threadreceipt'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -15,13 +15,14 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { ExpandableText } from '@/components/arc/expandable-text/expandable-text'
 import { Input } from '@/components/arc/input/input'
 import { motionTokens } from '@/components/arc/lib/motion-tokens'
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
 import { TextShimmer } from '@/components/arc/text-shimmer/text-shimmer'
+import { TocProgress, type TocProgressItem } from '@/components/arc/toc-progress/toc-progress'
 import { XMark } from '@/components/brand-marks'
 import type { ConvertState } from '@/lib/convert'
 import { pill, type Row, receipt } from '@/lib/receipt'
-import { fileBase, summary } from '@/lib/status'
+import { fileBase } from '@/lib/status'
 import styles from './converter.module.css'
 
 /** The field shows links without their scheme, the way the https:// prefix beside it implies. */
@@ -46,7 +47,7 @@ function findXLink(text: string): string | null {
     .replace(/[.,;:!]+$/, '')
 }
 
-// The JSON view only renders after someone picks the JSON tab, so its code loads then, not with the page.
+// The JSON view only renders after someone picks it, so its code loads then, not with the page.
 const JsonViewer = dynamic(() => import('@/components/arc/json-viewer/json-viewer').then((m) => m.JsonViewer), {
   loading: () => <Skeleton label="Loading JSON" lines={6} />,
 })
@@ -70,6 +71,7 @@ export function Converter({
   example,
   reasonText,
   live,
+  agentLinks,
   intro,
   layout,
 }: {
@@ -77,12 +79,16 @@ export function Converter({
   example: Example
   reasonText: ReasonText
   live: boolean
+  /** The site's address and whether its link swap converts live posts (samples always convert), for "Copy agent link". */
+  agentLinks: { site: string; live: boolean }
   intro: ReactNode
   layout: Layout
 }) {
   const [state, dispatch, pending] = useActionState<ConvertState, FormData>(convert, { kind: 'idle' })
   const [url, setUrl] = useState('')
   const [thread, setThread] = useState(false)
+  // While a new result loads, the region keeps the old one's height, so the page below it doesn't jump up and back.
+  const [hold, setHold] = useState<number | undefined>(undefined)
   const resultRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -90,30 +96,33 @@ export function Converter({
 
   function submit(shown: string, nextThread: boolean) {
     // The field shows the link without its scheme (the https:// prefix is drawn beside it), so add it back to send.
-    const nextUrl = withScheme(shown)
     const form = new FormData()
-    form.set('url', nextUrl)
+    form.set('url', withScheme(shown))
     if (nextThread) form.set('thread', 'on')
+    setHold(resultRef.current?.offsetHeight || undefined)
+    // The page stays where it is: Convert shows it is working, and the result is brought into view when it arrives.
     startTransition(() => dispatch(form))
-    // A link that parses lands a result below the hero, so bring that into view at once: the loading state shows where
-    // it will appear. A link that doesn't parse stays put, so its error under the field stays in view.
-    let parses = true
-    try {
-      parseXUrl(nextUrl)
-    } catch {
-      parses = false
-    }
-    if (parses) resultRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
   }
 
-  // When the result arrives, move focus to it so keyboard and screen-reader users land on it too.
+  // When the result arrives, bring its header into view (unless it already is) and move focus to it, so keyboard and
+  // screen-reader users land on it too. A link that doesn't parse stays put, with its error under the field.
   const settled = !pending && state.kind !== 'idle'
   const inputError = state.kind === 'input-error'
   useEffect(() => {
     if (!settled) return
-    if (inputError) inputRef.current?.focus()
-    else headingRef.current?.focus({ preventScroll: true })
-  }, [settled, inputError])
+    setHold(undefined)
+    if (inputError) {
+      inputRef.current?.focus()
+      return
+    }
+    const region = resultRef.current
+    if (region) {
+      const top = region.getBoundingClientRect().top
+      if (top < 0 || top > window.innerHeight * 0.6)
+        region.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    }
+    headingRef.current?.focus({ preventScroll: true })
+  }, [settled, inputError, reduced])
 
   return (
     <>
@@ -183,19 +192,21 @@ export function Converter({
         ref={resultRef}
         id="result"
         className={[styles.result, layout.result].filter(Boolean).join(' ')}
-        aria-labelledby="result-heading"
+        aria-label="Result"
         aria-busy={pending}
+        style={pending && hold ? { minHeight: hold } : undefined}
       >
-        {/* Keeps the heading outline h1 > h2 > h3 for screen-reader navigation; the region is visually obvious. */}
-        <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={styles.srOnly}>
-          Result
-        </h2>
         {pending ? (
-          <div className={styles.sheet}>
-            <TextShimmer as="p" className={styles.working}>
-              {thread ? "Reading the author's thread from X…" : 'Reading the post from X…'}
-            </TextShimmer>
-            <Skeleton avatar lines={5} label="Loading the result" />
+          <div className={styles.column}>
+            <div className={styles.sheet}>
+              <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={styles.srOnly}>
+                Result
+              </h2>
+              <TextShimmer as="p" className={styles.working}>
+                {thread ? 'Reading the thread…' : 'Reading the post…'}
+              </TextShimmer>
+              <Skeleton avatar lines={5} label="Loading the result" />
+            </div>
           </div>
         ) : (
           <ResultView
@@ -203,6 +214,8 @@ export function Converter({
             reasonText={reasonText}
             live={live}
             thread={thread}
+            agentLinks={agentLinks}
+            headingRef={headingRef}
             onRetry={() => submit(url, thread)}
             onThread={(link) => {
               setThread(true)
@@ -215,11 +228,28 @@ export function Converter({
   )
 }
 
+/** The region's heading: hidden for the states that carry their own title, the article title for an article. */
+function ResultHeading({
+  headingRef,
+  children,
+}: {
+  headingRef: RefObject<HTMLHeadingElement | null>
+  children: string
+}) {
+  return (
+    <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={styles.srOnly}>
+      {children}
+    </h2>
+  )
+}
+
 function ResultView({
   state,
   reasonText,
   live,
   thread,
+  agentLinks,
+  headingRef,
   onRetry,
   onThread,
 }: {
@@ -227,51 +257,49 @@ function ResultView({
   reasonText: ReasonText
   live: boolean
   thread: boolean
+  agentLinks: { site: string; live: boolean }
+  headingRef: RefObject<HTMLHeadingElement | null>
   onRetry: () => void
   onThread: (link: string) => void
 }) {
-  const reduced = useReducedMotion() ?? false
   const cliLink = (
     <a className={styles.link} href="#use">
       Use the plugin or the command line
     </a>
   )
-  if (state.kind === 'idle') return null
-  if (state.kind === 'input-error') return null
-  if (state.kind === 'live-off') {
+  if (state.kind === 'idle' || state.kind === 'input-error') return null
+  if (state.kind !== 'result') {
     return (
-      <EmptyState
-        icon={<Link2Off size={24} strokeWidth={1.75} />}
-        title="Live conversion is off right now"
-        description={`Post ${state.id} is a valid link, but this site isn't converting real posts right now. The example still works, and the plugin and command line convert any public post for free, with no X account.`}
-        action={cliLink}
-      />
-    )
-  }
-  if (state.kind === 'budget-used') {
-    return (
-      <EmptyState
-        icon={<Gauge size={24} strokeWidth={1.75} />}
-        title="This site's free conversions are used up"
-        description="This site has a small, fixed monthly budget for X API calls, and it has been spent. The example still works, and the plugin and command line convert any public post for free, with no X account."
-        action={cliLink}
-      />
-    )
-  }
-  if (state.kind === 'rate-limited') {
-    return (
-      <EmptyState
-        icon={<Clock size={24} strokeWidth={1.75} />}
-        title="Too many conversions from your connection"
-        description="Wait a minute, then try again. The limit keeps the free budget available for everyone."
-      />
-    )
-  }
-  if (state.kind === 'error') {
-    return (
-      <Alert tone="danger" title="Something went wrong on our side">
-        The conversion failed before it reached X. Try again, or try the example.
-      </Alert>
+      <div className={styles.column}>
+        <div className={styles.sheet}>
+          <ResultHeading headingRef={headingRef}>Result</ResultHeading>
+          {state.kind === 'live-off' ? (
+            <EmptyState
+              icon={<Link2Off size={24} strokeWidth={1.75} />}
+              title="Live conversion is off right now"
+              description={`Post ${state.id} is a valid link, but this site isn't converting real posts right now. The example still works, and the plugin and command line convert any public post for free, with no X account.`}
+              action={cliLink}
+            />
+          ) : state.kind === 'budget-used' ? (
+            <EmptyState
+              icon={<Gauge size={24} strokeWidth={1.75} />}
+              title="This site's free conversions are used up"
+              description="This site has a small, fixed monthly budget for X API calls, and it has been spent. The example still works, and the plugin and command line convert any public post for free, with no X account."
+              action={cliLink}
+            />
+          ) : state.kind === 'rate-limited' ? (
+            <EmptyState
+              icon={<Clock size={24} strokeWidth={1.75} />}
+              title="Too many conversions from your connection"
+              description="Wait a minute, then try again. The limit keeps the free budget available for everyone."
+            />
+          ) : (
+            <Alert tone="danger" title="Something went wrong on our side">
+              The conversion failed before it reached X. Try again, or try the example.
+            </Alert>
+          )}
+        </div>
+      </div>
     )
   }
 
@@ -290,132 +318,236 @@ function ResultView({
       : 'From a recording'
   if (!result.items.length) {
     return (
-      <div className={styles.sheet}>
-        <div className={styles.emptyHead} role="status">
-          <Badge tone="danger" dot pill>
-            Unavailable
-          </Badge>
-          <span className={styles.muted}>{origin}</span>
+      <div className={styles.column}>
+        <div className={styles.sheet}>
+          <ResultHeading headingRef={headingRef}>Result</ResultHeading>
+          <div className={styles.emptyHead} role="status">
+            <span className={styles.muted}>{origin}</span>
+            <Badge tone="danger" dot pill>
+              Unavailable
+            </Badge>
+          </div>
+          <Alert tone="danger" title={transient ? 'Nothing came back this time' : 'Nothing could be retrieved'}>
+            {result.reasons.map((code) => reasonText[code] ?? code).join(' ')}
+            {transient ? (
+              <span className={styles.retry}>
+                <Button variant="secondary" size="sm" onClick={onRetry}>
+                  Try again
+                </Button>
+              </span>
+            ) : null}
+          </Alert>
         </div>
-        <Alert tone="danger" title={transient ? 'Nothing came back this time' : 'Nothing could be retrieved'}>
-          {result.reasons.map((code) => reasonText[code] ?? code).join(' ')}
-          {transient ? (
-            <span className={styles.retry}>
-              <Button variant="secondary" size="sm" onClick={onRetry}>
-                Try again
-              </Button>
-            </span>
-          ) : null}
-        </Alert>
       </div>
     )
   }
 
+  return (
+    <Document
+      result={result}
+      markdown={markdown}
+      json={json}
+      origin={origin}
+      reasonText={reasonText}
+      agentLink={agentLinkFor(result, agentLinks, sample !== null)}
+      headingRef={headingRef}
+      canThread={!thread && result.scope === 'post' && result.kind === 'post'}
+      onThread={() => onThread(state.url)}
+    />
+  )
+}
+
+/** The link-swap address an agent can fetch for this result, or null when the swap wouldn't answer for it here. */
+function agentLinkFor(result: IngestResult, agentLinks: { site: string; live: boolean }, sample: boolean) {
+  if (!sample && !agentLinks.live) return null
+  const canonical = result.source.canonicalUrl
+  if (!canonical || !result.source.id) return null
+  try {
+    const path = new URL(canonical).pathname
+    if (!/^\/[^/]+\/status\/\d+$/.test(path)) return null
+    return `${agentLinks.site}${path}${result.scope === 'thread' ? '?thread=1' : ''}`
+  } catch {
+    return null
+  }
+}
+
+type View = 'read' | 'md' | 'json'
+
+/** Ids for the article's headings and the thread's posts, so the contents list, links and screen readers can reach them. */
+function outline(result: IngestResult): { items: TocProgressItem[]; headingIds: Map<number, string> } {
+  const headingIds = new Map<number, string>()
+  const first = result.items[0]
+  if (result.items.length > 1) {
+    const items = result.items.map((item, i) => ({ id: `post-${i + 1}`, label: postLabel(item, i) }))
+    return { items: result.items.length > 3 ? items : [], headingIds }
+  }
+  const items: TocProgressItem[] = []
+  if (first?.article) {
+    first.blocks.forEach((b, i) => {
+      if (b.type !== 'heading') return
+      const id = `section-${items.length + 1}`
+      headingIds.set(i, id)
+      items.push({ id, label: b.text })
+    })
+  }
+  return { items: items.length >= 4 ? items : [], headingIds }
+}
+
+/** A thread post's entry in the contents: its first words, cut at a word (authors often number their posts). */
+function postLabel(item: Item, i: number): string {
+  const first = item.blocks.find((b) => b.type !== 'media')
+  const text = first && 'text' in first ? first.text.replace(/\s+/g, ' ').trim() : ''
+  if (!text) return `Post ${i + 1}`
+  const cut = text.length > 56 ? `${text.slice(0, 56).replace(/\s+\S*$/, '')}…` : text
+  return cut
+}
+
+function Document({
+  result,
+  markdown,
+  json,
+  origin,
+  reasonText,
+  agentLink,
+  headingRef,
+  canThread,
+  onThread,
+}: {
+  result: IngestResult
+  markdown: string
+  json: string
+  origin: string
+  reasonText: ReasonText
+  agentLink: string | null
+  headingRef: RefObject<HTMLHeadingElement | null>
+  canThread: boolean
+  onThread: () => void
+}) {
+  const reduced = useReducedMotion() ?? false
+  const [view, setView] = useState<View>('read')
   const rows = receipt(result, reasonText)
   const status = pill(result, rows)
   const first = result.items[0] as Item
   const base = fileBase(result)
-  // A single post can be the start of a thread; offering the thread costs one search, so it is asked, never assumed.
-  const canThread = !thread && result.scope === 'post' && result.kind !== 'text'
+  const multi = result.items.length > 1
+  const kind = result.kind === 'article' ? 'Article' : multi ? 'Thread' : 'Post'
+  const who = first.author.name ?? (first.author.handle ? `@${first.author.handle}` : 'an unknown author')
+  const title = result.kind === 'article' ? first.article?.title : null
+  const { items: contents, headingIds } = outline(result)
+  const toc = view === 'read' && contents.length > 0
+  const date = first.createdAt ? formatDate(first.createdAt) : null
   return (
-    <motion.div
-      className={styles.sheet}
-      initial={reduced ? false : { y: 6 }}
-      animate={{ y: 0 }}
-      transition={motionTokens.spring.smooth}
-    >
-      <header className={styles.head}>
-        <Avatar name={first.author.name ?? first.author.handle ?? 'X'} size="lg" />
-        <div className={styles.who} role="status">
-          <p className={styles.name}>
-            {first.author.name ?? 'Unknown author'}{' '}
-            {first.author.handle ? <span className={styles.muted}>@{first.author.handle}</span> : null}
-          </p>
-          <p className={styles.muted}>
-            {[summary(result).split(' · ')[0], first.createdAt ? formatDate(first.createdAt) : null]
-              .filter(Boolean)
-              .join(' · ')}{' '}
-            <span className={styles.origin}>
-              · <span>{origin}</span>
-            </span>
-          </p>
-          <div className={styles.pill}>
-            <Badge tone={status.tone} pill icon={statusIcon(rows)}>
-              {status.text}
-            </Badge>
-          </div>
-        </div>
-      </header>
-
-      <div className={styles.body}>
-        <div>
-          <h3 className={styles.h3}>What your agent gets</h3>
-          {rows.some((r) => r.level !== 'ok') ? (
-            <p className={styles.key}>
-              {rows.some((r) => r.level === 'limit') ? (
-                <span className={styles.keyItem}>
-                  <span className={styles.limit}>
-                    <Info size={14} aria-hidden="true" />
-                  </span>
-                  a limit of what X shares or what can be checked
-                </span>
-              ) : null}
-              {rows.some((r) => r.level === 'lost') ? (
-                <span className={styles.keyItem}>
-                  <span className={styles.warn}>
-                    <CircleAlert size={14} aria-hidden="true" />
-                  </span>
-                  something X didn't send
-                </span>
-              ) : null}
-            </p>
-          ) : null}
-          <ul className={styles.receipt}>
-            {rows.map((r) => (
-              <ReceiptRow key={r.key} row={r} />
-            ))}
-          </ul>
-          <div className={styles.actions}>
-            <CopyMain value={markdown} />
-            <Button variant="secondary" onClick={() => download(`${base}.md`, markdown, 'text/markdown')}>
-              Download .md
-            </Button>
-            <Button variant="secondary" onClick={() => download(`${base}.json`, json, 'application/json')}>
-              Download .json
-            </Button>
-          </div>
-          {canThread ? (
-            <div className={styles.followUp}>
-              <p>Part of a thread? Fetch the author's replies to this post. It uses one more X request.</p>
-              <Button variant="secondary" size="sm" onClick={() => onThread(state.url)}>
-                Fetch replies
-              </Button>
+    <div className={styles.layout} data-toc={toc || undefined}>
+      <motion.article
+        className={`${styles.column} ${styles.sheet}`}
+        aria-labelledby="result-heading"
+        initial={reduced ? false : { y: 6 }}
+        animate={{ y: 0 }}
+        transition={motionTokens.spring.smooth}
+      >
+        <header className={styles.head}>
+          {title ? (
+            <h2 id="result-heading" ref={headingRef} tabIndex={-1} className={styles.title}>
+              {title}
+            </h2>
+          ) : (
+            <ResultHeading headingRef={headingRef}>
+              {multi ? `Thread by ${who}, ${result.items.length} posts` : `${kind} by ${who}`}
+            </ResultHeading>
+          )}
+          <div className={styles.byline} role="status">
+            <Avatar name={first.author.name ?? first.author.handle ?? 'X'} size="md" />
+            <div className={styles.who}>
+              <p className={styles.name}>
+                {first.author.name ?? 'Unknown author'}{' '}
+                {first.author.handle ? <span className={styles.muted}>@{first.author.handle}</span> : null}
+              </p>
+              <p className={styles.meta}>
+                {[multi ? `Thread of ${result.items.length} posts` : kind, date].filter(Boolean).join(' · ')} ·{' '}
+                <span>{origin}</span>
+              </p>
             </div>
-          ) : null}
+            <div className={styles.status}>
+              <Badge tone={status.tone} pill icon={statusIcon(rows)}>
+                {status.text}
+              </Badge>
+            </div>
+          </div>
+        </header>
+
+        <Receipt rows={rows} />
+
+        <ActionBar markdown={markdown} json={json} base={base} agentLink={agentLink} />
+
+        <div className={styles.viewRow}>
+          <SegmentedControl
+            label="Show the result as"
+            options={[
+              { value: 'read', label: kind },
+              { value: 'md', label: 'Markdown' },
+              { value: 'json', label: 'JSON' },
+            ]}
+            value={view}
+            onValueChange={(v) => setView(v as View)}
+          />
         </div>
 
-        <Tabs defaultValue="read" className={styles.tabs}>
-          <TabsList aria-label="Result view">
-            <TabsTrigger value="read">Reading view</TabsTrigger>
-            <TabsTrigger value="md">Markdown</TabsTrigger>
-            <TabsTrigger value="json">JSON</TabsTrigger>
-          </TabsList>
-          <TabsContent value="read">
-            <Reader result={result} />
-          </TabsContent>
-          <TabsContent value="md">
-            <CodeBlock code={markdown} filename={`${base}.md`} language="markdown" maxLines={18} />
-          </TabsContent>
-          <TabsContent value="json">
+        {toc ? (
+          <details className={styles.tocInline}>
+            <summary>Contents</summary>
+            <TocProgress items={contents} title="" label="Contents" showTimeLeft={false} offset={88} />
+          </details>
+        ) : null}
+
+        {view === 'read' ? (
+          <Reader result={result} headingIds={headingIds} />
+        ) : view === 'md' ? (
+          <div className={styles.output}>
+            <CodeBlock code={markdown} filename={`${base}.md`} language="markdown" maxLines={24} />
+          </div>
+        ) : (
+          <div className={styles.output}>
             <JsonViewer data={JSON.parse(json)} rootName="result" defaultExpandDepth={2} label="Result JSON" />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </motion.div>
+          </div>
+        )}
+
+        {canThread ? (
+          <div className={styles.followUp}>
+            <p>
+              {result.hints.includes('in_thread') ? 'This post is part of a thread.' : 'Part of a thread?'} Read the
+              author&apos;s whole thread.
+            </p>
+            <Button variant="secondary" size="sm" onClick={onThread}>
+              Read the thread
+            </Button>
+          </div>
+        ) : null}
+      </motion.article>
+      {toc ? (
+        <aside className={styles.tocAside} aria-label="Contents">
+          <TocProgress items={contents} title="Contents" offset={88} />
+        </aside>
+      ) : null}
+    </div>
   )
 }
 
-/** The pill's mark matches the most serious row, so the pill and its row read as one. */
+function Receipt({ rows }: { rows: Row[] }) {
+  return (
+    <section className={styles.receipt} aria-labelledby="receipt-heading">
+      <h3 id="receipt-heading" className={styles.receiptHeading}>
+        What your agent gets
+      </h3>
+      <ul className={styles.rows}>
+        {rows.map((r) => (
+          <ReceiptRow key={r.key} row={r} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** The badge's mark matches the most serious row, so the badge and its row read as one. */
 function statusIcon(rows: Row[]) {
   if (rows.some((r) => r.level === 'lost')) return <CircleAlert size={14} aria-hidden="true" />
   if (rows.some((r) => r.level === 'limit')) return <Info size={14} aria-hidden="true" />
@@ -425,11 +557,11 @@ function statusIcon(rows: Row[]) {
 function ReceiptRow({ row }: { row: Row }) {
   const icon =
     row.level === 'ok' ? (
-      <CircleCheck size={18} aria-hidden="true" />
+      <CircleCheck size={16} strokeWidth={1.75} aria-hidden="true" />
     ) : row.level === 'lost' ? (
-      <CircleAlert size={18} aria-hidden="true" />
+      <CircleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
     ) : (
-      <Info size={18} aria-hidden="true" />
+      <Info size={16} strokeWidth={1.75} aria-hidden="true" />
     )
   const label = row.level === 'ok' ? 'Included' : row.level === 'lost' ? 'Missing' : 'Limit'
   return (
@@ -440,32 +572,97 @@ function ReceiptRow({ row }: { row: Row }) {
       </span>
       <span>
         <span className={styles.rowTitle}>{row.title}</span>
-        <span className={styles.rowDetail}>{row.detail}</span>
+        {row.detail ? <span className={styles.rowDetail}>{row.detail}</span> : null}
       </span>
     </li>
   )
 }
 
-/** The main action: copies the whole Markdown file, the thing an agent reads. */
-function CopyMain({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false)
+/** Clears a short confirmation after a moment. */
+function useFlash(ms: number): [string | null, (value: string) => void] {
+  const [value, setValue] = useState<string | null>(null)
   useEffect(() => {
-    if (!copied) return
-    const t = window.setTimeout(() => setCopied(false), 1600)
+    if (value === null) return
+    const t = window.setTimeout(() => setValue(null), ms)
     return () => window.clearTimeout(t)
-  }, [copied])
+  }, [value, ms])
+  return [value, setValue]
+}
+
+/**
+ * What to do with the result, in one row that stays at the top of the window while the result scrolls: copy the
+ * Markdown (the main action), copy the address an agent can fetch, or save either file. Each confirms in place.
+ */
+function ActionBar({
+  markdown,
+  json,
+  base,
+  agentLink,
+}: {
+  markdown: string
+  json: string
+  base: string
+  agentLink: string | null
+}) {
+  const [done, flash] = useFlash(1800)
+  const [note, setNote] = useFlash(5000)
+  const copy = async (text: string, key: string, message: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      flash(key)
+      setNote(message)
+    } catch {
+      setNote('Could not copy. Select the text in the Markdown view instead.')
+    }
+  }
   return (
-    <Button
-      variant="primary"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value)
-          setCopied(true)
-        } catch {}
-      }}
-    >
-      <span aria-live="polite">{copied ? 'Copied' : 'Copy for your agent'}</span>
-    </Button>
+    <div className={styles.bar}>
+      <div className={styles.barButtons}>
+        <Button variant="primary" size="sm" onClick={() => copy(markdown, 'md', 'Copied. Paste it into your agent.')}>
+          {done === 'md' ? 'Copied' : 'Copy for your agent'}
+        </Button>
+        {agentLink ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label="Copy agent link"
+            onClick={() =>
+              copy(agentLink, 'link', 'Link copied. Any agent that can fetch a link gets this Markdown from it.')
+            }
+          >
+            <Link2 size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span className={styles.narrowHide}>{done === 'link' ? 'Link copied' : 'Copy agent link'}</span>
+          </Button>
+        ) : null}
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label="Download the Markdown file"
+          onClick={() => {
+            download(`${base}.md`, markdown, 'text/markdown')
+            flash('dl-md')
+          }}
+        >
+          <Download className={styles.downloadIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+          {done === 'dl-md' ? 'Saved' : '.md'}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label="Download the JSON file"
+          onClick={() => {
+            download(`${base}.json`, json, 'application/json')
+            flash('dl-json')
+          }}
+        >
+          <Download className={styles.downloadIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+          {done === 'dl-json' ? 'Saved' : '.json'}
+        </Button>
+      </div>
+      <p className={styles.barNote} role="status">
+        {note}
+      </p>
+    </div>
   )
 }
 
@@ -480,8 +677,8 @@ function formatDate(iso: string): string {
 const MEDIA_HOST = /^https:\/\/(?:pbs|video)\.twimg\.com\//
 
 /**
- * One image, video or GIF from X's own media hosts, shown as the author posted it. The alt text is the author's and is
- * shown as text under it. No referrer is sent, and nothing loads until the reader scrolls to it.
+ * One image, video or GIF from X's own media hosts, shown as the author posted it. An image opens full size; the
+ * author's alt text, when there is any, is its caption. No referrer is sent, and nothing loads until it is near.
  */
 function MediaView({ m }: { m: Media }) {
   if (!MEDIA_HOST.test(m.url)) return null
@@ -490,15 +687,23 @@ function MediaView({ m }: { m: Media }) {
   return (
     <figure className={styles.media}>
       {m.kind === 'photo' ? (
-        // biome-ignore lint/performance/noImgElement: a remote X image shown as is; next/image would proxy it
-        <img
-          src={m.url}
-          alt={m.alt ?? ''}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          style={ratio ? { aspectRatio: ratio } : undefined}
-        />
+        <a
+          className={styles.mediaLink}
+          href={m.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open the image full size"
+        >
+          {/* biome-ignore lint/performance/noImgElement: a remote X image shown as is; next/image would proxy it */}
+          <img
+            src={m.url}
+            alt={m.alt ?? ''}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            style={ratio ? { aspectRatio: ratio } : undefined}
+          />
+        </a>
       ) : (
         <video
           src={m.url}
@@ -508,72 +713,75 @@ function MediaView({ m }: { m: Media }) {
           playsInline
           loop={m.kind === 'gif'}
           muted={m.kind === 'gif'}
+          aria-label={m.alt ?? (m.kind === 'gif' ? 'GIF' : 'Video')}
           style={ratio ? { aspectRatio: ratio } : undefined}
         />
       )}
-      <figcaption className={styles.muted}>
-        {m.alt ? `Alt text: ${m.alt}` : m.kind === 'photo' ? 'Image, no alt text' : m.kind === 'gif' ? 'GIF' : 'Video'}
-        {' · '}
-        <a href={m.url} target="_blank" rel="noopener noreferrer">
-          Open
-        </a>
-      </figcaption>
+      {m.alt ? <figcaption>{m.alt}</figcaption> : null}
     </figure>
   )
 }
 
-/** Source text as text: React escapes it, so post text is never rendered as Markdown or HTML. */
-function Blocks({ blocks }: { blocks: Block[] }) {
-  let n = 0
+/**
+ * An author's Markdown block from an article: a fenced code block shows as code, with the fence lines hidden here
+ * only (the Markdown and JSON keep them); a table or anything else shows as its own Markdown text.
+ */
+function AuthorCode({ text }: { text: string }) {
+  const lines = text.split('\n')
+  const open = /^```([\w+#.-]*)\s*$/.exec(lines[0] ?? '')
+  const fenced = open !== null && lines.length >= 2 && /^```\s*$/.test(lines[lines.length - 1] ?? '')
+  const code = fenced ? lines.slice(1, -1).join('\n') : text
+  const language = fenced ? open[1] || 'text' : 'markdown'
   return (
-    <>
-      {blocks.map((b, i) => {
-        if (b.type === 'listItem' && b.ordered) n++
-        else n = 0
-        // biome-ignore-start lint/suspicious/noArrayIndexKey: blocks are a fixed, ordered list
-        if (b.type === 'media') return <MediaView key={i} m={b.media} />
-        if (b.type === 'markdown')
-          return (
-            <pre key={i} className={styles.authorCode}>
-              {b.text}
-            </pre>
-          )
-        if (b.type === 'heading')
-          return (
-            <p key={i} className={styles.articleHeading}>
-              {b.text}
-            </p>
-          )
-        if (b.type === 'listItem')
-          return (
-            <p key={i} className={styles.listItem} data-marker={b.ordered ? `${n}.` : '•'}>
-              {b.text}
-            </p>
-          )
-        return <p key={i}>{b.text}</p>
-        // biome-ignore-end lint/suspicious/noArrayIndexKey: blocks are a fixed, ordered list
-      })}
-    </>
+    <div className={styles.code}>
+      <CodeBlock code={code} filename={fenced ? 'Code' : 'Markdown'} language={language} maxLines={24} />
+    </div>
   )
 }
 
-/**
- * Blocks under a "Read more" clamp. Images that open the text (an article's cover) sit above the clamp, so the fade
- * never cuts a picture in half; images further down open with the text.
- */
-function ClampedBlocks({ blocks, lines, empty }: { blocks: Block[]; lines: number; empty: string }) {
-  const lead = blocks.findIndex((b) => b.type !== 'media')
-  const head = lead === -1 ? blocks : blocks.slice(0, lead)
-  const rest = lead === -1 ? [] : blocks.slice(lead)
-  if (!blocks.length) return <p className={styles.muted}>{empty}</p>
+type Run =
+  | { kind: 'list'; ordered: boolean; items: { i: number; text: string }[] }
+  | { kind: 'one'; i: number; b: Block }
+
+/** Consecutive list items become one real list, so they read as a list to people and to agents. */
+function runs(blocks: Block[]): Run[] {
+  const out: Run[] = []
+  blocks.forEach((b, i) => {
+    const last = out[out.length - 1]
+    if (b.type === 'listItem') {
+      if (last?.kind === 'list' && last.ordered === b.ordered) last.items.push({ i, text: b.text })
+      else out.push({ kind: 'list', ordered: b.ordered, items: [{ i, text: b.text }] })
+    } else out.push({ kind: 'one', i, b })
+  })
+  return out
+}
+
+/** Source text as text: React escapes it, so post text is never rendered as Markdown or HTML. */
+function Blocks({ blocks, headingIds }: { blocks: Block[]; headingIds?: Map<number, string> }) {
   return (
     <>
-      {head.length ? <Blocks blocks={head} /> : null}
-      {rest.length ? (
-        <ExpandableText lines={lines}>
-          <Blocks blocks={rest} />
-        </ExpandableText>
-      ) : null}
+      {runs(blocks).map((r) => {
+        if (r.kind === 'list') {
+          const List = r.ordered ? 'ol' : 'ul'
+          return (
+            <List key={r.items[0]?.i} className={styles.list}>
+              {r.items.map((x) => (
+                <li key={x.i}>{x.text}</li>
+              ))}
+            </List>
+          )
+        }
+        const { b, i } = r
+        if (b.type === 'media') return <MediaView key={i} m={b.media} />
+        if (b.type === 'markdown') return <AuthorCode key={i} text={b.text} />
+        if (b.type === 'heading')
+          return (
+            <h3 key={i} id={headingIds?.get(i)} className={styles.articleHeading}>
+              {b.text}
+            </h3>
+          )
+        return <p key={i}>{b.text}</p>
+      })}
     </>
   )
 }
@@ -588,52 +796,54 @@ function MediaList({ media }: { media: Media[] }) {
   ) : null
 }
 
-function Reader({ result }: { result: IngestResult }) {
+function Reader({ result, headingIds }: { result: IngestResult; headingIds: Map<number, string> }) {
+  const multi = result.items.length > 1
   return (
     <div className={styles.reader}>
-      {result.items.map((item) => (
-        <article key={item.id} className={styles.readItem}>
+      {result.items.map((item, i) => (
+        <section key={item.id} className={styles.readItem} aria-labelledby={multi ? `post-${i + 1}` : undefined}>
           {item.missingParentId ? <p className={styles.gapNote}>A post is missing here.</p> : null}
-          {result.items.length > 1 || item.quoted ? (
-            <p className={styles.muted}>
-              {item.author.handle ? `@${item.author.handle}` : 'Unknown author'}
-              {item.createdAt ? ` · ${formatDate(item.createdAt)}` : ''}
-            </p>
+          {multi ? (
+            <h3 id={`post-${i + 1}`} className={styles.postLabel}>
+              Post {i + 1} of {result.items.length}
+              {item.createdAt ? <span className={styles.muted}> · {formatDate(item.createdAt)}</span> : null}
+            </h3>
           ) : null}
-          {item.article?.title ? <p className={styles.articleTitle}>{item.article.title}</p> : null}
-          <ClampedBlocks
-            blocks={item.blocks}
-            lines={item.article ? 14 : 8}
-            empty="No text was returned for this post."
-          />
+          {item.blocks.length ? (
+            <Blocks blocks={item.blocks} headingIds={i === 0 && !multi ? headingIds : undefined} />
+          ) : (
+            <p className={styles.muted}>No text was returned for this post.</p>
+          )}
           <MediaList media={item.media} />
-          {item.quoted ? (
-            <div className={styles.quote}>
-              <p className={styles.name}>
-                {item.quoted.author.name ?? 'Unknown author'}{' '}
-                {item.quoted.author.handle ? <span className={styles.muted}>@{item.quoted.author.handle}</span> : null}
-              </p>
-              {item.quoted.article ? (
-                <div className={styles.article}>
-                  {item.quoted.article.title ? (
-                    <p className={styles.articleTitle}>{item.quoted.article.title}</p>
-                  ) : null}
-                  {item.quoted.blocks.length ? (
-                    <ClampedBlocks blocks={item.quoted.blocks} lines={4} empty="" />
-                  ) : (
-                    <p className={styles.muted}>X sent only a link to this article. Nothing is filled in for it.</p>
-                  )}
-                </div>
-              ) : item.quoted.blocks.length ? (
-                <Blocks blocks={item.quoted.blocks} />
-              ) : (
-                <p className={styles.muted}>No text was returned for the quoted post.</p>
-              )}
-              <MediaList media={item.quoted.media} />
-            </div>
-          ) : null}
-        </article>
+          {item.quoted ? <Quote quoted={item.quoted} /> : null}
+        </section>
       ))}
     </div>
+  )
+}
+
+function Quote({ quoted }: { quoted: NonNullable<Item['quoted']> }) {
+  return (
+    <figure className={styles.quote}>
+      <figcaption className={styles.name}>
+        {quoted.author.name ?? 'Unknown author'}{' '}
+        {quoted.author.handle ? <span className={styles.muted}>@{quoted.author.handle}</span> : null}
+      </figcaption>
+      {quoted.article?.title ? <p className={styles.quoteTitle}>{quoted.article.title}</p> : null}
+      {quoted.article ? (
+        quoted.blocks.length ? (
+          <ExpandableText lines={6}>
+            <Blocks blocks={quoted.blocks} />
+          </ExpandableText>
+        ) : (
+          <p className={styles.muted}>X sent only a link to this article. Nothing is filled in for it.</p>
+        )
+      ) : quoted.blocks.length ? (
+        <Blocks blocks={quoted.blocks} />
+      ) : (
+        <p className={styles.muted}>No text was returned for the quoted post.</p>
+      )}
+      <MediaList media={quoted.media} />
+    </figure>
   )
 }

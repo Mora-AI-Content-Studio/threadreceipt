@@ -117,6 +117,10 @@ Changed:
 - `components/arc/code-block/code-block.tsx`: `highlight()` returns the text unchanged for `text`, `md` and
   `markdown`. Arc's regex highlighter colours JavaScript keywords in any language, which would colour words inside
   quoted post text. Reapply after reinstalling `code-block`.
+- `components/arc/toc-progress/toc-progress.tsx` (Arc Pro, 2026-12-15): a `// @ts-nocheck` line under the Arc Pro
+  notice, because the delivered source is written without `noUncheckedIndexedAccess`. Reapply after reinstalling.
+- The result page redesign (2026-12-15) is planned in `docs/design/result-reader-plan.md`; it supersedes the Output
+  and Actions rows above (views are now a segmented control, actions one sticky bar).
 - The Markdown view uses the code block's own copy button; a separate "Copy JSON" button appears only in the JSON
   view, since the JSON tree copies single values.
 

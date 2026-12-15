@@ -5,6 +5,7 @@ import { Converter } from '@/components/converter'
 import { Install } from '@/components/install'
 import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { swapIsLive } from '@/lib/agent-docs'
 import { SAMPLES } from '@/lib/convert'
 import { liveConfigured } from '@/lib/live'
 import { AUTHOR, NEVER, NPM, REPO, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
@@ -98,6 +99,7 @@ export default async function Page() {
           example={{ url: ex.url, thread: ex.thread }}
           reasonText={reasonText}
           live={live}
+          agentLinks={{ site: SITE_URL, live: swapIsLive() }}
           layout={{
             hero: styles.hero,
             panel: styles.panel,

@@ -10,8 +10,21 @@ is added. `code-block.tsx` carries one local change, recorded in
 `docs/design/page-plan.md`.
 
 The free Arc components added for the result view (tabs, text-shimmer, expandable-text, avatar) are MIT, like the
-others above. No Arc Pro code is in this repository: the one Pro component the page used (tool call) was removed
-with the install redesign on 2026-12-13.
+others above.
+
+## Arc Pro (not covered by this project's MIT licence)
+
+These files come from Arc Pro (https://uiarc.dev) and are used under the Arc licence (https://uiarc.dev/license,
+updated 2026-11-23), which allows Pro source as part of an open-source end product that is not a UI kit, library or
+template. They are **not** covered by threadreceipt's MIT licence, and each keeps the Arc Pro notice at its top. You
+may not reuse them outside this project without your own Arc Pro licence.
+
+- `apps/web/components/arc/toc-progress/toc-progress.tsx`
+- `apps/web/components/arc/toc-progress/toc-progress.module.css`
+
+Added 2026-12-15 for the result page's contents list, from the source the Arc Pro connection delivers. One local
+change: a `// @ts-nocheck` line, because the source is written without `noUncheckedIndexedAccess`, which this repo
+sets.
 
 ## Runtime dependencies
 

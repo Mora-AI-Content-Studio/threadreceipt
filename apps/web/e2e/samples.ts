@@ -1,4 +1,4 @@
-// The synthetic samples, reached the way a visitor would: paste the link and Convert, then Fetch replies for a thread.
+// The synthetic samples, reached the way a visitor would: paste the link and Convert, then Read the thread for a thread.
 import { expect, type Page } from '@playwright/test'
 
 const BASE = 'https://x.com/ada_example/status/20600000000000000'
@@ -22,7 +22,7 @@ export async function sample(page: Page, label: SampleLabel) {
   await page.getByRole('button', { name: 'Convert' }).click()
   await settled(page)
   if (s.thread) {
-    await page.getByRole('button', { name: 'Fetch replies' }).click()
+    await page.getByRole('button', { name: 'Read the thread' }).click()
     await settled(page)
   }
   await expect(page.getByText('Example post', { exact: true })).toBeVisible()

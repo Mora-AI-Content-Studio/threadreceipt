@@ -6,6 +6,8 @@ import { createServer } from 'node:http'
 
 const lookups = Object.assign(
   {},
+  // fx-long-article.json is e2e-only and synthetic (F03's shape with six headings), for the contents list.
+  JSON.parse(readFileSync(new URL('./fx-long-article.json', import.meta.url), 'utf8')).lookups,
   ...['F01', 'F03'].map(
     (id) =>
       JSON.parse(readFileSync(new URL(`../../../fixtures/recordings/${id}.json`, import.meta.url), 'utf8')).lookups,

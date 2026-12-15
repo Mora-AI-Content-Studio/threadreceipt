@@ -103,7 +103,7 @@ test('an article reader link says how to get the post link', async ({ page }) =>
 
 test('JSON view at both sizes', async ({ page }) => {
   await sample(page, 'Post with a quote')
-  await page.getByRole('tab', { name: 'JSON', exact: true }).click()
+  await page.getByRole('button', { name: 'JSON', exact: true }).click()
   await expect(page.getByRole('tree', { name: 'Result JSON' })).toBeVisible()
   await shot(page, 'json')
 })
@@ -112,7 +112,7 @@ test('download .json saves the result', async ({ page }) => {
   test.skip(test.info().project.name === 'phone', 'downloads checked on desktop')
   await sample(page, 'Post with a quote')
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download .json' }).click()
+  await page.getByRole('button', { name: 'Download the JSON file' }).click()
   expect((await download).suggestedFilename()).toBe('x-2060000000000000005.json')
 })
 
@@ -125,6 +125,20 @@ test('Copy for your agent puts the exact rendered Markdown on the clipboard', as
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied.startsWith('---\nschema_version: 1\n')).toBe(true)
   expect(copied).toContain('status: complete')
+})
+
+test('Copy agent link copies the address an agent can fetch, and says what it is for', async ({ page, context }) => {
+  test.skip(test.info().project.name === 'phone', 'clipboard checked on desktop')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await sample(page, 'Post with a quote')
+  await page.getByRole('button', { name: 'Copy agent link' }).click()
+  await expect(page.getByText(/Any agent that can fetch a link gets this Markdown/)).toBeVisible()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(link).toMatch(/^https:\/\/[^/]+\/ada_example\/status\/2060000000000000005$/)
+  // A thread's agent link asks for the thread.
+  await sample(page, 'Thread with a gap')
+  await page.getByRole('button', { name: 'Copy agent link' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/status\/2060000000000000015\?thread=1$/)
 })
 
 test('keyboard only: type a link and press Enter', async ({ page }) => {

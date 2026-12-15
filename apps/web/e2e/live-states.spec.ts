@@ -52,7 +52,7 @@ test('a live result is marked Live from X, with its status', async ({ page }) =>
   await page.getByRole('button', { name: 'Convert' }).click()
   await expect(page.getByText('Live from X', { exact: true })).toBeVisible()
   await expect(page.getByText('Example post', { exact: true })).toHaveCount(0)
-  await page.getByRole('tab', { name: 'Markdown', exact: true }).click()
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click()
   await expect(page.getByText(/retrieved_from: x-api/).first()).toBeVisible()
   await shot(page, 'live-result')
 })
@@ -74,10 +74,48 @@ test('a post read through FxTwitter shows its images in place, with alt text, an
   await expect(page.getByText('Live, through FxTwitter', { exact: true })).toBeVisible()
   await expect(page.getByText('Read through FxTwitter, not X').first()).toBeVisible()
   // The article's cover and its inline image, in the reading view.
-  const images = page.getByRole('tabpanel').locator('img[src^="https://pbs.twimg.com/media/"]')
+  const images = page.getByRole('region', { name: 'Result' }).locator('img[src^="https://pbs.twimg.com/media/"]')
   await expect(images).toHaveCount(2)
   await expect(page.getByText('What changed', { exact: true })).toBeVisible()
   await shot(page, 'live-fxtwitter-article')
+})
+
+test('a long article gets a contents list that jumps to its sections', async ({ page }) => {
+  await page.route('https://pbs.twimg.com/**', (route) => route.fulfill({ status: 404, body: '' }))
+  await page.goto(LIVE)
+  await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000960')
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'A long synthetic guide with sections' })).toBeVisible()
+  // Wide screens show the contents beside the article; phones fold them into a list above it.
+  if (test.info().project.name === 'phone') await page.locator('summary', { hasText: 'Contents' }).click()
+  const contents = page.getByRole('navigation', { name: 'Contents' }).filter({ visible: true })
+  await contents.getByRole('link', { name: 'Section 5' }).click()
+  const target = page.getByRole('heading', { level: 3, name: 'Section 5' })
+  await expect(target).toBeInViewport()
+  await expect(target).toBeFocused()
+  // The action bar stays at the top of the window while the article scrolls under it.
+  await expect(page.getByRole('button', { name: 'Copy for your agent' })).toBeInViewport()
+  await shot(page, 'live-long-article')
+})
+
+test("an author's code block shows as code, and its copy button copies the code without the fence lines", async ({
+  page,
+  context,
+}) => {
+  test.skip(test.info().project.name === 'phone', 'clipboard checked on desktop')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.route('https://pbs.twimg.com/**', (route) => route.fulfill({ status: 404, body: '' }))
+  await page.goto(LIVE)
+  await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000960')
+  await page.getByRole('button', { name: 'Convert' }).click()
+  const code = page.getByRole('region', { name: 'Code source code', exact: true })
+  await expect(code).toContainText('make release')
+  await expect(code).not.toContainText('```')
+  await code.getByRole('button', { name: 'Copy code' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('make release')
+  // The Markdown keeps the author's fence lines.
+  await page.getByRole('button', { name: 'Markdown', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'x-2060000000000000960.md source code' })).toContainText('> ```sh')
 })
 
 test('when X fails, the live result says nothing could be retrieved', async ({ page }) => {
@@ -103,12 +141,19 @@ for (const scheme of ['light', 'dark'] as const) {
       ['rate-limited', NO_QUOTA],
       ['live-result', LIVE],
       ['live-error', LIVE],
+      ['long-article', LIVE],
     ] as const) {
       test(`${name} has no WCAG violations`, async ({ page }) => {
         await page.goto(origin)
         await page
           .getByLabel('X post link')
-          .fill(name === 'live-result' ? 'https://x.com/ada_example/status/2060000000000000001' : LINK)
+          .fill(
+            name === 'live-result'
+              ? 'https://x.com/ada_example/status/2060000000000000001'
+              : name === 'long-article'
+                ? 'https://x.com/ada_example/status/2060000000000000960'
+                : LINK,
+          )
         await page.getByRole('button', { name: 'Convert' }).click()
         await expect(page.getByRole('region', { name: 'Result' })).toHaveAttribute('aria-busy', 'false')
         await expect.poll(() => axe(page), { timeout: 5_000 }).toEqual([])

@@ -73,11 +73,21 @@ export function receipt(r: IngestResult, reasonText: Record<string, string>): Ro
       ...(item.quoted?.media ?? []),
       ...(item.quoted?.blocks.filter((b) => b.type === 'media') ?? []),
     ]).length
-    if (media) {
+    // When the images came back as links (media_linked), the count and that limit are one row about the same images:
+    // a tick for "9 images" beside a note that they are links read as two verdicts on one thing.
+    const count = media === 1 ? 'One image or video' : `${media} images or videos`
+    if (media && has('media_linked')) {
+      rows.push({
+        key: 'media_linked',
+        level: 'limit',
+        title: `${count}, as links`,
+        detail: reasonText.media_linked ?? '',
+      })
+    } else if (media) {
       rows.push({
         key: 'media',
         level: 'ok',
-        title: media === 1 ? 'One image or video' : `${media} images or videos`,
+        title: count,
         detail: "Linked from X's own media hosts, with the author's alt text where there is any.",
       })
     }
@@ -103,6 +113,7 @@ export function receipt(r: IngestResult, reasonText: Record<string, string>): Ro
     }
   }
   for (const code of r.reasons) {
+    if (code === 'media_linked' && rows.some((x) => x.key === code)) continue
     // Unknown-status reasons mean "not checked", not lost: the source may be whole.
     const unchecked = REASONS.find((x) => x.code === code)?.status === 'unknown'
     const level: Level = LIMITS.has(code) || unchecked ? 'limit' : 'lost'
@@ -111,16 +122,12 @@ export function receipt(r: IngestResult, reasonText: Record<string, string>): Ro
   return rows
 }
 
-/** The status pill names the most serious gap, so it can be matched to its row at a glance. */
+/**
+ * The status badge: the status label only ("Partial", "Not verified"), with the tone of the most serious row. The rows
+ * right under it say why, so the badge doesn't repeat one of them.
+ */
 export function pill(r: IngestResult, rows: Row[]): { tone: 'success' | 'warning' | 'neutral'; text: string } {
   const label = STATUS_VIEW[r.status].label
-  const lost = rows.filter((x) => x.level === 'lost')
-  const limits = rows.filter((x) => x.level === 'limit')
-  const named = lost[0] ?? limits[0]
-  if (!named) return { tone: r.status === 'complete' ? 'success' : 'neutral', text: label }
-  const more = lost.length + limits.length - 1
-  return {
-    tone: lost.length ? 'warning' : 'neutral',
-    text: `${label}: ${named.title.toLowerCase()}${more > 0 ? ` and ${more} more` : ''}`,
-  }
+  if (rows.some((x) => x.level === 'lost')) return { tone: 'warning', text: label }
+  return { tone: r.status === 'complete' ? 'success' : 'neutral', text: label }
 }

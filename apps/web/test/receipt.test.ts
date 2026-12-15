@@ -27,7 +27,8 @@ describe('receipt', () => {
     expect(rows.filter((x) => x.level === 'limit').map((x) => x.key)).toEqual(
       r.reasons.filter((c) => c !== 'media_not_included'),
     )
-    expect(pill(r, rows).text).toBe('Partial: some images or video missing and 2 more')
+    // The badge carries the status label only, with its capitals; the rows say why.
+    expect(pill(r, rows).text).toBe('Partial')
   })
 
   it('a complete post has no gaps and a success pill', async () => {
@@ -42,6 +43,39 @@ describe('receipt', () => {
     const rows = receipt(r, text)
     expect(rows.some((x) => x.level === 'lost' && x.key === 'thread_gap')).toBe(true)
     expect(pill(r, rows).tone).toBe('warning')
+  })
+
+  it('images that came back as links are one row, not a tick and a warning about the same images', async () => {
+    const s = SAMPLES.find((x) => x.id === 'P05')
+    if (!s) throw new Error('P05')
+    const out = await convertUrl(s.url, false, NOW)
+    if (out.kind !== 'result') throw new Error(out.kind)
+    const photo = {
+      kind: 'photo',
+      url: 'https://pbs.twimg.com/media/a.jpg',
+      previewUrl: null,
+      streamUrl: null,
+      alt: null,
+      width: null,
+      height: null,
+      durationMs: null,
+    } as const
+    const first = out.result.items[0]
+    if (!first) throw new Error('no item')
+    const r = {
+      ...out.result,
+      reasons: ['media_linked'],
+      items: [{ ...first, media: [photo, photo] }],
+    } as typeof out.result
+    const rows = receipt(r, text).filter((x) => x.key === 'media' || x.key === 'media_linked')
+    expect(rows).toEqual([
+      { key: 'media_linked', level: 'limit', title: '2 images or videos, as links', detail: text.media_linked },
+    ])
+  })
+
+  it('a status label keeps its capitals and names no row', async () => {
+    const r = await run('T31')
+    expect(pill(r, receipt(r, text)).text).toBe('Partial')
   })
 
   it('every reason gets a row with the core wording as its detail', async () => {

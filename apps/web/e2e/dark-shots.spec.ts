@@ -49,6 +49,6 @@ test('live off', async ({ page }) => {
 
 test('json view', async ({ page }) => {
   await sample(page, 'Post with a quote')
-  await page.getByRole('tab', { name: 'JSON', exact: true }).click()
+  await page.getByRole('button', { name: 'JSON', exact: true }).click()
   await shot(page, 'json')
 })
