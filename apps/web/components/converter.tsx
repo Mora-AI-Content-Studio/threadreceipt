@@ -126,13 +126,13 @@ export function Converter({
     }
     const region = resultRef.current
     if (region) {
-      const top = region.getBoundingClientRect().top
+      const rect = region.getBoundingClientRect()
       const behavior = reduced ? 'auto' : 'smooth'
-      // A region that starts above the window lands with its header at the top. One that starts low on the screen
-      // scrolls only until it is in view ('nearest'): a short result often leaves the field visible, a long one
-      // still lands with its header at the top.
-      if (top < 0) region.scrollIntoView({ behavior, block: 'start' })
-      else if (top > window.innerHeight * 0.6) region.scrollIntoView({ behavior, block: 'nearest' })
+      // A result taller than most of the window, or one that starts above it, lands with its header at the top. A
+      // short one scrolls only until it is all in view ('nearest'), which often leaves the field visible too.
+      if (rect.top < 0 || (rect.height > window.innerHeight * 0.75 && rect.top > 24))
+        region.scrollIntoView({ behavior, block: 'start' })
+      else if (rect.bottom > window.innerHeight) region.scrollIntoView({ behavior, block: 'nearest' })
     }
     headingRef.current?.focus({ preventScroll: true })
   }, [settled, inputError, reduced])

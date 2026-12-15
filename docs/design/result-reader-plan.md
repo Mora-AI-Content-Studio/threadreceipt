@@ -39,8 +39,9 @@ Measured with a scroll trace (scrollY, the region's top and height, and page hei
 - **Inside a result:** pressed from inside a result the reader has scrolled into ("Read the thread" under a
   post), the page jumps at once to the top of the region, where the loading state shows. The jump is instant,
   because a smooth scroll was cut short when the old result gave way.
-- **When the result arrives:** a region that starts above the window lands with its header at the top. One that
-  starts low on the screen scrolls only until it is in view. A short result often leaves the field visible; a long
+- **When the result arrives:** a region that starts above the window, or is taller than three quarters of it,
+  lands with its header at the top. A short one scrolls only until it is in view (changed after production showed a
+  long result left at 59% of a phone screen). A short result often leaves the field visible; a long
   one still lands with its header at the top. The region's heading takes focus.
 - **Traces after the fix:**
   - "Read the thread" from the bottom of a post at 390×600: the loading line is in view at 46 ms, and the result
