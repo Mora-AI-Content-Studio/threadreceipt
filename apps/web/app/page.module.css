@@ -186,19 +186,11 @@
 }
 
 .note {
-  /* The tool's footnote: in the hero panel's 720px column, its text on the result card's content edge. */
-  max-width: 720px;
-  margin: var(--space-4) auto 0;
-  padding-inline: var(--space-8);
+  /* The tool's footnote, under the result on the same page column as everything else below the hero. */
+  margin: var(--space-4) 0 0;
+  max-width: 72ch;
   color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-/* An article with a contents list needs the full width for its margin column (converter.module.css, same width). */
-@media (min-width: 1312px) {
-  .result:has([data-toc]) {
-    max-width: none;
-  }
+  font-size: var(--text-base);
 }
 
 .section {
@@ -224,24 +216,8 @@
   text-wrap: pretty;
 }
 
-.band {
-  position: relative;
-  height: 300px;
-  margin: var(--space-10) 0 0;
-  border-radius: var(--woodcut-radius);
-  overflow: hidden;
-}
-
-.band img,
-.neverArt img {
-  object-fit: cover;
-}
-
-.band img {
-  object-position: center 28%;
-}
-
-.labels {
+.labels,
+.never {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
@@ -289,38 +265,6 @@
   text-wrap: pretty;
 }
 
-.cells {
-  display: flex;
-  gap: 3px;
-}
-
-.cells i {
-  width: 18px;
-  height: 18px;
-  border-radius: 2px;
-}
-
-.cells[data-status="complete"] i[data-cell="on"] {
-  background: var(--success);
-}
-
-.cells[data-status="partial"] i[data-cell="on"] {
-  background: var(--warning);
-}
-
-.cells[data-status="unknown"] i[data-cell="on"] {
-  background: var(--info);
-}
-
-.cells i[data-cell="gap"] {
-  border: 2px dashed var(--border-strong);
-}
-
-/* A post that may exist but can't be confirmed: fainter than a missing one. */
-.cells i[data-cell="maybe"] {
-  border: 2px dotted var(--border);
-}
-
 /* One row per way in: what it is on the left, the command at full width on the right, so nothing is clipped. */
 .ways {
   display: grid;
@@ -347,87 +291,12 @@
   margin: 0 0 var(--space-1);
 }
 
-/* The refusals sit on an ink sheet beside Print Fanciers. In dark mode the sheet stays dark (a raised surface) so it
-   doesn't turn into a cream block beside the print, and one hairline frames print and sheet together. The list sits
-   centred against the print's height, its rows split by hairlines like the rows above. */
-.never {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  margin-top: var(--space-8);
-  border-radius: var(--woodcut-radius);
-  overflow: hidden;
-}
-
-.neverArt {
-  position: relative;
-  min-height: 340px;
-  margin: 0;
-}
-
-.never ul {
-  margin: 0;
-  padding: var(--space-8);
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: var(--foreground);
-  color: var(--background);
-  font-size: var(--text-lg);
-}
-
-:root[data-theme="dark"] .never ul {
-  background: var(--surface);
-  color: var(--foreground);
-}
-
-/* Drawn over the print as well as the sheet, so the frame is one edge, not a box around half the group. */
-:root[data-theme="dark"] .never::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--border);
-  pointer-events: none;
-}
-
-.never li {
-  position: relative;
-  padding: var(--space-4) 0 var(--space-4) calc(10px + var(--space-3));
-  border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent);
-}
-
-.never li:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.never li:last-child {
-  padding-bottom: 0;
-}
-
-/* Square cells as bullets, the brand's unit, set on the first line's x-height. */
-.never li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: calc(var(--space-4) + 0.5lh - 5px);
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.never li:first-child::before {
-  top: calc(0.5lh - 5px);
-}
-
 .credits {
   margin: var(--space-24) 0 var(--space-6);
   max-width: 90ch;
+  /* The page's one caption style, shared with the note under the result. */
   color: var(--text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
 }
 
 /* Lines the footer block's content up with the page column. The block draws a full-bleed rule on top and a second,
@@ -465,7 +334,6 @@
   .labels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .never,
   .way {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -507,9 +375,6 @@
   .column {
     padding: 0 var(--space-4);
   }
-  .note {
-    padding-inline: var(--space-4);
-  }
   .result {
     margin-top: var(--space-6);
   }
@@ -532,23 +397,11 @@
   .sub {
     font-size: var(--text-base);
   }
-  .band,
-  .ways,
-  .never {
+  .ways{
     margin-top: var(--space-6);
-  }
-  .band {
-    height: 200px;
   }
   .way {
     padding: var(--space-5) 0;
-  }
-  .neverArt {
-    min-height: 220px;
-  }
-  .never ul {
-    padding: var(--space-6);
-    font-size: var(--text-base);
   }
   .credits {
     margin: var(--space-12) 0 var(--space-5);
@@ -562,5 +415,30 @@
   .nav a,
   .iconButton {
     transition: none;
+  }
+}
+
+/* What it won't do: three statements on a rule, the same build as the status key. */
+.never {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.never li {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+@media (max-width: 860px) {
+  .never {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* Stacked, each statement keeps its own rule, as the key's columns keep theirs. */
+  .never li {
+    padding: var(--space-4) 0;
+  }
+  .never li + li {
+    border-top: 1px solid var(--border-subtle);
   }
 }

@@ -50,6 +50,8 @@ export type ConvertState =
       url: string
       sample: string | null
       live: boolean
+      /** Whether "Read the thread" can return more: always for a live link, for a sample only when it has a thread. */
+      threadable: boolean
       result: IngestResult
       markdown: string
       json: string
@@ -118,6 +120,7 @@ export async function convertUrl(
       url,
       sample: sample?.id ?? null,
       live: !sample && identity.kind === 'post',
+      threadable: sample ? sample.thread : identity.kind === 'post',
       result,
       markdown: render(result, 'markdown'),
       json: render(result, 'json'),

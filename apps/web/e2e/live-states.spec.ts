@@ -98,29 +98,33 @@ test('a long article gets a contents list that jumps to its sections', async ({ 
   await shot(page, 'live-long-article')
 })
 
-test('a long article lines up with the hero panel and never scrolls sideways', async ({ page }) => {
+test('a long article takes the page column and never scrolls sideways', async ({ page }) => {
   test.skip(test.info().project.name === 'phone', 'wide layouts checked on desktop')
   await page.route('https://pbs.twimg.com/**', (route) => route.fulfill({ status: 404, body: '' }))
-  // 1280 folds the contents above the text; 1440 puts them in the margin, past the page's usual 1180px column.
-  for (const width of [1280, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
+  // 1024 stacks the receipt above the text; 1280 and 1512 put it in the rail beside the text, contents included.
+  for (const width of [1024, 1280, 1512]) {
+    await page.setViewportSize({ width, height: 860 })
     await page.goto(LIVE)
     await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000960')
     await page.getByRole('button', { name: 'Convert' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'A long synthetic guide with sections' })).toBeVisible()
     const edges = await page.evaluate(() => {
       const r = (el: Element | null | undefined) => el?.getBoundingClientRect()
-      const panel = r(document.querySelector('form')?.closest('[class*="panel"]'))
+      const bar = r(document.querySelector('header [class*="bar"]'))
       const card = r(document.querySelector('#result article'))
+      const statuses = r(document.querySelector('#statuses h2'))
       return {
-        panel: [panel?.left, panel?.right],
+        bar: [bar?.left, bar?.right],
         card: [card?.left, card?.right],
+        statusesLeft: statuses?.left,
         overflow: document.documentElement.scrollWidth - innerWidth,
       }
     })
-    expect(edges.card).toEqual(edges.panel)
+    // One page column: the header bar, the result card and the sections below share their edges.
+    expect(edges.card).toEqual(edges.bar)
+    expect(edges.statusesLeft).toBe(edges.card[0])
     expect(edges.overflow).toBeLessThanOrEqual(0)
-    await expect(page.getByRole('complementary', { name: 'Contents' })).toBeVisible({ visible: width >= 1312 })
+    await expect(page.getByRole('complementary', { name: 'Contents' })).toBeVisible({ visible: width >= 980 })
   }
 })
 

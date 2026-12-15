@@ -1,0 +1,37 @@
+.cells {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.cells i {
+  width: var(--cell, 18px);
+  height: var(--cell, 18px);
+  border-radius: 2px;
+}
+
+.cells[data-status="complete"] i[data-cell="on"] {
+  background: var(--success);
+}
+
+.cells[data-status="partial"] i[data-cell="on"] {
+  background: var(--warning);
+}
+
+.cells[data-status="unknown"] i[data-cell="on"] {
+  background: var(--info);
+}
+
+/* A user's own file: not checked against X, drawn like not verified. */
+.cells[data-status="user_supplied"] i[data-cell="on"] {
+  background: var(--info);
+}
+
+.cells i[data-cell="gap"] {
+  border: 2px dashed var(--border-strong);
+}
+
+/* A post that may exist but can't be confirmed: fainter than a missing one. */
+.cells i[data-cell="maybe"] {
+  border: 2px dotted var(--border);
+}

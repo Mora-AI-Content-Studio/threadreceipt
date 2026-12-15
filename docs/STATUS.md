@@ -2,6 +2,31 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**One page column, the receipt rail, brand status cells and agent setup, 2026-12-15 (round 3, built locally
+for the founder's review).** The founder rejected a centred 720 px reading column (it read as too small, with two
+left edges per section). Decisions and the review loop: `docs/design/page-critique-2026-12-15.md`, round 3.
+- **Layout:** below the hero, one page column; the result widens to it. Text sits left at 19 px, with a receipt rail
+  on the right (status, receipt, article contents). A script measuring every block's left edge passes at 1512, 1280,
+  1024 and 900 px.
+- **Receipt:** two groups ("Included", "Check before quoting"), titles only, with one "Show details" control. The
+  explanations stay in the page text.
+- **Status:** drawn with the brand's status cells, from one shared component used by the result and the key
+  (`components/status-cells.tsx`). Unavailable is ink, no longer red.
+- **"Read the thread":** offered only where a thread can come back (`threadable` on the result state). On the
+  example post it returned the same post and looked like a reload. A thread result lands header first.
+- **"Use it from your agent":** leads with "Paste this prompt into your coding agent" (`Set up threadreceipt by
+  following https://threadreceipt.com/setup.md`), then numbered steps per way in. `/setup.md` is a new
+  agent-readable route; its commands come from `lib/setup.ts`, checked against the plugin and root READMEs and the
+  package's bins.
+- **Blind reviewer** (full-size frames at the founder's 1512 by 827 viewport, no rationale): 6, then 7, then 8
+  (ship) on the receipt.
+- **Round 4, the page as one system:** one print (the hero), with the Box Office band and the Print Fanciers plate
+  removed under the brand's one-print rule. Both cards use the 8 px woodcut corner. The install section is one card
+  (as the founder asked) with one copy-field style. Status colour is in the cells only. A whole-page reviewer, briefed
+  with the founder's objection, scored it 5, then 6, then 8.
+- **Checks:** `pnpm check` exits 0 (745 tests). `pnpm e2e` (`E2E_PORT=4517`): 133 passed. New unit tests for the
+  status cells and a new e2e test for the thread offer.
+
 **Result page on the page, 2026-12-15 (round 2; the founder asked for it, and to push).** The founder liked the
 result card but asked whether it looks wrong next to the wider page. Measured on production, the card sat 20 px inside
 the hero panel on each side, and the note under it started at the page's left edge. Plan and measurements:

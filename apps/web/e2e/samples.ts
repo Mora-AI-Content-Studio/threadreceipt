@@ -29,4 +29,5 @@ export async function sample(page: Page, label: SampleLabel) {
 }
 
 /** The status region of the result: author line, origin and the status pill. */
-export const status = (page: Page) => page.getByRole('status').filter({ hasText: 'Example post' })
+// The result as a whole: its author line says "Example post" and the status badge sits in the receipt rail.
+export const status = (page: Page) => page.getByRole('region', { name: 'Result' }).filter({ hasText: 'Example post' })

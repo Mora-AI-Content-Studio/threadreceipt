@@ -34,7 +34,11 @@ test('Try an example converts the example post and shows the receipt', async ({ 
   await expect(page.getByText('Quoted article text', { exact: true })).toBeVisible()
   // The page text (what an agent or crawler reads) keeps a space between a row's title and its detail.
   await expect(page.getByRole('region', { name: 'Result' })).toContainText('Quoted article text "What we learned')
-  await expect(page.getByText('What we learned shipping search').first()).toBeVisible()
+  // The quoted article's title, shown in the quote (the receipt's own copy sits behind "Show details").
+  await expect(page.getByRole('figure').getByText('What we learned shipping search')).toBeVisible()
+  // The receipt's explanations open together on request.
+  await page.getByRole('button', { name: 'Show details' }).click()
+  await expect(page.getByText('Links expanded to their full address.')).toBeVisible()
   await shot(page, 'example')
 })
 
@@ -57,6 +61,15 @@ for (const c of CASES) {
     await shot(page, c.name)
   })
 }
+
+test('Read the thread is offered only where a thread can come back', async ({ page }) => {
+  // The example post has no thread recording: offering it would return the same post and look like a reload.
+  await sample(page, 'Post quoting an article')
+  await expect(page.getByRole('button', { name: 'Read the thread' })).toHaveCount(0)
+  // A thread sample offers it, and the thread comes back in place with the status drawn as cells.
+  await sample(page, 'Thread with a gap')
+  await expect(page.getByRole('status').filter({ hasText: '2 of 3 posts, 1 missing' })).toBeVisible()
+})
 
 test('the agent-injection sample stays quoted text, never a heading', async ({ page }) => {
   await sample(page, 'Thread search failed')

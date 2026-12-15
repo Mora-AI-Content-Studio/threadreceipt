@@ -1,11 +1,110 @@
-/* No frame of its own: the code block is the one card here, so nothing nests. */
+/* One card on the page column, the same sheet as the result card. Two rows share one pair of columns, like a
+   settings page: what it is on the left, the thing to copy on the right. Phones stack each row. */
 .card {
   display: grid;
-  gap: var(--space-5);
   margin-top: var(--space-8);
+  padding: 0 var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  /* The page's one corner for sheets and prints (the hero panel, the prints, the black panel). */
+  border-radius: var(--woodcut-radius);
 }
 
+.row {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-8);
+}
+
+.row + .row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.label {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+@media (min-width: 980px) {
+  .row {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: var(--space-16);
+    align-items: start;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.hint code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  color: var(--foreground);
+}
+
+
+/* A value to copy, drawn like the link field at the top of the page: text in a field, one button at its end. The
+   prompt's field takes the link field's strong border and black button; the steps' fields are a quieter version. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--space-2);
+  color: var(--foreground);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: var(--text-sm);
+  font-variant-ligatures: none;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.copy {
+  flex: none;
+}
+
+.fieldGroup {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+
 /* The switcher sizes to its three segments instead of stretching across the column. */
+/* The chosen way in: its switch, then its steps, in the right column. */
+.ways {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
 .switch {
   justify-self: start;
 }
@@ -19,66 +118,83 @@
 /* All panels share one grid cell: the card holds the tallest panel's height, so switching never moves the page. */
 .panels {
   display: grid;
+  min-width: 0;
 }
 
+/* Only the chosen way in takes space, so a short one leaves no empty band under it. */
 .panel {
-  grid-area: 1 / 1;
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
   min-width: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    visibility 0s linear var(--duration-fast);
+}
+
+.panel:not([data-active]) {
+  display: none;
 }
 
 .panel[data-active] {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity var(--duration-standard) var(--ease-standard),
-    visibility 0s;
+  animation: panelIn var(--duration-standard) var(--ease-standard);
 }
 
-.lead {
+@keyframes panelIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-5);
   margin: 0;
-  max-width: 62ch;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: start;
+}
+
+.number {
+  padding-top: 1px;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.stepTitle {
+  margin: 0;
   color: var(--foreground);
-  font-size: var(--text-lg);
-  text-wrap: pretty;
-}
-
-.note {
-  margin: 0;
-  max-width: 72ch;
-  color: var(--text-secondary);
-  text-wrap: pretty;
-}
-
-/* Commands wrap instead of scrolling out of sight; the language label adds nothing to a few lines of commands. */
-.panel :global(pre) {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.panel :global([class*="language"]) {
-  display: none;
+  font-weight: 500;
 }
 
 @media (max-width: 640px) {
   .card {
     margin-top: var(--space-6);
+    padding: 0 var(--space-4);
   }
-  .lead {
-    font-size: var(--text-base);
+  .row {
+    padding-block: var(--space-6);
+  }
+  /* On a phone a value wraps over a few lines and its button takes the row below, full width. */
+  .field {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-1);
+  }
+  .value {
+    padding: var(--space-2) var(--space-3) 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
   .panel[data-active] {
-    transition: none;
+    animation: none;
   }
 }

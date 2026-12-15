@@ -4,6 +4,7 @@ import { SiteFooter } from '@/components/arc/blocks/site-footer/site-footer'
 import { Converter } from '@/components/converter'
 import { Install } from '@/components/install'
 import { Logo } from '@/components/logo'
+import { StatusCells } from '@/components/status-cells'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { swapIsLive } from '@/lib/agent-docs'
 import { SAMPLES } from '@/lib/convert'
@@ -61,7 +62,7 @@ const LABELS = [
 const MCP = `${SITE_URL}/api/mcp`
 
 const CREDITS =
-  'Prints from the Art Institute of Chicago, public domain (CC0), in two inks: The Shower (1894), Box Office (1893) and Print Fanciers (1892), by Félix Vallotton.'
+  'The print is The Shower (1894) by Félix Vallotton, from the Art Institute of Chicago, public domain (CC0), in two inks.'
 
 export default async function Page() {
   const live = liveConfigured()
@@ -149,12 +150,7 @@ export default async function Page() {
               {LABELS.map((l) => (
                 <li key={l.status}>
                   <div className={styles.keyRow}>
-                    <span className={styles.cells} data-status={l.status} aria-hidden="true">
-                      {l.cells.map((c, i) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative row
-                        <i key={i} data-cell={c} />
-                      ))}
-                    </span>
+                    <StatusCells status={l.status} cells={l.cells} />
                     <span className={styles.keyText}>{l.key}</span>
                   </div>
                   <h3>{STATUS_VIEW[l.status].label}</h3>
@@ -162,15 +158,6 @@ export default async function Page() {
                 </li>
               ))}
             </ul>
-            <figure className={styles.band}>
-              <Image
-                src="/prints/boxoffice-green-yellow.webp"
-                alt="A crowd pressed against a barrier at a theatre box office, a woodcut printed in green on yellow"
-                fill
-                sizes="(max-width: 1180px) 100vw, 1140px"
-              />
-              <figcaption className={styles.credit}>Box Office, Félix Vallotton, 1893</figcaption>
-            </figure>
           </section>
 
           <section id="use" className={styles.section} aria-labelledby="use-title">
@@ -184,22 +171,12 @@ export default async function Page() {
 
           <section className={styles.section} aria-labelledby="never-title">
             <h2 id="never-title">What it won&apos;t do</h2>
-            <div className={styles.never}>
-              <figure className={styles.neverArt}>
-                <Image
-                  src="/prints/fanciers-black-yellow.webp"
-                  alt="Men in hats crowding a print dealer's window, a woodcut in black on yellow"
-                  fill
-                  sizes="(max-width: 860px) 100vw, 560px"
-                />
-                <figcaption className={styles.credit}>Print Fanciers, Félix Vallotton, 1892</figcaption>
-              </figure>
-              <ul>
-                {NEVER.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
-            </div>
+            {/* Built like the status key above: statements on a rule, one per column. */}
+            <ul className={styles.never}>
+              {NEVER.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
           </section>
 
           <p className={styles.credits}>{CREDITS}</p>

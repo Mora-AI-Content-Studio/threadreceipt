@@ -7,7 +7,6 @@ import { type ReactNode, type RefObject, startTransition, useActionState, useEff
 import type { Block, IngestResult, Item, Media } from 'threadreceipt'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
@@ -19,6 +18,7 @@ import { TextShimmer } from '@/components/arc/text-shimmer/text-shimmer'
 import { TocProgress, type TocProgressItem } from '@/components/arc/toc-progress/toc-progress'
 import { XMark } from '@/components/brand-marks'
 import { PrintMark } from '@/components/print-mark'
+import { resultCells, StatusCells } from '@/components/status-cells'
 import type { ConvertState } from '@/lib/convert'
 import { pill, type Row, receipt } from '@/lib/receipt'
 import { fileBase } from '@/lib/status'
@@ -91,6 +91,8 @@ export function Converter({
   const resultRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  // "Read the thread" asked for a new, usually longer result: it lands with its header at the top of the window.
+  const landTop = useRef(false)
   const reduced = useReducedMotion() ?? false
 
   function submit(shown: string, nextThread: boolean) {
@@ -98,6 +100,7 @@ export function Converter({
     const form = new FormData()
     form.set('url', withScheme(shown))
     if (nextThread) form.set('thread', 'on')
+    landTop.current = nextThread
     const region = resultRef.current
     if (region && region.getBoundingClientRect().top < 0) {
       // Pressed from inside a result the reader has scrolled into ("Read the thread" under a long post): go to the
@@ -130,7 +133,9 @@ export function Converter({
       const behavior = reduced ? 'auto' : 'smooth'
       // A result taller than most of the window, or one that starts above it, lands with its header at the top. A
       // short one scrolls only until it is all in view ('nearest'), which often leaves the field visible too.
-      if (rect.top < 0 || (rect.height > window.innerHeight * 0.75 && rect.top > 24))
+      const top = landTop.current
+      landTop.current = false
+      if (top || rect.top < 0 || (rect.height > window.innerHeight * 0.75 && rect.top > 24))
         region.scrollIntoView({ behavior, block: 'start' })
       else if (rect.bottom > window.innerHeight) region.scrollIntoView({ behavior, block: 'nearest' })
     }
@@ -334,13 +339,16 @@ function ResultView({
       <div className={styles.column}>
         <div className={styles.sheet}>
           <ResultHeading headingRef={headingRef}>Result</ResultHeading>
-          <div className={styles.emptyHead} role="status">
+          {/* Unavailable in the brand's ink: a dashed cell for the post that didn't come back, never red. */}
+          <div className={styles.emptyHead}>
+            <div className={styles.status} role="status" data-status="unavailable">
+              <StatusCells status="unavailable" cells={['gap']} size={14} />
+              <span className={styles.statusWord}>Unavailable</span>
+              <span className={styles.statusCount}>No posts</span>
+            </div>
             <span className={styles.muted}>{origin}</span>
-            <Badge tone="danger" dot pill>
-              Unavailable
-            </Badge>
           </div>
-          <Alert tone="danger" title={transient ? 'Nothing came back this time' : 'Nothing could be retrieved'}>
+          <Alert tone="info" title={transient ? 'Nothing came back this time' : 'Nothing could be retrieved'}>
             {result.reasons.map((code) => reasonText[code] ?? code).join(' ')}
             {transient ? (
               <span className={styles.retry}>
@@ -364,7 +372,7 @@ function ResultView({
       reasonText={reasonText}
       agentLink={agentLinkFor(result, agentLinks, sample !== null)}
       headingRef={headingRef}
-      canThread={!thread && result.scope === 'post' && result.kind === 'post'}
+      canThread={state.threadable && !thread && result.scope === 'post' && result.kind === 'post'}
       onThread={() => onThread(state.url)}
     />
   )
@@ -449,15 +457,9 @@ function Document({
   const { items: contents, headingIds } = outline(result)
   const toc = view === 'read' && contents.length > 0
   const date = first.createdAt ? formatDate(first.createdAt) : null
+  const cells = resultCells(result)
   return (
-    <div className={styles.layout} data-toc={toc || undefined}>
-      {/* Before the article in page order, so keyboard users reach it without tabbing through the whole text; the grid
-          places it in the right margin. */}
-      {toc ? (
-        <aside className={styles.tocAside} aria-label="Contents">
-          <TocProgress items={contents} title="Contents" offset={88} />
-        </aside>
-      ) : null}
+    <div className={styles.layout}>
       <motion.article
         className={`${styles.column} ${styles.sheet}`}
         aria-labelledby="result-heading"
@@ -490,19 +492,30 @@ function Document({
                 {multi ? `Thread of ${result.items.length} posts` : kind} · <span>{origin}</span>
               </p>
             </div>
-            <div className={styles.status}>
-              <Badge tone={status.tone} pill icon={statusIcon(rows)}>
-                {status.text}
-              </Badge>
-            </div>
           </div>
         </header>
 
-        <Receipt rows={rows} />
+        {/* The receipt rail: what the agent gets, then the article's contents. On wide screens it sits beside the text
+            (the receipt beside the document); on narrow ones it stacks above the actions. */}
+        <div className={styles.rail}>
+          {/* The status as the brand draws it: one cell per post in the status colour, the word, and the cells in
+              words. The same cells as the key under "What the status means". */}
+          <div className={styles.status} role="status" data-status={result.status}>
+            <StatusCells status={result.status} cells={cells.cells} size={14} />
+            <span className={styles.statusWord}>{status.text}</span>
+            <span className={styles.statusCount}>{cells.words}</span>
+          </div>
+          <Receipt rows={rows} />
+          {toc ? (
+            <aside className={styles.railToc} aria-label="Contents">
+              <TocProgress items={contents} title="Contents" offset={88} />
+            </aside>
+          ) : null}
+        </div>
 
         <ActionBar markdown={markdown} json={json} base={base} agentLink={agentLink} />
 
-        <div className={styles.viewRow}>
+        <div className={styles.views}>
           <SegmentedControl
             label="Show the result as"
             options={[
@@ -522,17 +535,19 @@ function Document({
           </details>
         ) : null}
 
-        {view === 'read' ? (
-          <Reader result={result} headingIds={headingIds} />
-        ) : view === 'md' ? (
-          <div className={`${styles.output} ${styles.wrap}`}>
-            <CodeBlock code={markdown} filename={`${base}.md`} language="markdown" maxLines={24} />
-          </div>
-        ) : (
-          <div className={styles.output}>
-            <JsonViewer data={JSON.parse(json)} rootName="result" defaultExpandDepth={2} label="Result JSON" />
-          </div>
-        )}
+        <div className={styles.body}>
+          {view === 'read' ? (
+            <Reader result={result} headingIds={headingIds} />
+          ) : view === 'md' ? (
+            <div className={`${styles.output} ${styles.wrap}`}>
+              <CodeBlock code={markdown} filename={`${base}.md`} language="markdown" maxLines={24} />
+            </div>
+          ) : (
+            <div className={styles.output}>
+              <JsonViewer data={JSON.parse(json)} rootName="result" defaultExpandDepth={2} label="Result JSON" />
+            </div>
+          )}
+        </div>
 
         {canThread ? (
           <div className={styles.followUp}>
@@ -550,58 +565,83 @@ function Document({
   )
 }
 
+/**
+ * The receipt, in two short groups: what the agent got, then what to check before quoting (missing first, then
+ * limits). Titles only, so it reads at a glance; one control shows every row's explanation. The explanations stay
+ * in the page either way, so the page text an agent reads is unchanged.
+ */
 function Receipt({ rows }: { rows: Row[] }) {
+  const [open, setOpen] = useState(false)
+  const included = rows.filter((r) => r.level === 'ok')
+  const check = [...rows.filter((r) => r.level === 'lost'), ...rows.filter((r) => r.level === 'limit')]
+  const serious = check.some((r) => r.level === 'lost')
+  const hasDetail = rows.some((r) => r.detail)
   return (
-    <section className={styles.receipt} aria-labelledby="receipt-heading">
+    <section className={styles.receipt} aria-labelledby="receipt-heading" data-open={open || undefined}>
       <h3 id="receipt-heading" className={styles.receiptHeading}>
         What your agent gets
       </h3>
+      {included.length ? (
+        <ReceiptGroup
+          title="Included"
+          icon={<CircleCheck size={16} strokeWidth={1.75} aria-hidden="true" />}
+          tone={styles.ok}
+          rows={included}
+        />
+      ) : null}
+      {check.length ? (
+        <ReceiptGroup
+          title="Check before quoting"
+          icon={
+            serious ? (
+              <CircleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Info size={16} strokeWidth={1.75} aria-hidden="true" />
+            )
+          }
+          tone={serious ? styles.warn : styles.limit}
+          rows={check}
+        />
+      ) : null}
+      {hasDetail ? (
+        <button type="button" className={styles.detailToggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Hide details' : 'Show details'}
+        </button>
+      ) : null}
+    </section>
+  )
+}
+
+function ReceiptGroup({ title, icon, tone, rows }: { title: string; icon: ReactNode; tone?: string; rows: Row[] }) {
+  return (
+    <div className={styles.group}>
+      <p className={styles.groupTitle}>
+        <span className={tone}>{icon}</span>
+        {title}
+      </p>
       <ul className={styles.rows}>
         {rows.map((r) => (
           <ReceiptRow key={r.key} row={r} />
         ))}
       </ul>
-    </section>
+    </div>
   )
 }
 
-/** The badge's mark matches the most serious row, so the badge and its row read as one. */
-function statusIcon(rows: Row[]) {
-  if (rows.some((r) => r.level === 'lost')) return <CircleAlert size={14} aria-hidden="true" />
-  if (rows.some((r) => r.level === 'limit')) return <Info size={14} aria-hidden="true" />
-  return <CircleCheck size={14} aria-hidden="true" />
-}
-
 function ReceiptRow({ row }: { row: Row }) {
-  const icon =
-    row.level === 'ok' ? (
-      <CircleCheck size={16} strokeWidth={1.75} aria-hidden="true" />
-    ) : row.level === 'lost' ? (
-      <CircleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
-    ) : (
-      <Info size={16} strokeWidth={1.75} aria-hidden="true" />
-    )
-  const label = row.level === 'ok' ? 'Included' : row.level === 'lost' ? 'Missing' : 'Limit'
   return (
     <li className={styles.row}>
-      <span className={row.level === 'ok' ? styles.ok : row.level === 'lost' ? styles.warn : styles.limit}>
-        {icon}
-        <span className={styles.srOnly}>{label}: </span>
-      </span>
-      <span>
-        <span className={styles.rowTitle}>{row.title}</span>
-        {row.detail ? (
-          <>
-            {' '}
-            <span className={styles.rowDetail}>{row.detail}</span>
-          </>
-        ) : null}
-      </span>
+      <span className={styles.rowTitle}>{row.title}</span>
+      {row.detail ? (
+        <>
+          {' '}
+          <span className={styles.rowDetail}>{row.detail}</span>
+        </>
+      ) : null}
     </li>
   )
 }
 
-/** Clears a short confirmation after a moment. */
 function useFlash(ms: number): [string | null, (value: string) => void] {
   const [value, setValue] = useState<string | null>(null)
   useEffect(() => {
@@ -641,13 +681,13 @@ function ActionBar({
   return (
     <div className={styles.bar}>
       <div className={styles.barButtons}>
-        <Button variant="primary" size="sm" onClick={() => copy(markdown, 'md', 'Copied. Paste it into your agent.')}>
+        <Button variant="primary" size="md" onClick={() => copy(markdown, 'md', 'Copied. Paste it into your agent.')}>
           {done === 'md' ? 'Copied' : 'Copy for your agent'}
         </Button>
         {agentLink ? (
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             aria-label="Copy agent link"
             onClick={() =>
               copy(
@@ -663,7 +703,7 @@ function ActionBar({
         ) : null}
         <Button
           variant="secondary"
-          size="sm"
+          size="md"
           aria-label="Download the Markdown file"
           onClick={() => {
             download(`${base}.md`, markdown, 'text/markdown')
@@ -675,7 +715,7 @@ function ActionBar({
         </Button>
         <Button
           variant="secondary"
-          size="sm"
+          size="md"
           aria-label="Download the JSON file"
           onClick={() => {
             download(`${base}.json`, json, 'application/json')
