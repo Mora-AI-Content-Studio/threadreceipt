@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: reach-thread-long
+description: "Reach eval, real public post (no mock): a 12-post thread (posts 3 and 11). Ground truth: the official X API response saved 2026-12-10 (artifacts/live-raw)."
+tags: [reach, thread]
+runs: 3
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  prompt: "What does this X thread say? Quote each post word for word, in order: https://x.com/bcherny/status/2017742741636321619"

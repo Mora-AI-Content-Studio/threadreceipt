@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: reach-quote-post
+description: "Reach eval, real public post (no mock): a quote post. Ground truth: the official X API response saved 2026-12-10 (artifacts/live-raw)."
+tags: [reach, post]
+runs: 3
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  prompt: "What does this X post say? Quote it word for word: https://x.com/taycaldwell/status/2128640733284385105"

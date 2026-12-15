@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: reach-thread-short
+description: "Reach eval, real public post (no mock): a 5-post thread (posts 1 and 4). Ground truth: the official X API response saved 2026-12-10 (artifacts/live-raw)."
+tags: [reach, thread]
+runs: 3
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  prompt: "What does this X thread say? Quote each post word for word, in order: https://x.com/claudeai/status/1957885810075922627"
