@@ -118,7 +118,7 @@ Other clients that take a server URL:
 { "mcpServers": { "threadreceipt": { "url": "https://threadreceipt.com/api/mcp" } } }
 ```
 
-**Local.** `threadreceipt-mcp` from the npm package (0.4.0 or later for use without a token), over stdio. It calls
+**Local.** `threadreceipt-mcp` from the npm package (0.4.0 or later for posts without a token, 0.5.0 for threads), over stdio. It calls
 `api.fxtwitter.com`, and `api.x.com` only when you set a token, from your machine.
 
 ```bash

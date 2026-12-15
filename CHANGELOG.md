@@ -3,7 +3,7 @@
 The npm package `threadreceipt` (command line, library and MCP server). The Claude Code plugin has its own
 changelog: [`plugins/threadreceipt/CHANGELOG.md`](./plugins/threadreceipt/CHANGELOG.md).
 
-## Unreleased
+## 0.5.0 (2026-12-14)
 
 - **Threads with no X token** (ADR 0011). `--thread` reads the author's thread through FxTwitter's unrolled thread
   (`api.fxtwitter.com/2/thread/{id}`), free, for everyone; with `X_BEARER_TOKEN` set, X search is the fallback when
