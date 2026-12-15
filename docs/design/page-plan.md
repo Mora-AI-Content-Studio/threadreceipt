@@ -180,9 +180,9 @@ The landing page and the tool are one page at `/`. Design rounds, scores and scr
 | Header | plain links, icon buttons | A page-colour bar floating over the print, so the logo never sits on the picture. GitHub and theme are icon buttons. |
 | Hero | input, button, checkbox, chip-group | The Shower (Vallotton, 1894) full bleed via next/image; the tool on a centred sheet. |
 | Result | badge, alert, segmented-control, copy-button, json-viewer, skeleton, empty-state | Opens on the first sample, rendered on the server from its fixture. Status cells and the status come first; the frontmatter is folded, and "Copy Markdown" copies the whole file. |
-| Statuses | none | Box Office band and one cell per post in the status colours. |
+| Statuses | none | One cell per post in the status colours (the Box Office band was removed 2026-12-15: one print per surface). |
 | Use it | code-block | `npx threadreceipt`, the Claude Code plugin, and the remote MCP address from `SITE_URL`. |
-| What it won't do | none | Print Fanciers beside an ink plate. |
+| What it won't do | none | Three statements on a rule, built like the status key (the Print Fanciers plate was removed 2026-12-15). |
 | Footer | `site-footer` (free block, minimal) | |
 
 No Arc Pro or Tailark Pro source is in the repository. Tailark Pro hero blocks were studied as layout references only.

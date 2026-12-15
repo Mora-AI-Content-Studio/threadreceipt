@@ -123,6 +123,16 @@ const attr = (html, re) => html.match(re)?.[1]
   check('llms.txt explains the link swap', body.includes(`replace \`x.com\` or \`twitter.com\` with \`${host}\``))
 }
 {
+  // The setup guide the page's "Paste this prompt into your coding agent" points at.
+  const { res, body } = await text('/setup.md')
+  check(
+    'setup.md answers as Markdown',
+    res.status === 200 && /text\/markdown/.test(res.headers.get('content-type') ?? ''),
+  )
+  check('setup.md starts with its title', body.startsWith('# Set up threadreceipt'))
+  check('setup.md names the plugin install', body.includes('claude plugin install threadreceipt@threadreceipt'))
+}
+{
   const { res, body } = await text('/', { headers: { accept: 'text/markdown' } })
   check('/ serves Markdown to agents that ask for it', res.status === 200 && body.startsWith('# '))
   check(

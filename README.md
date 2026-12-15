@@ -30,6 +30,13 @@ To check with X itself when FxTwitter can't find a post or return a thread, add 
 (create an app at [console.x.com](https://console.x.com); X bills your account per request on its pay-per-use plan):
 `export X_BEARER_TOKEN=...`.
 
+Or let your coding agent set it up. Paste this into Claude Code, Codex, Cursor or another agent that can fetch a page
+and run commands:
+
+```text
+Set up threadreceipt by following https://threadreceipt.com/setup.md
+```
+
 `--source x` uses only the official API; `--source fxtwitter` never calls X. Or try it on the website,
 [threadreceipt.com](https://threadreceipt.com).
 
@@ -160,7 +167,9 @@ Setup, troubleshooting and updates: [`plugins/threadreceipt/README.md`](./plugin
 ## Website
 
 [threadreceipt.com](https://threadreceipt.com) (source in `apps/web`): paste a link, see the status, copy or download
-Markdown or JSON. Real posts are converted only while the host has live conversion switched on, within a spend budget
+Markdown or JSON. The result shows the post or article on the left and its receipt on the right: the status drawn as
+the brand's cells (one square per post, dashed where one is missing), what the agent gets, and what to check before
+quoting. "Copy agent link" copies the link-swap address for the same result. Real posts are converted only while the host has live conversion switched on, within a spend budget
 and a per-visitor limit; otherwise it converts sample posts.
 
 For agents, the site also serves:
@@ -172,9 +181,11 @@ For agents, the site also serves:
 - **Remote MCP** at `/api/mcp`, one tool, `read_post` (see MCP server above).
 - **`/llms.txt`**, a short guide for agents, and **`/index.md`**, the page as Markdown (also served for `/` when the
   request accepts `text/markdown`).
+- **`/setup.md`**, setup steps a coding agent can follow: the Claude Code plugin, the command line and the MCP server.
+  The page's "Paste this prompt into your coding agent" points at it.
 
 `pnpm check:live` checks all of this against the live site (title, description, canonical, structured data,
-robots, sitemap, `llms.txt`, the swap's headers with a sample, MCP, and the old hosts' redirects) without calling X.
+robots, sitemap, `llms.txt`, `setup.md`, the swap's headers with a sample, MCP, and the old hosts' redirects) without calling X.
 
 Running your own copy: set `NEXT_PUBLIC_SITE_URL` to its address, and `SITE_REDIRECT_HOSTS` to any old hosts that
 should redirect there.
@@ -222,4 +233,5 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md). Report a vulnerability privately, as
 MIT ([`LICENSE`](./LICENSE)). X content stays under X's terms; the licence covers this project's code only. The Arc Pro files in `apps/web/components/arc/toc-progress/` are not covered by the MIT licence; they are used under the [Arc licence](https://uiarc.dev/license) (see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).
 
 The banner is Box Office (1893) by Félix Vallotton, recoloured in two inks, from the
-[Art Institute of Chicago](https://www.artic.edu/artworks/52819) (public domain, CC0).
+[Art Institute of Chicago](https://www.artic.edu/artworks/52819) (public domain, CC0). The website's print is The Shower
+(1894), also by Vallotton, from the same collection.
