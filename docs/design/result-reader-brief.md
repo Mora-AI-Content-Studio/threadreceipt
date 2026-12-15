@@ -1,94 +1,114 @@
-# Result page: reader redesign brief
+# Result page: critique and redesign brief
 
-Written 2026-12-15 from a review of the live result for an X article
-(`x.com/michlieben/status/2131360031472017514`, 9 images, 4 chapters), at 1440 and 390 px, on the 0.4.x build. The
-founder's notes are in the session that wrote this; the findings below were measured on the page.
+Written 2026-12-15 from the live site (production 0.5.0) at 1440 px light and dark and at 390 px, across nine
+results: the founder's article (`x.com/michlieben/status/2131360031472017514`, 9 images, about 25 headings, 7 code
+blocks), a live 12-post thread link (`x.com/bcherny/status/2017742741636321619`), and the site's samples A05, P05, P02,
+T31, I01, A01 and E01. Screenshots: `artifacts/review-2026-12-15/` (1x; file names are `<case>-<theme>-<width>`).
+Styles below were read from the page with `getComputedStyle`, not estimated.
 
-## What is wrong now
+## The result card from top to bottom
 
-1. **Convert doesn't reliably bring the result into view.** `submit()` scrolls the result region into view before the
-   result exists. In the founder's run (Chrome, dark theme) the page stayed at the hero with the result header just
-   below the fold. In a headless run the frame 400 ms after Convert showed a blank viewport with the loading skeleton at
-   the bottom, and the result did land in view once it arrived (scrollY 692). Cause not established: diagnose it first.
-2. **The hierarchy is upside down.** "What your agent gets" is 13 px muted text (measured); the four receipt row
-   titles under it render at body size, visibly larger. The rows read as the main content and the heading as a footnote, which is why the block looks "big".
-3. **Two rows contradict each other.** "9 images or videos" has a green check, and "Images and video as links, not
-   described" has an info mark below it. They describe the same images. They should be one row.
-4. **The status pill lowercases names.** `pill()` in `lib/receipt.ts` lowercases the whole row title:
-   "Partial: read through fxtwitter, not x and 1 more".
-5. **Everything runs the full card width.** The receipt text and the article both run about 1,100 px wide, about
-   180 characters a line. Reading text wants about 65 to 75.
-6. **The article is a clipped preview inside a tab.** It sits under the receipt, the actions, the thread offer and the
-   tabs, then stops at 14 lines with "Read more". The clamp cuts the first embedded image (a LinkedIn screenshot) in
-   half. Article headings are `<p>`, so there is no outline to navigate, and images run full width with no limit on
-   height.
-7. **The actions do one thing each and say little.** Copy changes to "Copied" for a moment; the downloads give no
-   sign. There is no way to hand an agent a link instead of a paste.
-8. **The cookie banner covers the actions at 390 px** on first visit (at 1440 it covers the cover image). Keep the
-   consent design from ADR 0008; just don't let it sit on the primary actions.
-9. **The thread offer is out of date.** "Part of a thread? ... It uses one more X request." Since 0.5.0 a thread is read
-   through FxTwitter for free. It is also offered on an article, where it makes little sense.
+| Part | What it is now (measured at 1440) | Problem |
+|---|---|---|
+| Card | 1,140 px wide, 20 px padding, radius 20, white on cream | Every line inside runs about 1,100 px. The hero field above it is 672 px, so the result is far wider than the tool that made it |
+| Author header | 48 px avatar, name and handle, meta line "Article · Dec 11, 2026 · Live, through FxTwitter", then the status pill | Fine in shape. The pill text is broken (below) |
+| Status pill | "Partial: read through fxtwitter, not x and 1 more" | `pill()` in `lib/receipt.ts` lowercases the whole row title, so names lose their capitals. It also repeats a receipt row word for word |
+| "What your agent gets" | 13 px, weight 500, grey | The section heading is the smallest text in the section |
+| Key line | "a limit of what X shares or what can be checked" with an icon | A legend for icons that already sit next to their text. Lowercase sentence that reads as a stray caption |
+| Receipt rows | Title 16 px weight 500 black (`.rowTitle` sets no size, so it inherits the browser default), detail 13 px grey, about 64 px per row, 2 to 6 rows | The rows are the loudest thing on the card, louder than the article title (17 px grey). Six rows on A05 take 650 px before any content. Detail lines run full width |
+| Contradicting rows | "9 images or videos" (check) then "Images and video as links, not described" (info) | Two rows about the same images, one says good and one sounds like a warning |
+| Actions | Three 40 px buttons, radius 14, 13 px text: "Copy for your agent" (black, 158 px), "Download .md" (125 px), "Download .json" | Three equal-weight boxes in a row read as heavy. "Download" is said twice. On a phone they wrap to two lines (T31 at 390). Downloads give no sign they worked |
+| Thread offer | Divider, then "Part of a thread? Fetch the author's replies to this post. It uses one more X request." and a 32 px "Fetch replies" | Out of date since 0.5.0 (threads are free through FxTwitter). Shown on articles and on posts that aren't replies to anything. Pasting a known thread link gives one post and this line; the hero has no thread option |
+| View switcher | Tabs in a 40 px tray, 32 px tabs: "Reading view", "Markdown", "JSON" | A third control style (tray tabs) after two button styles. "Reading view" is a mode name, not a thing |
+| Article title | 17 px weight 500 grey, a `<p>` | Not a heading; quieter than the receipt rows above it |
+| Article body | Paragraphs at about 13 to 15 px, full card width (about 180 characters a line) | Too small and far too wide for reading. Twice the comfortable measure |
+| Article headings | `<p class="articleHeading">` | No outline: no `h2`/`h3`, no ids, nothing for a table of contents or a screen reader |
+| Author code blocks | Cream box, body font, with the literal ` ``` ` fence lines shown | Reads as broken. The fences are part of the source Markdown (keep them in the output) but the reader should show code as code: mono, no fence lines, a copy button |
+| Images | Full width, no height limit, caption "Image, no alt text · Open" | A tall screenshot fills the screen. The caption repeats on every image |
+| "Read more" clamp | Articles clamp at 14 lines, posts at 8 | Cuts an embedded image in half. Expanded, the article card is 14,053 px tall with no way to navigate it |
+| Quoted article (A05) | Bordered box with a cream inner box | A box in a box in a card. Fine for a short quote; heavy for a long one |
+| Unavailable (E01) | Badge, "Example post", danger alert | Reasonable. The badge sits before the origin, unlike the other states |
+| Phone (390) | One column, buttons wrap, cookie banner over the actions on first visit | Wrapping buttons; banner placement |
+
+What "chaotic" comes from, in one line: four different control styles (black button, outlined buttons, a small outlined
+button, tray tabs), three dividers, a legend, up to six loud rows, then the content at a smaller size than all of
+them, all at 1,100 px.
+
+## Convert and scroll
+
+`submit()` scrolls the result region into view before the result exists. In the founder's run (Chrome, dark) the page
+stayed at the hero with the result just below the fold. In a headless run the page jumped to a blank viewport with
+the skeleton at the bottom, then landed correctly when the result arrived. Cause not established. Diagnose first.
+
+## Scenarios the design has to hold
+
+Kinds: single short post; long post (P02); post with media (photos, video, GIF); post quoting a post (P05); post
+quoting an article (A05); article with cover, headings, lists, code, images (live article, A01); thread of 2 to 5;
+thread of 12+ (live thread); thread with a gap (T31); thread search failed (I01); reply to another account.
+
+Statuses: complete, partial, unknown ("Not verified"), unavailable (E01, deleted, protected, rate limited, X error,
+with "Try again" when transient), user supplied. Origins: example post, live through FxTwitter, live from X, from a
+recording. Other states: loading, live off, budget used, rate limited, server error, bad link (error under the field).
+
+Widths and themes: 1440, 1024, 768, 390, 320; light and dark; reduced motion; keyboard only; screen reader order.
 
 ## Direction
 
-Treat an article, or a thread of more than a few posts, as a document. A single short post keeps today's compact card.
-
-- **Order:** author header with the status pill, then a short receipt, then the document. The receipt becomes a
-  compact list (14 px titles, 13 px detail) or one summary line with the detail on demand, held to the reading width.
-- **One action bar, sticky at the top of the document while it scrolls:** Copy for your agent, Download .md,
-  Download .json, plus "Copy agent link" (the link-swap URL, `threadreceipt.com/<handle>/status/<id>`, which any
-  agent can fetch as Markdown). Give each a short confirmation (a toast or inline state), and after a copy say where
-  to paste it.
-- **The document:** a column of about 68ch. Article headings become real `h2`/`h3` with ids. Figures get a max height
-  and keep their alt text caption. No clamp for articles; the page is the reader.
-- **Navigation:** on wide screens, Arc Pro `toc-progress` in a sticky aside, built from the article's headings, only
-  when there are four or more (its own guidance). This article has about 25 (its Markdown has 25 `#`/`##` lines), so
-  it qualifies; keep to two levels. On phones, put it above the document or in a sheet. Threads can use
-  the same aside with one entry per post or per chunk.
-- **Markdown and JSON stay as tabs** (or a segmented control) beside the reader view, not ahead of it.
-- **Scroll:** don't move the page on submit. Show the loading state directly under the field, then scroll to the
-  result header once it arrives (respecting reduced motion), with focus moved as it is now.
+- **Two layouts by length.** A short post keeps a compact card. An article, a long post or a thread of more than a few
+  posts becomes a document: the page is the reader, with no clamp.
+- **Order:** author header with status, then one quiet receipt, then the content. The receipt is a compact list
+  (13 to 14 px titles, detail in muted text) or a one-line summary that opens to the detail. Merge rows about the same
+  thing. No legend line.
+- **One action bar,** sticky at the top of the document once it scrolls: a primary "Copy for your agent", then
+  quieter ".md", ".json" (icon plus label, or a split button), and "Copy agent link" (the link-swap URL
+  `threadreceipt.com/<handle>/status/<id>`, which any agent fetches as Markdown). Each action confirms. After a copy,
+  say where to paste it.
+- **Reading column** about 68ch, body at the reading size of the type scale. Article headings become `h2`/`h3` with ids.
+  Author code renders in Arc `code-block` (mono, copy, no fence lines in view; the Markdown output keeps them). Images
+  get a max height and open full size; the caption shows alt text when there is any and stays quiet when not.
+- **Navigation:** Arc Pro `toc-progress` in a sticky aside on wide screens when there are four or more headings; above
+  the document or in a sheet on phones. For a long thread, one entry per post.
+- **Markdown and JSON** stay available as views of the same result, placed so they don't compete with reading.
+- **Threads:** decide whether a pasted link should read the whole thread by default now that it is free, or offer it
+  in the hero. Fix or remove the stale "one more X request" line either way.
+- **Scroll:** don't move the page on submit; bring the result header into view when it arrives.
 
 ## Arc components
 
-- **Pro `toc-progress`: use it.** It fits: long article, real headings, scroll position, time left.
-- **`rich-text-editor` (free, not Pro): don't use it, even read-only.** It takes Markdown or HTML and renders it, so
-  author text that looks like Markdown would become headings and links, which breaks the rule that post text is never
-  rendered as Markdown. It also has no images. If its typography is the appeal, copy the reading styles into the
-  document column.
-- **Pro `card-to-article`: worth a prototype.** A compact result card that opens into the full article with one morph
-  and drags back down is close to "pull it up as a reader". Weigh it against a plain full-page document.
-- Search Arc for a reader, prose or article block before writing one by hand (the Arc MCP `search_components`).
-- Free components already in `components/arc` cover the rest (tabs, segmented control, copy button, code block, JSON
-  viewer, badge, alert).
+- **Pro `toc-progress`: use it.** This article has about 25 headings; keep to two levels.
+- **Pro `card-to-article`: prototype it** against a plain full-page document. A compact result card that opens into the
+  full article is close to "pull it up as a reader".
+- **Free `rich-text-editor`: don't use it, even read-only.** It parses Markdown and HTML, so author text that looks like
+  Markdown would become headings and links. That breaks the rule that post text is never rendered as Markdown. It
+  also has no images.
+- Free components already installed: alert, avatar, badge, button, checkbox, chip-group, code-block (local change:
+  no highlighting for text and Markdown), copy-button, empty-state, expandable-text, input, json-viewer,
+  segmented-control, skeleton, tabs, text-shimmer, theme-switch.
 
 **Pro licence.** Arc's licence (uiarc.dev/license, updated 2026-11-23) allows Pro source in an open-source end
-product published on GitHub, as long as the project is not a UI kit, each Pro file keeps the Arc Pro notice, and the
-project notes those files are not covered by its own licence. So, before the first Pro file is committed: list it in
-`THIRD_PARTY_NOTICES.md`, exclude it from MIT in `LICENSE`/README, keep the notice header in the file, and install it
-through the registry with `ARC_PRO_TOKEN` in the environment (never in a file or log).
+product on GitHub, provided the project is not a UI kit, each Pro file keeps the Arc Pro notice, and the project says
+those files are not covered by its own licence. Before the first Pro file is committed: list it in
+`THIRD_PARTY_NOTICES.md`, exclude it from MIT in `LICENSE` and the README, keep the notice in the file, and install it
+through the registry with `ARC_PRO_TOKEN` in the environment (never in a file, log or prompt).
 
 ## Agents and crawlers
 
-What works now: `/index.md`, `/llms.txt`, `/api/mcp` and the link swap, which returns `text/markdown` for any client.
-`robots.txt` keeps `/*/status/` out of search indexes on purpose (each hit is a live conversion), and lets user-driven
-agents (Claude-User, ChatGPT-User, Perplexity-User) in.
+Works now: `/index.md`, `/llms.txt`, `/api/mcp`, and the link swap, which returns `text/markdown` to every client.
+`robots.txt` keeps `/*/status/` out of search on purpose (each hit is a live conversion) and lets user-driven agents
+(Claude-User, ChatGPT-User, Perplexity-User) in.
 
-To decide in the redesign:
-
-- Whether a browser opening a link-swap URL should get an HTML reader page (content negotiation on `Accept`) with a
-  `<link rel="alternate" type="text/markdown">`, while agents keep Markdown. Check first which `Accept` header agent
-  fetchers send; Claude Code's fetch tool already did badly with link-swap links (docs/reach-eval.md), so don't make
-  that worse.
-- Whether a result gets a shareable URL (`/?url=…`) so a person can send it on. Any such page stays `noindex`.
-- The result view itself: real headings, `lang`, alt text and landmarks, so an agent driving a browser reads it in
-  order.
+To decide: whether a browser opening a link-swap URL gets an HTML reader page (content negotiation on `Accept`, with
+`<link rel="alternate" type="text/markdown">`, `noindex`) while agents keep Markdown. Check first which `Accept`
+headers agent fetchers send; Claude Code's fetch tool already does badly with link-swap links (`docs/reach-eval.md`).
+Whether a result gets a shareable URL. The result view itself needs real headings, landmarks and alt text, so an
+agent driving a browser reads it in order.
 
 ## Done when
 
-- At 1440 and 390 px, for the article above, a short post, a 12-post thread and an unavailable post: screenshots in
-  `artifacts/screens/web/`, light and dark.
-- The receipt and the document hold to the reading width; the receipt has no contradicting rows.
+- Screenshots for every scenario above at 1440 and 390, light and dark, in `artifacts/screens/web/`.
+- The receipt and the reading column hold to the reading width; no contradicting rows; one control style per job.
 - Convert never shows an empty viewport; the result header lands in view when it arrives.
-- `pnpm e2e` and `test/parity.test.ts` pass; e2e covers the action bar, the agent link and the TOC jump.
-- A fresh design review (gstack `design-review`) with no access to the builder's context.
+- `pnpm check` and `pnpm e2e` pass, including `test/parity.test.ts`; e2e covers the action bar, the agent link, the
+  table of contents jump and the code block copy.
+- A fresh design review (gstack `design-review`) with no access to the builder's context, and the founder's approval
+  on screenshots before any push.
