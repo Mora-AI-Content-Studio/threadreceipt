@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Local MCP server over stdio: one read tool, `read_post`, the same tool as the site's /api/mcp. It goes through
 // ingest() and render() like the CLI, so there is no second conversion path. Posts are read through FxTwitter, free
-// and keyless; an X token, when set (the plugin fills it from an optional masked setting), adds the official API as
-// the fallback and for threads (ADR 0010). The token goes only to api.x.com and is never echoed.
+// and keyless, threads included; an X token, when set (the plugin fills it from an optional masked setting), adds the
+// official API as the fallback (ADR 0010, 0011). The token goes only to api.x.com and is never echoed.
 //
 //   stdin (one JSON-RPC message per line) ─▶ initialize | tools/list | tools/call | ping ─▶ stdout (one per line)
 //

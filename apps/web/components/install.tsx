@@ -38,7 +38,7 @@ function ways(mcpUrl: string): Way[] {
       lead: 'Markdown or JSON on stdout, with an exit code for each status.',
       code: 'npx threadreceipt https://x.com/user/status/123',
       file: 'Terminal',
-      note: 'Node 22.12 or later. No X account needed; set X_BEARER_TOKEN to your own X API token for --thread.',
+      note: 'Node 22.12 or later. No X account needed, threads included; X_BEARER_TOKEN adds the official X API as the fallback.',
     },
     {
       id: 'mcp',

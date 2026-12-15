@@ -144,6 +144,64 @@ function toUser(a: Obj): ApiUser[] {
   return id && ID.test(id) ? [{ id, name: str(a.name), username: str(a.screen_name) }] : []
 }
 
+export type FxThread =
+  | { ok: true; posts: ApiPost[]; users: ApiUser[]; included: ApiPost[]; media: ApiMedia[] }
+  | { ok: false }
+
+/** A reply to an account FxTwitter gave no post of: never an author id, so the walk reads it as another account. */
+const OTHER_ACCOUNT = '0'
+
+/**
+ * FxTwitter's unrolled thread (`/2/thread/{id}`, ADR 0011) for the post `id` by `authorId`. Untrusted: anything that
+ * doesn't check out is "no thread", never a shorter one. Returns the author's posts in FxTwitter's order with reply
+ * edges decided by id first; quoted posts go to `included` only. Tombstones and entries that don't map are left out,
+ * so a post that replies to one shows a missing parent (a gap) in the walk.
+ */
+export function fromFxThread(status: number, body: unknown, id: string, authorId: string, max: number): FxThread {
+  const b = obj(body)
+  if (status !== 200 || num(b.code) !== 200 || str(obj(b.status).id) !== id || !Array.isArray(b.thread)) {
+    return { ok: false }
+  }
+  type Mapped = { post: ApiPost; replying: Obj | null; handle: string | undefined }
+  const seen = new Set<string>()
+  const mapped: Mapped[] = []
+  const users: ApiUser[] = []
+  const included: ApiPost[] = []
+  const media: ApiMedia[] = []
+  for (const raw of b.thread.slice(0, max)) {
+    const e = obj(raw)
+    const eid = str(e.id)
+    if (e.type === 'tombstone' || !eid || !ID.test(eid) || seen.has(eid)) continue
+    seen.add(eid)
+    const one = fromFx(200, { code: 200, status: e }, eid)
+    if (!one.ok) continue
+    users.push(...one.users)
+    included.push(...one.posts)
+    media.push(...one.media)
+    const replying = e.replying_to && typeof e.replying_to === 'object' ? obj(e.replying_to) : null
+    mapped.push({ post: one.post, replying, handle: str(obj(e.author).screen_name) })
+  }
+  const linked = mapped.find((m) => m.post.id === id)
+  if (!linked || linked.post.author_id !== authorId) return { ok: false }
+  const authorOf = new Map(mapped.map((m) => [m.post.id, m.post.author_id]))
+  const own = mapped.filter((m) => m.post.author_id === authorId)
+  const held = new Set(own.map((m) => m.post.id))
+  const posts = own.map(({ post, replying, handle }, i): ApiPost => {
+    const { referenced_posts: refs, in_reply_to_user_id: _ignored, ...rest } = post
+    const quotes = (refs ?? []).filter((r) => r.type === 'quoted')
+    const parent = replying ? (str(replying.status) ?? str(replying.post)) : undefined
+    const base: ApiPost = quotes.length ? { ...rest, referenced_posts: quotes } : rest
+    // No reference: the start only on the author's first entry; later, an edge that can't be read (ADR 0011 point 3).
+    if (!replying || !parent || !ID.test(parent)) return i === 0 ? base : { ...base, in_reply_to_user_id: authorId }
+    const edge = { referenced_posts: [...quotes, { type: 'replied_to' as const, id: parent }] }
+    const sameName = str(replying.screen_name)?.toLowerCase() === handle?.toLowerCase()
+    if (held.has(parent) || sameName) return { ...base, ...edge, in_reply_to_user_id: authorId }
+    const other = authorOf.get(parent)
+    return { ...base, ...edge, in_reply_to_user_id: other && other !== authorId ? other : OTHER_ACCOUNT }
+  })
+  return { ok: true, posts, users, included, media }
+}
+
 /** One FxTwitter response for post `id`. A repost resolves to the original, which is shown with a hint. */
 export function fromFx(status: number, body: unknown, id: string): FxFetched {
   const b = obj(body)

@@ -11,13 +11,26 @@ import { fixturesDir, loadRecording, manifest, NOW } from './helpers.ts'
 
 const isFx = (rec: Recording) => Object.values(rec.lookups).some((r) => r.shape === 'fxtwitter')
 
-/** A stand-in for api.fxtwitter.com that answers /2/status/{id} from the recording and records every header sent. */
+/**
+ * A stand-in for api.fxtwitter.com that answers /2/status/{id} from the recording's lookups and /2/thread/{id} from its
+ * conversation, only for the id that thread is about (so a thread asked for by the wrong id is a 404), and records
+ * every header sent.
+ */
 function fxStandIn(rec: Recording) {
   const seen: Headers[] = []
+  const notFound = { status: 404, body: { code: 404, message: 'NOT_FOUND' } }
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     seen.push(new Headers(init?.headers))
-    const id = new URL(String(input)).pathname.match(/^\/2\/status\/(\d+)$/)?.[1] ?? ''
-    const r = rec.lookups[id] ?? { status: 404, body: { code: 404, message: 'NOT_FOUND' } }
+    const path = new URL(String(input)).pathname
+    const statusId = path.match(/^\/2\/status\/(\d+)$/)?.[1]
+    const threadId = path.match(/^\/2\/thread\/(\d+)$/)?.[1]
+    const conv = Array.isArray(rec.conversation) ? undefined : rec.conversation
+    const about = (conv?.body as { status?: { id?: string } } | null)?.status?.id
+    const r = statusId
+      ? (rec.lookups[statusId] ?? notFound)
+      : threadId && conv?.shape === 'fxtwitter' && about === threadId
+        ? conv
+        : notFound
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } })
   }) as typeof globalThis.fetch
   return { fetch, seen }

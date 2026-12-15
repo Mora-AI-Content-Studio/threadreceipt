@@ -496,6 +496,66 @@ const not12OtherConv = { ...t12, conversation_id: id(30) }
 const users = { users: [ada, ben] }
 const one = (p: unknown) => ok(p, users)
 
+// FxTwitter threads (api.fxtwitter.com/2/thread/{id}, ADR 0011), shaped like the capture of 2026-12-14: the linked
+// status, the author's chain oldest first (each entry an FxTwitter status), and the author. Ids in their own range.
+const tid = (n: number) => `2061000000000000${String(n).padStart(3, '0')}`
+const fxReply = (to: User, post: string) => ({ screen_name: to.username, post })
+const fxThread = (status: unknown, thread: unknown, author: User = ada): Response => ({
+  status: 200,
+  body: { code: 200, status, thread, author: fxAuthor(author) },
+  shape: 'fxtwitter',
+})
+const fxTomb = (i: string) => ({ type: 'tombstone', id: i })
+// A plain chain by Ada: tid(n) for each n, each replying to the one before.
+const fxChain = (ns: number[], text = (n: number) => `Thread post ${n}.`) =>
+  ns.map((n, i) =>
+    fxStatus({
+      id: tid(n),
+      author: ada,
+      text: text(n),
+      ...(i > 0 ? { replyingTo: fxReply(ada, tid(ns[i - 1] as number)) } : {}),
+    }),
+  )
+const FX_THREAD = ['third_party_unverified', 'thread_unrolled_by_third_party']
+const fxCase = (
+  n: string,
+  covers: string,
+  link: number,
+  thread: unknown[],
+  expect: Case['expect'],
+  extra: Partial<Case> = {},
+): Case => {
+  const focal =
+    thread.find((e) => (e as { id?: string }).id === tid(link)) ??
+    fxStatus({ id: tid(link), author: ada, text: `Thread post ${link}.` })
+  return {
+    id: n,
+    scope: 'thread',
+    split: 'dev',
+    covers: `FxTwitter thread: ${covers}`,
+    url: url(ada, tid(link)),
+    shapeVerified: false,
+    recording: { lookups: { [tid(link)]: fxOk(focal) }, conversation: fxThread(focal, thread) },
+    expect: { hints: ['edits_not_checked'], ...expect },
+    ...extra,
+  }
+}
+// The official API's view of the same three-post thread, for the fallback cases.
+const xThread = [1, 2, 3].map((n) =>
+  post({
+    id: tid(100 + n),
+    author: ada,
+    createdAt: `2026-11-20T10:0${n}:00.000Z`,
+    conversationId: tid(101),
+    text: `Official post ${n}.`,
+    ...(n > 1 ? { refs: [{ type: 'replied_to', id: tid(100 + n - 1) }], replyToUser: ada } : {}),
+  }),
+)
+const xFallback: Recording = {
+  lookups: { [tid(101)]: ok(xThread[0], { users: [ada] }) },
+  conversation: search([xThread[2], xThread[1]]),
+}
+
 const cases: Case[] = [
   {
     id: 'P01',
@@ -1779,6 +1839,224 @@ const cases: Case[] = [
       },
     },
     expect: { status: 'partial', reasons: ['media_linked'], items: [id(72)] },
+  },
+  fxCase('F11', 'a whole thread from its first post, with no X token', 1, fxChain([1, 2, 3, 4]), {
+    status: 'unknown',
+    reasons: FX_THREAD,
+    items: [tid(1), tid(2), tid(3), tid(4)],
+  }),
+  fxCase('F12', 'a link to a middle post returns the whole chain, oldest first', 13, fxChain([11, 12, 13, 14]), {
+    status: 'unknown',
+    reasons: FX_THREAD,
+    items: [tid(11), tid(12), tid(13), tid(14)],
+  }),
+  fxCase(
+    'F13',
+    "a thread under another account's post: that account's post is not shown and is not a gap",
+    22,
+    [
+      fxStatus({ id: tid(20), author: ben, text: 'A question from Ben.' }),
+      fxStatus({ id: tid(21), author: ada, text: 'Ada answers, part 1.', replyingTo: fxReply(ben, tid(20)) }),
+      fxStatus({ id: tid(22), author: ada, text: 'Ada answers, part 2.', replyingTo: fxReply(ada, tid(21)) }),
+      fxStatus({ id: tid(23), author: ada, text: 'Ada answers, part 3.', replyingTo: fxReply(ada, tid(22)) }),
+    ],
+    { status: 'unknown', reasons: FX_THREAD, items: [tid(21), tid(22), tid(23)] },
+  ),
+  fxCase(
+    'F14',
+    'the author renamed their handle: a reply to a held post is placed by id, not by screen name',
+    32,
+    [
+      fxStatus({ id: tid(31), author: ada, text: 'Before the rename.' }),
+      fxStatus({
+        id: tid(32),
+        author: ada,
+        text: 'Still the same thread.',
+        replyingTo: { screen_name: 'ada_old_name', post: tid(31) },
+      }),
+      fxStatus({ id: tid(33), author: ada, text: 'And the end.', replyingTo: fxReply(ada, tid(32)) }),
+    ],
+    { status: 'unknown', reasons: FX_THREAD, items: [tid(31), tid(32), tid(33)] },
+  ),
+  fxCase(
+    'F15',
+    "a later post with no reply reference is shown, and the thread says its start can't be read",
+    42,
+    [
+      fxStatus({ id: tid(41), author: ada, text: 'Part one.' }),
+      fxStatus({ id: tid(42), author: ada, text: 'Part two.', replyingTo: fxReply(ada, tid(41)) }),
+      fxStatus({ id: tid(43), author: ada, text: 'Part three, reference lost.' }),
+      fxStatus({ id: tid(44), author: ada, text: 'Part four.', replyingTo: fxReply(ada, tid(43)) }),
+    ],
+    {
+      status: 'unknown',
+      reasons: [...FX_THREAD, 'thread_start_unknown'],
+      items: [tid(41), tid(42), tid(43), tid(44)],
+    },
+  ),
+  {
+    id: 'F16',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'FxTwitter thread: a repost link reads the thread of the original post, by its own id',
+    url: url(ben, tid(59)),
+    shapeVerified: false,
+    recording: {
+      lookups: {
+        [tid(59)]: fxOk(fxStatus({ id: tid(51), author: ada, text: 'Thread post 51.', repostedBy: ben })),
+      },
+      conversation: fxThread(fxChain([51, 52])[0], fxChain([51, 52])),
+    },
+    expect: {
+      status: 'unknown',
+      reasons: FX_THREAD,
+      items: [tid(51), tid(52)],
+      hints: ['edits_not_checked', 'repost_original_shown'],
+    },
+  },
+  fxCase(
+    'F17',
+    'the linked post is missing from the returned thread, so the thread is not used',
+    62,
+    fxChain([61, 63]),
+    { status: 'unknown', reasons: ['third_party_unverified', 'thread_needs_x_token'], items: [tid(62)] },
+  ),
+  {
+    ...fxCase('F18', 'the returned status is another post, so the thread is not used', 71, fxChain([71, 72]), {
+      status: 'unknown',
+      reasons: ['third_party_unverified', 'thread_needs_x_token'],
+      items: [tid(71)],
+    }),
+    recording: {
+      lookups: { [tid(71)]: fxOk(fxChain([71, 72])[0]) },
+      conversation: fxThread(fxChain([71, 72])[1], fxChain([71, 72])),
+    },
+  },
+  {
+    ...fxCase('F19', 'no thread (thread: null with code 200) and no X token', 81, [], {
+      status: 'unknown',
+      reasons: ['third_party_unverified', 'thread_needs_x_token'],
+      items: [tid(81)],
+    }),
+    recording: {
+      lookups: { [tid(81)]: fxOk(fxChain([81])[0]) },
+      conversation: fxThread(fxChain([81])[0], null),
+    },
+  },
+  {
+    id: 'F20',
+    scope: 'thread',
+    split: 'dev',
+    covers: 'FxTwitter thread: no thread from FxTwitter, so with a token the official search reads it',
+    url: url(ada, tid(101)),
+    shapeVerified: false,
+    recording: {
+      lookups: { [tid(101)]: fxOk(fxStatus({ id: tid(101), author: ada, text: 'Official post 1.' })) },
+      conversation: fxThread(fxStatus({ id: tid(101), author: ada, text: 'Official post 1.' }), null),
+    },
+    fallback: xFallback,
+    expect: { status: 'unknown', reasons: ['thread_tail_unverified'], items: [tid(101), tid(102), tid(103)] },
+  },
+  fxCase('F21', 'an empty thread list is not used', 91, [], {
+    status: 'unknown',
+    reasons: ['third_party_unverified', 'thread_needs_x_token'],
+    items: [tid(91)],
+  }),
+  fxCase(
+    'F22',
+    'a post listed twice is shown once',
+    111,
+    [...fxChain([111, 112]), fxChain([111, 112])[1], ...fxChain([112, 113]).slice(1)],
+    { status: 'unknown', reasons: FX_THREAD, items: [tid(111), tid(112), tid(113)] },
+  ),
+  fxCase(
+    'F23',
+    'a deleted post the next one replies to is a gap; the posts on both sides are shown',
+    123,
+    [
+      ...fxChain([121]),
+      fxTomb(tid(122)),
+      fxStatus({ id: tid(123), author: ada, text: 'After the deleted one.', replyingTo: fxReply(ada, tid(122)) }),
+      fxStatus({ id: tid(124), author: ada, text: 'The last one.', replyingTo: fxReply(ada, tid(123)) }),
+    ],
+    { status: 'partial', reasons: [...FX_THREAD, 'thread_gap'], items: [tid(121), tid(123), tid(124)] },
+  ),
+  fxCase(
+    'F24',
+    "a deleted reply nothing points at (perhaps another account's) is not a gap",
+    131,
+    [...fxChain([131]), fxTomb(tid(139)), ...fxChain([131, 132]).slice(1)],
+    { status: 'unknown', reasons: FX_THREAD, items: [tid(131), tid(132)] },
+  ),
+  fxCase(
+    'F25',
+    'a middle post FxTwitter dropped: a gap, and the posts after it are still shown',
+    142,
+    [
+      ...fxChain([141, 142]),
+      fxStatus({ id: tid(144), author: ada, text: 'After the dropped one.', replyingTo: fxReply(ada, tid(143)) }),
+      fxStatus({ id: tid(145), author: ada, text: 'The last one.', replyingTo: fxReply(ada, tid(144)) }),
+    ],
+    {
+      status: 'partial',
+      reasons: [...FX_THREAD, 'thread_gap'],
+      items: [tid(141), tid(142), tid(144), tid(145)],
+    },
+  ),
+  fxCase(
+    'F26',
+    'the start was cut off: the first post returned replies to one that is not there',
+    154,
+    [
+      fxStatus({ id: tid(153), author: ada, text: 'Part three.', replyingTo: fxReply(ada, tid(152)) }),
+      fxStatus({ id: tid(154), author: ada, text: 'Part four.', replyingTo: fxReply(ada, tid(153)) }),
+    ],
+    { status: 'partial', reasons: [...FX_THREAD, 'thread_gap'], items: [tid(153), tid(154)] },
+  ),
+  fxCase(
+    'F27',
+    "two posts that reply to each other: the loop is broken and the start can't be read",
+    161,
+    [
+      fxStatus({ id: tid(161), author: ada, text: 'Loop A.', replyingTo: fxReply(ada, tid(162)) }),
+      fxStatus({ id: tid(162), author: ada, text: 'Loop B.', replyingTo: fxReply(ada, tid(161)) }),
+    ],
+    { status: 'unknown', reasons: [...FX_THREAD, 'thread_start_unknown'], items: [tid(162), tid(161)] },
+  ),
+  fxCase(
+    'F28',
+    "a quote of another account's post and a deleted quote inside the thread stay quotes, not thread posts",
+    171,
+    [
+      fxStatus({
+        id: tid(171),
+        author: ada,
+        text: 'Quoting Ben.',
+        quote: fxStatus({ id: tid(179), author: ben, text: "Ben's post." }),
+      }),
+      fxStatus({
+        id: tid(172),
+        author: ada,
+        text: 'Quoting something deleted.',
+        replyingTo: fxReply(ada, tid(171)),
+        quote: fxTomb(tid(178)),
+      }),
+    ],
+    { status: 'partial', reasons: [...FX_THREAD, 'quoted_post_unavailable'], items: [tid(171), tid(172)] },
+  ),
+  {
+    ...fxCase(
+      'F29',
+      'with a token, a thread FxTwitter returned with a gap is used as it is (no fallback)',
+      182,
+      [
+        ...fxChain([181, 182]),
+        fxStatus({ id: tid(184), author: ada, text: 'After a gap.', replyingTo: fxReply(ada, tid(183)) }),
+      ],
+      { status: 'partial', reasons: [...FX_THREAD, 'thread_gap'], items: [tid(181), tid(182), tid(184)] },
+    ),
+    split: 'heldout',
+    fallback: xFallback,
   },
 ]
 

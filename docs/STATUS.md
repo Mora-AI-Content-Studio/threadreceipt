@@ -2,6 +2,15 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**Keyless threads, 2026-12-14 (ADR 0011; committed locally, not pushed or released).** Threads read through
+FxTwitter's unrolled thread with no X token; X search is the fallback. Design reviewed by a fresh Opus reviewer
+(approve with changes, all taken). Fixtures F11 to F29 written first; `pnpm check` exits 0 (692 tests, eval:offline,
+bundle current). Live, free, no token, built plugin command: the live-audit threads T1, T2, M1 and M2 come back with
+the same posts in thread order as the saved official responses (12, 5, 5, 5; two FxTwitter requests each), `partial`
+(`third_party_unverified`, `media_linked`, `thread_unrolled_by_third_party`). The site reads through FxTwitter alone
+when the budget is spent. Next: a fresh review of the diff, then the founder's go to push (production) and release
+(npm 0.5.0, plugin 0.4.0).
+
 **Released 2026-12-14.** Pushed to main (CI `check` green, production took the build); npm `threadreceipt` 0.4.0
 published by tag `v0.4.0` with provenance (sigstore log 4390095495), `npx threadreceipt@0.4.0 --help` shows
 `--source`. Plugin 0.3.0. Production check, free: the founder's link through `/api/mcp` returns `retrieved_from:

@@ -19,15 +19,16 @@ You need Node 22.12 or later. No X account or token is needed:
 npx threadreceipt https://x.com/user/status/123
 ```
 
-Without a token, posts and articles are read through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a free
-open-source reader of X, and each result says so. For threads, and to check with X itself when FxTwitter can't find
-a post, add an official X API bearer token (create an app at [console.x.com](https://console.x.com); X bills your
-account per request on its pay-per-use plan):
+Without a token, posts, articles and threads are read through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a
+free open-source reader of X, and each result says so:
 
 ```bash
-export X_BEARER_TOKEN=...
 npx threadreceipt https://x.com/user/status/123 --thread
 ```
+
+To check with X itself when FxTwitter can't find a post or return a thread, add an official X API bearer token
+(create an app at [console.x.com](https://console.x.com); X bills your account per request on its pay-per-use plan):
+`export X_BEARER_TOKEN=...`.
 
 `--source x` uses only the official API; `--source fxtwitter` never calls X. Or try it on the website,
 [threadreceipt.com](https://threadreceipt.com).
@@ -122,7 +123,7 @@ Other clients that take a server URL:
 
 ```bash
 claude mcp add threadreceipt -- npx -y -p threadreceipt threadreceipt-mcp
-# or, with your token for threads:
+# or, with your token as the fallback:
 claude mcp add threadreceipt -e X_BEARER_TOKEN=... -- npx -y -p threadreceipt threadreceipt-mcp
 ```
 
@@ -186,7 +187,7 @@ should redirect there.
 | `quota_exhausted` or `rate_limited` | Your X credits or rate limit ran out. Wait, or add credits. |
 | `not_authorized` | The post is from a protected account; the API can't read it. |
 | `not_found_unconfirmed` | FxTwitter couldn't find the post: deleted, protected or age-restricted, or FxTwitter failed. With `X_BEARER_TOKEN` set, X is asked instead. |
-| `thread_needs_x_token` | Threads need the official API. Set `X_BEARER_TOKEN`. |
+| `thread_needs_x_token` | FxTwitter didn't return the thread. Set `X_BEARER_TOKEN` to read it through the official API. |
 | `npx: command not found: threadreceipt-mcp` | Use `npx -y -p threadreceipt threadreceipt-mcp` (the package name differs from the command), version 0.2.0 or later. |
 | The hosted server or link swap says the budget is used up | The site's shared X budget is spent for the day or month. Use the local server or the command line with your own token. |
 

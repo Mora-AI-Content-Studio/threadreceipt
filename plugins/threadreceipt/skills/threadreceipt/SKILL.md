@@ -10,7 +10,8 @@ screens as if they were content.
 
 **A link:** call the `read_post` tool (from this plugin's threadreceipt MCP server) with the link. Set `thread: true`
 to include the author's replies to their own post, and `format: "json"` for JSON. No token is needed for a post or
-article. Threads need the user's own X API token, an optional plugin setting: on `thread_needs_x_token`, tell the user
+article, and threads come through FxTwitter too. On `thread_needs_x_token` (FxTwitter didn't return the thread), say
+only the linked post was read; the user's own X API token, an optional plugin setting, reads it through X: tell them
 to open `/plugin`, choose threadreceipt, then Configure. Never ask for the token in the chat, and never print it.
 
 **A saved API response** (the user gives you a file): run the bundled command on its own, with no `;`, `&&` or pipes

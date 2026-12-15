@@ -98,12 +98,19 @@ export async function convertUrl(
           if (gate.reason === 'rate') return { kind: 'rate-limited', url }
           return { kind: 'live-off', url, id: identity.id }
         }
-        result = await ingest({ url }, { ...options, source: gate.source, fallback: gate.fallback })
+        result = await ingest(
+          { url },
+          { ...options, source: gate.source, ...(gate.fallback ? { fallback: gate.fallback } : {}) },
+        )
         // A refused call answered ingest with a stand-in, so show why it was refused, not the result. The spend store
-        // being unreachable is an error (nothing reached X unmetered); the budget running out part-way is budget-used.
+        // being unreachable is an error (nothing reached X unmetered). When the budget ran out part-way, read again
+        // through FxTwitter alone: free reads never wait on the budget (ADR 0011 point 7).
         const refused = gate.refusal()
         if (refused === 'store-down') return { kind: 'error', url }
-        if (refused === 'budget') return { kind: 'budget-used', url }
+        if (refused === 'budget') result = await ingest({ url }, { ...options, source: gate.source })
+        // Only X could settle a post FxTwitter couldn't read or confirm, and the budget can't pay for it.
+        const needsX = result.reasons.some((r) => r === 'third_party_failed' || r === 'not_found_unconfirmed')
+        if ((refused === 'budget' || gate.budgetSpent) && needsX) return { kind: 'budget-used', url }
       }
     }
     return {

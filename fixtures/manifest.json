@@ -1430,6 +1430,459 @@
         ]
       },
       "recording": "recordings/V01.json"
+    },
+    {
+      "id": "F11",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a whole thread from its first post, with no X token",
+      "url": "https://x.com/ada_example/status/2061000000000000001",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000001",
+          "2061000000000000002",
+          "2061000000000000003",
+          "2061000000000000004"
+        ]
+      },
+      "recording": "recordings/F11.json"
+    },
+    {
+      "id": "F12",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a link to a middle post returns the whole chain, oldest first",
+      "url": "https://x.com/ada_example/status/2061000000000000013",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000011",
+          "2061000000000000012",
+          "2061000000000000013",
+          "2061000000000000014"
+        ]
+      },
+      "recording": "recordings/F12.json"
+    },
+    {
+      "id": "F13",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a thread under another account's post: that account's post is not shown and is not a gap",
+      "url": "https://x.com/ada_example/status/2061000000000000022",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000021",
+          "2061000000000000022",
+          "2061000000000000023"
+        ]
+      },
+      "recording": "recordings/F13.json"
+    },
+    {
+      "id": "F14",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: the author renamed their handle: a reply to a held post is placed by id, not by screen name",
+      "url": "https://x.com/ada_example/status/2061000000000000032",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000031",
+          "2061000000000000032",
+          "2061000000000000033"
+        ]
+      },
+      "recording": "recordings/F14.json"
+    },
+    {
+      "id": "F15",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a later post with no reply reference is shown, and the thread says its start can't be read",
+      "url": "https://x.com/ada_example/status/2061000000000000042",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000041",
+          "2061000000000000042",
+          "2061000000000000043",
+          "2061000000000000044"
+        ]
+      },
+      "recording": "recordings/F15.json"
+    },
+    {
+      "id": "F16",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a repost link reads the thread of the original post, by its own id",
+      "url": "https://x.com/ben_sample/status/2061000000000000059",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000051",
+          "2061000000000000052"
+        ],
+        "hints": [
+          "edits_not_checked",
+          "repost_original_shown"
+        ]
+      },
+      "recording": "recordings/F16.json"
+    },
+    {
+      "id": "F17",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: the linked post is missing from the returned thread, so the thread is not used",
+      "url": "https://x.com/ada_example/status/2061000000000000062",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_needs_x_token"
+        ],
+        "items": [
+          "2061000000000000062"
+        ]
+      },
+      "recording": "recordings/F17.json"
+    },
+    {
+      "id": "F18",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: the returned status is another post, so the thread is not used",
+      "url": "https://x.com/ada_example/status/2061000000000000071",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_needs_x_token"
+        ],
+        "items": [
+          "2061000000000000071"
+        ]
+      },
+      "recording": "recordings/F18.json"
+    },
+    {
+      "id": "F19",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: no thread (thread: null with code 200) and no X token",
+      "url": "https://x.com/ada_example/status/2061000000000000081",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_needs_x_token"
+        ],
+        "items": [
+          "2061000000000000081"
+        ]
+      },
+      "recording": "recordings/F19.json"
+    },
+    {
+      "id": "F20",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: no thread from FxTwitter, so with a token the official search reads it",
+      "url": "https://x.com/ada_example/status/2061000000000000101",
+      "shapeVerified": false,
+      "expect": {
+        "status": "unknown",
+        "reasons": [
+          "thread_tail_unverified"
+        ],
+        "items": [
+          "2061000000000000101",
+          "2061000000000000102",
+          "2061000000000000103"
+        ]
+      },
+      "recording": "recordings/F20.json",
+      "fallback": "recordings/F20.fallback.json"
+    },
+    {
+      "id": "F21",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: an empty thread list is not used",
+      "url": "https://x.com/ada_example/status/2061000000000000091",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_needs_x_token"
+        ],
+        "items": [
+          "2061000000000000091"
+        ]
+      },
+      "recording": "recordings/F21.json"
+    },
+    {
+      "id": "F22",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a post listed twice is shown once",
+      "url": "https://x.com/ada_example/status/2061000000000000111",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000111",
+          "2061000000000000112",
+          "2061000000000000113"
+        ]
+      },
+      "recording": "recordings/F22.json"
+    },
+    {
+      "id": "F23",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a deleted post the next one replies to is a gap; the posts on both sides are shown",
+      "url": "https://x.com/ada_example/status/2061000000000000123",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_gap"
+        ],
+        "items": [
+          "2061000000000000121",
+          "2061000000000000123",
+          "2061000000000000124"
+        ]
+      },
+      "recording": "recordings/F23.json"
+    },
+    {
+      "id": "F24",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a deleted reply nothing points at (perhaps another account's) is not a gap",
+      "url": "https://x.com/ada_example/status/2061000000000000131",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party"
+        ],
+        "items": [
+          "2061000000000000131",
+          "2061000000000000132"
+        ]
+      },
+      "recording": "recordings/F24.json"
+    },
+    {
+      "id": "F25",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a middle post FxTwitter dropped: a gap, and the posts after it are still shown",
+      "url": "https://x.com/ada_example/status/2061000000000000142",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_gap"
+        ],
+        "items": [
+          "2061000000000000141",
+          "2061000000000000142",
+          "2061000000000000144",
+          "2061000000000000145"
+        ]
+      },
+      "recording": "recordings/F25.json"
+    },
+    {
+      "id": "F26",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: the start was cut off: the first post returned replies to one that is not there",
+      "url": "https://x.com/ada_example/status/2061000000000000154",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_gap"
+        ],
+        "items": [
+          "2061000000000000153",
+          "2061000000000000154"
+        ]
+      },
+      "recording": "recordings/F26.json"
+    },
+    {
+      "id": "F27",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: two posts that reply to each other: the loop is broken and the start can't be read",
+      "url": "https://x.com/ada_example/status/2061000000000000161",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000162",
+          "2061000000000000161"
+        ]
+      },
+      "recording": "recordings/F27.json"
+    },
+    {
+      "id": "F28",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a quote of another account's post and a deleted quote inside the thread stay quotes, not thread posts",
+      "url": "https://x.com/ada_example/status/2061000000000000171",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "quoted_post_unavailable"
+        ],
+        "items": [
+          "2061000000000000171",
+          "2061000000000000172"
+        ]
+      },
+      "recording": "recordings/F28.json"
+    },
+    {
+      "id": "F29",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "FxTwitter thread: with a token, a thread FxTwitter returned with a gap is used as it is (no fallback)",
+      "url": "https://x.com/ada_example/status/2061000000000000182",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "partial",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_gap"
+        ],
+        "items": [
+          "2061000000000000181",
+          "2061000000000000182",
+          "2061000000000000184"
+        ]
+      },
+      "recording": "recordings/F29.json",
+      "fallback": "recordings/F29.fallback.json"
     }
   ]
 }

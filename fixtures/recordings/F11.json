@@ -1,0 +1,241 @@
+{
+  "lookups": {
+    "2061000000000000001": {
+      "status": 200,
+      "body": {
+        "code": 200,
+        "message": "OK",
+        "status": {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000001",
+          "id": "2061000000000000001",
+          "text": "Thread post 1.",
+          "raw_text": {
+            "text": "Thread post 1.",
+            "display_text_range": [
+              0,
+              14
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": null,
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        }
+      },
+      "shape": "fxtwitter"
+    }
+  },
+  "conversation": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "status": {
+        "type": "status",
+        "url": "https://x.com/ada_example/status/2061000000000000001",
+        "id": "2061000000000000001",
+        "text": "Thread post 1.",
+        "raw_text": {
+          "text": "Thread post 1.",
+          "display_text_range": [
+            0,
+            14
+          ],
+          "facets": []
+        },
+        "author": {
+          "id": "2400000000000000001",
+          "name": "Ada Example",
+          "screen_name": "ada_example",
+          "url": "https://x.com/ada_example",
+          "type": "profile"
+        },
+        "replies": 0,
+        "reposts": 0,
+        "likes": 0,
+        "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+        "created_timestamp": 1795168800,
+        "possibly_sensitive": false,
+        "is_note_tweet": false,
+        "community_note": null,
+        "lang": "en",
+        "replying_to": null,
+        "media": {},
+        "provider": "twitter",
+        "reposted_by": null
+      },
+      "thread": [
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000001",
+          "id": "2061000000000000001",
+          "text": "Thread post 1.",
+          "raw_text": {
+            "text": "Thread post 1.",
+            "display_text_range": [
+              0,
+              14
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": null,
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        },
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000002",
+          "id": "2061000000000000002",
+          "text": "Thread post 2.",
+          "raw_text": {
+            "text": "Thread post 2.",
+            "display_text_range": [
+              0,
+              14
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": {
+            "screen_name": "ada_example",
+            "post": "2061000000000000001"
+          },
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        },
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000003",
+          "id": "2061000000000000003",
+          "text": "Thread post 3.",
+          "raw_text": {
+            "text": "Thread post 3.",
+            "display_text_range": [
+              0,
+              14
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": {
+            "screen_name": "ada_example",
+            "post": "2061000000000000002"
+          },
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        },
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000004",
+          "id": "2061000000000000004",
+          "text": "Thread post 4.",
+          "raw_text": {
+            "text": "Thread post 4.",
+            "display_text_range": [
+              0,
+              14
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": {
+            "screen_name": "ada_example",
+            "post": "2061000000000000003"
+          },
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        }
+      ],
+      "author": {
+        "id": "2400000000000000001",
+        "name": "Ada Example",
+        "screen_name": "ada_example",
+        "url": "https://x.com/ada_example",
+        "type": "profile"
+      }
+    },
+    "shape": "fxtwitter"
+  }
+}

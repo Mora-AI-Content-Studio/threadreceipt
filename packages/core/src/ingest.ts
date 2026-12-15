@@ -6,9 +6,9 @@
 //   reasons ─▶ statusFor() ─▶ IngestResult
 import { type ApiMedia, type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
 import { InputError } from './errors.ts'
-import { fromFx } from './fx.ts'
+import { fromFx, fromFxThread } from './fx.ts'
 import { parseXUrl } from './identity.ts'
-import { MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES } from './limits.ts'
+import { MAX_FX_THREAD_ENTRIES, MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES } from './limits.ts'
 import { isArticle, paragraphs, repliedTo, toItem } from './posts.ts'
 import { type Hint, type Reason, statusFor } from './reasons.ts'
 import type { IngestInput, IngestOptions, IngestResult, Item, RawResponse, Scope, XSource } from './types.ts'
@@ -133,14 +133,15 @@ export async function ingest(input: IngestInput, options: IngestOptions = {}): P
   }
   if (!options.source) throw new InputError('No source. Set X_BEARER_TOKEN, or import a saved API response.')
   const { fallback } = options
-  // A thread is searched through the official API, so with a token it goes there from the start (ADR 0010).
-  if (fallback && scope === 'thread')
-    return fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now)
-  const first = await fetchAndAssemble(identity.id, identity.handle, scope, options.source, source, now)
-  // FxTwitter couldn't read it, or says not found (which it can't confirm): ask X itself when there is a token.
-  const doubtful = first.reasons.some((r) => r === 'third_party_failed' || r === 'not_found_unconfirmed')
-  if (fallback && doubtful) return fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now)
-  return first
+  // FxTwitter first for posts and threads alike (ADR 0010, 0011); the official API is the fallback.
+  const first = await fetchAndAssemble(identity.id, identity.handle, scope, options.source, source, now, !!fallback)
+  // FxTwitter couldn't read it, says not found (which it can't confirm), or returned no thread: ask X itself when
+  // there is a token. The thread signal is internal, so no FxTwitter reason reaches the X result.
+  const doubtful = first.result.reasons.some((r) => r === 'third_party_failed' || r === 'not_found_unconfirmed')
+  if (fallback && (doubtful || first.noThread)) {
+    return (await fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now, false)).result
+  }
+  return first.result
 }
 
 function safeParse(url: string) {
@@ -158,7 +159,8 @@ async function fetchAndAssemble(
   xs: XSource,
   source: IngestResult['source'],
   now: string,
-): Promise<IngestResult> {
+  hasFallback: boolean,
+): Promise<{ result: IngestResult; noThread?: boolean }> {
   const head = base(scope, now, xs.label)
   let requests = 0
   const lookup = async (postId: string) => {
@@ -168,7 +170,9 @@ async function fetchAndAssemble(
   const hints: Hint[] = []
   const done = (items: Item[], reasons: Reason[], kind: IngestResult['kind']) => {
     if (xs.trust === 'import' && items.length > 0) reasons.push('import_unverified')
-    return finish({ ...head, hints, provenance: { ...head.provenance, requests }, source, kind, items }, reasons)
+    return {
+      result: finish({ ...head, hints, provenance: { ...head.provenance, requests }, source, kind, items }, reasons),
+    }
   }
 
   const focal = await lookup(id)
@@ -212,25 +216,43 @@ async function fetchAndAssemble(
   //   walk up from F through resolved edges (looking up a missing parent, at most MAX_PARENT_LOOKUPS in all) to its
   //   top; the thread is the top and its descendants. An unresolved top is a gap. A post outside it whose own top is
   //   unresolved might belong to it, so it is reported as unplaced, never shown. Nothing is placed by guesswork.
-  // FxTwitter can't search a conversation; the thread needs the official API (a token).
-  if (focal.shape === 'fxtwitter') {
-    reasons.push('thread_needs_x_token')
-    return done([focalItem], reasons, kindOf([focalItem]))
-  }
   const author = focal.post.author_id
   const handle = focalItem.author.handle ?? urlHandle
-  const convId = focal.post.conversation_id ?? null
+  // FxTwitter: its unrolled thread for the post shown, checked and mapped in fx.ts (ADR 0011). It has no conversation
+  // id, so there are no parent lookups and no search; every author post it returned is shown (below).
+  const viaFx = focal.shape === 'fxtwitter'
+  let fxPosts: ApiPost[] | null = null
+  if (viaFx) {
+    requests++
+    const res = author ? await xs.conversation(focal.post.id, handle ?? '') : null
+    const th =
+      res && author && res.shape === 'fxtwitter'
+        ? fromFxThread(res.status, res.body, focal.post.id, author, MAX_FX_THREAD_ENTRIES)
+        : ({ ok: false } as const)
+    if (!th.ok) {
+      if (hasFallback) return { ...done([focalItem], reasons, kindOf([focalItem])), noThread: true }
+      reasons.push('thread_needs_x_token')
+      return done([focalItem], reasons, kindOf([focalItem]))
+    }
+    users.push(...th.users)
+    included.push(...th.included)
+    media.push(...th.media)
+    fxPosts = th.posts
+  }
+  const convId = viaFx ? null : (focal.post.conversation_id ?? null)
   const rootId = convId ?? focal.post.id
-  if (!author || !handle || !HANDLE.test(handle) || !ID.test(rootId)) {
+  if (!author || (!viaFx && (!handle || !HANDLE.test(handle) || !ID.test(rootId)))) {
     reasons.push('thread_conversation_unknown')
     return done([focalItem], reasons, kindOf([focalItem]))
   }
   // Without conversation_id the search can only use the linked post's id, which may not be the conversation.
-  if (!convId) reasons.push('thread_conversation_unknown')
+  if (!convId && !viaFx) reasons.push('thread_conversation_unknown')
 
   const nodes = new Map<string, ApiPost>([[focal.post.id, focal.post]])
+  // FxTwitter's own copy of the linked post carries the edge it decided by id; the shown item stays focalItem.
+  for (const p of fxPosts ?? []) nodes.set(p.id, p)
   const tried = new Set<string>([focal.post.id])
-  if (rootId !== focal.post.id) {
+  if (!viaFx && rootId !== focal.post.id) {
     tried.add(rootId)
     const r = await lookup(rootId)
     if (r.ok) {
@@ -243,10 +265,10 @@ async function fetchAndAssemble(
 
   const search = (pageToken?: string) => {
     requests++
-    return xs.conversation(rootId, handle, pageToken)
+    return xs.conversation(rootId, handle ?? '', pageToken)
   }
-  const convRes = await search()
-  const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null
+  const convRes = viaFx ? null : await search()
+  const conv = convRes?.status === 200 ? SearchBody.safeParse(convRes.body) : null
   // Full-archive search can return a next_token followed by an empty page, so a token alone doesn't mean more
   // posts: follow it, up to MAX_SEARCH_PAGES pages in all. A later page that fails leaves the rest unchecked.
   let truncated = false
@@ -277,7 +299,7 @@ async function fetchAndAssemble(
       }
     }
     if (truncated) reasons.push('thread_truncated_by_limit')
-  } else {
+  } else if (!viaFx) {
     reasons.push('thread_continuation_unverified')
   }
 
@@ -312,7 +334,7 @@ async function fetchAndAssemble(
   }
 
   // Walk up from the linked post. A cycle is broken at the edge that closes it; the start is the last new post.
-  let start = focal.post
+  let start = nodes.get(focal.post.id) as ApiPost
   let startEdge: Edge
   let broken: string | null = null
   {
@@ -385,13 +407,40 @@ async function fetchAndAssemble(
   }
   // The start's own edge: a head starts the thread. A missing parent is a gap; a reply with no reference, or a loop,
   // leaves the start unknown.
-  if (startEdge.kind === 'missing') reasons.push('thread_gap')
-  else if (startEdge.kind !== 'head') reasons.push('thread_start_unknown')
-  visit(start, startEdge.kind === 'missing' ? startEdge.parent : null)
+  const visitTop = (top: ApiPost, e: Edge) => {
+    if (e.kind === 'missing') reasons.push('thread_gap')
+    else if (e.kind !== 'head') reasons.push('thread_start_unknown')
+    visit(top, e.kind === 'missing' ? e.parent : null)
+  }
+  if (!viaFx) visitTop(start, startEdge)
+  else {
+    // Every author post FxTwitter returned is on the linked post's chain, so none is hidden: each chain the walk from
+    // the start doesn't reach is shown too, all in time order, with its own gap or unknown start (ADR 0011 point 4).
+    // A chain that starts with a reply to someone else is a separate chain (ADR 0002) and is left out.
+    const inThread = reachable(children)
+    const tops = new Map<string, { top: ApiPost; e: Edge }>([[start.id, { top: start, e: startEdge }]])
+    for (const p of nodes.values()) {
+      if (inThread.has(p.id)) continue
+      let top = p
+      const seen = new Set<string>([p.id])
+      let e = edgeOf(top)
+      while (e.kind === 'resolved' && !seen.has(e.parent)) {
+        seen.add(e.parent)
+        top = nodes.get(e.parent) as ApiPost
+        e = edgeOf(top)
+      }
+      const toOther = Boolean(top.in_reply_to_user_id && top.in_reply_to_user_id !== author)
+      if (e.kind === 'resolved') e = { kind: 'unknown' }
+      if (!(e.kind === 'head' && toOther) && !tops.has(top.id)) tops.set(top.id, { top, e })
+    }
+    for (const { top, e } of [...tops.values()].sort((a, b) => byTime(a.top, b.top))) {
+      if (!placed.has(top.id)) visitTop(top, e)
+    }
+  }
 
   // Posts left out: one whose chain tops out at a head is on another chain (out of scope). One whose chain tops out
   // at a missing or unknown parent, or a cycle, could belong to this thread: say so.
-  for (const p of nodes.values()) {
+  for (const p of viaFx ? [] : nodes.values()) {
     if (placed.has(p.id)) continue
     let top = p
     const seen = new Set<string>([p.id])
@@ -410,7 +459,8 @@ async function fetchAndAssemble(
   // Search can miss any post that nothing else points to, so a thread built from search is never complete. The
   // author's n/n marker on the last post, matching the count, rules out a missing tail but not a missed reply the
   // author added elsewhere in the thread (found by the property test, seed 13).
-  if (conv?.success && !truncated) {
+  if (viaFx) reasons.push('thread_unrolled_by_third_party')
+  else if (conv?.success && !truncated) {
     // The tail is the newest post shown, not the last one visited (a branch can be visited after it).
     const lastPost = [...placed]
       .map((id) => nodes.get(id) as ApiPost)

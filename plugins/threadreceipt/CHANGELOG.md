@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Threads work with no X token: they are read through FxTwitter (ADR 0011). The optional token is now only the
+  fallback, for a post FxTwitter can't find or a thread it can't return. The skill reads the new reason
+  `thread_unrolled_by_third_party`.
+
 ## 0.3.0 (2026-12-13)
 
 - Bundles threadreceipt 0.4.0. The X token is now optional: without it, posts and articles are read through

@@ -5636,6 +5636,83 @@ function toUser(a) {
 		username: str(a.screen_name)
 	}] : [];
 }
+/** A reply to an account FxTwitter gave no post of: never an author id, so the walk reads it as another account. */
+const OTHER_ACCOUNT = "0";
+/**
+* FxTwitter's unrolled thread (`/2/thread/{id}`, ADR 0011) for the post `id` by `authorId`. Untrusted: anything that
+* doesn't check out is "no thread", never a shorter one. Returns the author's posts in FxTwitter's order with reply
+* edges decided by id first; quoted posts go to `included` only. Tombstones and entries that don't map are left out,
+* so a post that replies to one shows a missing parent (a gap) in the walk.
+*/
+function fromFxThread(status, body, id, authorId, max) {
+	const b = obj(body);
+	if (status !== 200 || num$1(b.code) !== 200 || str(obj(b.status).id) !== id || !Array.isArray(b.thread)) return { ok: false };
+	const seen = /* @__PURE__ */ new Set();
+	const mapped = [];
+	const users = [];
+	const included = [];
+	const media = [];
+	for (const raw of b.thread.slice(0, max)) {
+		const e = obj(raw);
+		const eid = str(e.id);
+		if (e.type === "tombstone" || !eid || !ID$2.test(eid) || seen.has(eid)) continue;
+		seen.add(eid);
+		const one = fromFx(200, {
+			code: 200,
+			status: e
+		}, eid);
+		if (!one.ok) continue;
+		users.push(...one.users);
+		included.push(...one.posts);
+		media.push(...one.media);
+		const replying = e.replying_to && typeof e.replying_to === "object" ? obj(e.replying_to) : null;
+		mapped.push({
+			post: one.post,
+			replying,
+			handle: str(obj(e.author).screen_name)
+		});
+	}
+	const linked = mapped.find((m) => m.post.id === id);
+	if (!linked || linked.post.author_id !== authorId) return { ok: false };
+	const authorOf = new Map(mapped.map((m) => [m.post.id, m.post.author_id]));
+	const own = mapped.filter((m) => m.post.author_id === authorId);
+	const held = new Set(own.map((m) => m.post.id));
+	return {
+		ok: true,
+		posts: own.map(({ post, replying, handle }, i) => {
+			const { referenced_posts: refs, in_reply_to_user_id: _ignored, ...rest } = post;
+			const quotes = (refs ?? []).filter((r) => r.type === "quoted");
+			const parent = replying ? str(replying.status) ?? str(replying.post) : void 0;
+			const base = quotes.length ? {
+				...rest,
+				referenced_posts: quotes
+			} : rest;
+			if (!replying || !parent || !ID$2.test(parent)) return i === 0 ? base : {
+				...base,
+				in_reply_to_user_id: authorId
+			};
+			const edge = { referenced_posts: [...quotes, {
+				type: "replied_to",
+				id: parent
+			}] };
+			const sameName = str(replying.screen_name)?.toLowerCase() === handle?.toLowerCase();
+			if (held.has(parent) || sameName) return {
+				...base,
+				...edge,
+				in_reply_to_user_id: authorId
+			};
+			const other = authorOf.get(parent);
+			return {
+				...base,
+				...edge,
+				in_reply_to_user_id: other && other !== authorId ? other : OTHER_ACCOUNT
+			};
+		}),
+		users,
+		included,
+		media
+	};
+}
 /** One FxTwitter response for post `id`. A repost resolves to the original, which is shown with a hint. */
 function fromFx(status, body, id) {
 	const b = obj(body);
@@ -6215,7 +6292,7 @@ const REASONS = [
 	{
 		code: "thread_post_unplaced",
 		status: "unknown",
-		text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post X search didn't return, or its reply reference is missing), so it may belong to this thread."
+		text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post that wasn't returned, or its reply reference is missing), so it may belong to this thread."
 	},
 	{
 		code: "thread_branched",
@@ -6235,7 +6312,12 @@ const REASONS = [
 	{
 		code: "thread_needs_x_token",
 		status: "unknown",
-		text: "Only the linked post was read. The author's thread is searched through the official X API, which needs an X API token."
+		text: "Only the linked post was read. FxTwitter didn't return the thread; reading it through the official X API needs an X API token."
+	},
+	{
+		code: "thread_unrolled_by_third_party",
+		status: "unknown",
+		text: "The thread was put together by FxTwitter from X's conversation view. It follows one branch and can stop early or leave posts out without saying so, so posts may be missing."
 	},
 	{
 		code: "import_unverified",
@@ -6396,11 +6478,10 @@ async function ingest(input, options = {}) {
 	}, ["article_link_needs_post_url"]);
 	if (!options.source) throw new InputError("No source. Set X_BEARER_TOKEN, or import a saved API response.");
 	const { fallback } = options;
-	if (fallback && scope === "thread") return fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now);
-	const first = await fetchAndAssemble(identity.id, identity.handle, scope, options.source, source, now);
-	const doubtful = first.reasons.some((r) => r === "third_party_failed" || r === "not_found_unconfirmed");
-	if (fallback && doubtful) return fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now);
-	return first;
+	const first = await fetchAndAssemble(identity.id, identity.handle, scope, options.source, source, now, !!fallback);
+	const doubtful = first.result.reasons.some((r) => r === "third_party_failed" || r === "not_found_unconfirmed");
+	if (fallback && (doubtful || first.noThread)) return (await fetchAndAssemble(identity.id, identity.handle, scope, fallback, source, now, false)).result;
+	return first.result;
 }
 function safeParse(url) {
 	try {
@@ -6409,7 +6490,7 @@ function safeParse(url) {
 		return null;
 	}
 }
-async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
+async function fetchAndAssemble(id, urlHandle, scope, xs, source, now, hasFallback) {
 	const head = base(scope, now, xs.label);
 	let requests = 0;
 	const lookup = async (postId) => {
@@ -6419,7 +6500,7 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 	const hints = [];
 	const done = (items, reasons, kind) => {
 		if (xs.trust === "import" && items.length > 0) reasons.push("import_unverified");
-		return finish({
+		return { result: finish({
 			...head,
 			hints,
 			provenance: {
@@ -6429,7 +6510,7 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 			source,
 			kind,
 			items
-		}, reasons);
+		}, reasons) };
 	};
 	const focal = await lookup(id);
 	if (!focal.ok) return done([], [focal.reason], "post");
@@ -6459,22 +6540,38 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 		if (Boolean(focal.post.author_id) && focal.post.in_reply_to_user_id === focal.post.author_id) hints.push("in_thread");
 		return done([focalItem], reasons, kindOf([focalItem]));
 	}
-	if (focal.shape === "fxtwitter") {
-		reasons.push("thread_needs_x_token");
-		return done([focalItem], reasons, kindOf([focalItem]));
-	}
 	const author = focal.post.author_id;
 	const handle = focalItem.author.handle ?? urlHandle;
-	const convId = focal.post.conversation_id ?? null;
+	const viaFx = focal.shape === "fxtwitter";
+	let fxPosts = null;
+	if (viaFx) {
+		requests++;
+		const res = author ? await xs.conversation(focal.post.id, handle ?? "") : null;
+		const th = res && author && res.shape === "fxtwitter" ? fromFxThread(res.status, res.body, focal.post.id, author, 200) : { ok: false };
+		if (!th.ok) {
+			if (hasFallback) return {
+				...done([focalItem], reasons, kindOf([focalItem])),
+				noThread: true
+			};
+			reasons.push("thread_needs_x_token");
+			return done([focalItem], reasons, kindOf([focalItem]));
+		}
+		users.push(...th.users);
+		included.push(...th.included);
+		media.push(...th.media);
+		fxPosts = th.posts;
+	}
+	const convId = viaFx ? null : focal.post.conversation_id ?? null;
 	const rootId = convId ?? focal.post.id;
-	if (!author || !handle || !HANDLE.test(handle) || !ID.test(rootId)) {
+	if (!author || !viaFx && (!handle || !HANDLE.test(handle) || !ID.test(rootId))) {
 		reasons.push("thread_conversation_unknown");
 		return done([focalItem], reasons, kindOf([focalItem]));
 	}
-	if (!convId) reasons.push("thread_conversation_unknown");
+	if (!convId && !viaFx) reasons.push("thread_conversation_unknown");
 	const nodes = /* @__PURE__ */ new Map([[focal.post.id, focal.post]]);
+	for (const p of fxPosts ?? []) nodes.set(p.id, p);
 	const tried = /* @__PURE__ */ new Set([focal.post.id]);
-	if (rootId !== focal.post.id) {
+	if (!viaFx && rootId !== focal.post.id) {
 		tried.add(rootId);
 		const r = await lookup(rootId);
 		if (r.ok) {
@@ -6486,10 +6583,10 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 	}
 	const search = (pageToken) => {
 		requests++;
-		return xs.conversation(rootId, handle, pageToken);
+		return xs.conversation(rootId, handle ?? "", pageToken);
 	};
-	const convRes = await search();
-	const conv = convRes.status === 200 ? SearchBody.safeParse(convRes.body) : null;
+	const convRes = viaFx ? null : await search();
+	const conv = convRes?.status === 200 ? SearchBody.safeParse(convRes.body) : null;
 	let truncated = false;
 	if (conv?.success) {
 		const pages = [conv.data];
@@ -6517,7 +6614,7 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 			}
 		}
 		if (truncated) reasons.push("thread_truncated_by_limit");
-	} else reasons.push("thread_continuation_unverified");
+	} else if (!viaFx) reasons.push("thread_continuation_unverified");
 	const edgeOf = (p) => {
 		const parent = repliedTo(p);
 		const to = p.in_reply_to_user_id;
@@ -6543,7 +6640,7 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 		included.push(...r.posts);
 		nodes.set(r.post.id, r.post);
 	};
-	let start = focal.post;
+	let start = nodes.get(focal.post.id);
 	let startEdge;
 	let broken = null;
 	{
@@ -6608,10 +6705,38 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 		if (next.length > 1) reasons.push("thread_branched");
 		for (const c of next) if (!placed.has(c.id)) visit(c, null);
 	};
-	if (startEdge.kind === "missing") reasons.push("thread_gap");
-	else if (startEdge.kind !== "head") reasons.push("thread_start_unknown");
-	visit(start, startEdge.kind === "missing" ? startEdge.parent : null);
-	for (const p of nodes.values()) {
+	const visitTop = (top, e) => {
+		if (e.kind === "missing") reasons.push("thread_gap");
+		else if (e.kind !== "head") reasons.push("thread_start_unknown");
+		visit(top, e.kind === "missing" ? e.parent : null);
+	};
+	if (!viaFx) visitTop(start, startEdge);
+	else {
+		const inThread = reachable(children);
+		const tops = /* @__PURE__ */ new Map([[start.id, {
+			top: start,
+			e: startEdge
+		}]]);
+		for (const p of nodes.values()) {
+			if (inThread.has(p.id)) continue;
+			let top = p;
+			const seen = /* @__PURE__ */ new Set([p.id]);
+			let e = edgeOf(top);
+			while (e.kind === "resolved" && !seen.has(e.parent)) {
+				seen.add(e.parent);
+				top = nodes.get(e.parent);
+				e = edgeOf(top);
+			}
+			const toOther = Boolean(top.in_reply_to_user_id && top.in_reply_to_user_id !== author);
+			if (e.kind === "resolved") e = { kind: "unknown" };
+			if (!(e.kind === "head" && toOther) && !tops.has(top.id)) tops.set(top.id, {
+				top,
+				e
+			});
+		}
+		for (const { top, e } of [...tops.values()].sort((a, b) => byTime(a.top, b.top))) if (!placed.has(top.id)) visitTop(top, e);
+	}
+	for (const p of viaFx ? [] : nodes.values()) {
 		if (placed.has(p.id)) continue;
 		let top = p;
 		const seen = /* @__PURE__ */ new Set([p.id]);
@@ -6626,7 +6751,8 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now) {
 			break;
 		}
 	}
-	if (conv?.success && !truncated) {
+	if (viaFx) reasons.push("thread_unrolled_by_third_party");
+	else if (conv?.success && !truncated) {
 		const lastPost = [...placed].map((id) => nodes.get(id)).sort(byTime).at(-1);
 		const lastText = (lastPost.note_post?.text ?? lastPost.text).trim();
 		const m = END_MARKER.exec(lastText);
@@ -6797,7 +6923,8 @@ const FX_BASE = "https://api.fxtwitter.com";
 /**
 * FxTwitter (FxEmbed, MIT, https://github.com/FxEmbed/FxEmbed): a free, keyless reader of public X posts (ADR 0010).
 * It takes no token, so the X token can never reach it. Raw responses are tagged `fxtwitter`; the core maps them
-* (fx.ts). It can't search a conversation, so threads need the official API. One request per lookup; no retries.
+* (fx.ts). A thread is its unrolled thread for the post the core shows (`/2/thread/{id}`, ADR 0011), one request with
+* no pages. One request per call; no retries.
 */
 function fxTwitterSource(options = {}) {
 	let parsed;
@@ -6810,34 +6937,31 @@ function fxTwitterSource(options = {}) {
 	const local = parsed.protocol === "http:" && (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
 	if (!(parsed.pathname === "/" && !parsed.search && !parsed.hash && !parsed.username && !parsed.password) || base !== FX_BASE && !local) throw new InputError("The FxTwitter base URL must be https://api.fxtwitter.com (or a local test server).");
 	const doFetch = options.fetch ?? fetch;
+	async function get(path) {
+		try {
+			const res = await doFetch(new URL(path, base), {
+				headers: { "User-Agent": "threadreceipt (+https://github.com/Mora-AI-Content-Studio/threadreceipt)" },
+				signal: AbortSignal.timeout(TIMEOUT_MS),
+				redirect: "error"
+			});
+			return {
+				status: res.status,
+				body: await res.json().catch(() => null),
+				shape: "fxtwitter"
+			};
+		} catch {
+			return {
+				status: 599,
+				body: null,
+				shape: "fxtwitter"
+			};
+		}
+	}
 	return {
 		label: "fxtwitter",
 		trust: "live",
-		lookup: async (id) => {
-			try {
-				const res = await doFetch(new URL(`/2/status/${encodeURIComponent(id)}`, base), {
-					headers: { "User-Agent": "threadreceipt (+https://github.com/Mora-AI-Content-Studio/threadreceipt)" },
-					signal: AbortSignal.timeout(TIMEOUT_MS),
-					redirect: "error"
-				});
-				return {
-					status: res.status,
-					body: await res.json().catch(() => null),
-					shape: "fxtwitter"
-				};
-			} catch {
-				return {
-					status: 599,
-					body: null,
-					shape: "fxtwitter"
-				};
-			}
-		},
-		conversation: async () => ({
-			status: 0,
-			body: null,
-			shape: "fxtwitter"
-		})
+		lookup: (id) => get(`/2/status/${encodeURIComponent(id)}`),
+		conversation: (id) => get(`/2/thread/${encodeURIComponent(id)}`)
 	};
 }
 /**
@@ -6892,8 +7016,8 @@ function xApiSource(token, options = {}) {
 	};
 }
 /**
-* The one place a transport picks its sources (ADR 0010). `auto` (the default) reads through FxTwitter first and,
-* when an X token is set, falls back to the official API for posts FxTwitter can't confirm and for threads. `x` is
+* The one place a transport picks its sources (ADR 0010, 0011). `auto` (the default) reads through FxTwitter first
+* and, when an X token is set, falls back to the official API for posts and threads FxTwitter can't read. `x` is
 * the official API only (needs a token); `fxtwitter` never calls X. The token is only ever handed to `xApiSource`.
 */
 function pickSources(options) {

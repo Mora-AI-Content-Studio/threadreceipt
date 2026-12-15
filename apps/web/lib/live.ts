@@ -3,9 +3,9 @@
 //
 //   request ─▶ kill switch (LIVE_CONVERSION !== 'on', or no token)        ─▶ off
 //           ─▶ per-IP limit (LIVE_PER_IP_PER_MIN, default 5)              ─▶ rate-limited
-//           ─▶ spend budget in USD                                       ─▶ budget-used
+//           ─▶ spend budget in USD: when it can't hold a conversion, FxTwitter only (no fallback, ADR 0011)
 //           ─▶ fxTwitterSource() first: free, keyless, unmetered (ADR 0010); the token never goes there
-//           ─▶ fallback xApiSource(token, search page 25), for threads and posts FxTwitter can't confirm,
+//           ─▶ fallback xApiSource(token, search page 25), for threads and posts FxTwitter can't read or confirm,
 //              each call metered (lib/metering.ts):
 //                reserve its worst-case cost first (refused if it could cross the budget),
 //                then settle at the billed cost, or at the worst case if the call failed or can't be read.
@@ -23,7 +23,14 @@ import { fxTwitterSource, worstCaseUsd, type XSource, xApiSource } from 'threadr
 import { meteredSource, type Refusal, type SpendLedger } from './metering'
 
 export type LiveGate =
-  | { ok: true; source: XSource; fallback: XSource; refusal: () => Refusal | null }
+  | {
+      ok: true
+      source: XSource
+      /** Absent when the budget can't hold a conversion: free reads still run (ADR 0011 point 7). */
+      fallback?: XSource
+      refusal: () => Refusal | null
+      budgetSpent?: true
+    }
   | { ok: false; reason: 'off' | 'budget' | 'rate' }
 
 type Env = Record<string, string | undefined>
@@ -164,11 +171,11 @@ export function liveGate(
 
   const caps = store ? sharedCaps(env) : null
   const budget = caps ? Math.min(caps.monthly, caps.daily) : num(env.LIVE_BUDGET_USD, 0)
-  // Fail closed: a conversion that could cross the budget doesn't start. With the shared store this checks only that
+  // Fail closed: a conversion that could cross the budget gets no metered fallback, only free FxTwitter reads. With the shared store this checks only that
   // the caps can hold one conversion; each call's atomic reserve below is what enforces them.
   // Written as !(a <= b) so a NaN anywhere refuses rather than allows.
   const committed = store ? 0 : state.spentUsd + state.reservedUsd
-  if (!(committed + CONVERSION_WORST_USD <= budget)) return { ok: false, reason: 'budget' }
+  const budgetSpent = !(committed + CONVERSION_WORST_USD <= budget)
 
   recent.push(now)
   state.hits.set(ip, recent)
@@ -184,6 +191,7 @@ export function liveGate(
     // A configuration error (such as a wrong base URL) is not the visitor's to see: treat live as off.
     return { ok: false, reason: 'off' }
   }
+  if (budgetSpent) return { ok: true, source: free, refusal: () => null, budgetSpent: true }
   // The month and day are fixed when the conversion starts, so its reserves and settles land on the same counters.
   const day = new Date(now).toISOString().slice(0, 10)
   const ledger =

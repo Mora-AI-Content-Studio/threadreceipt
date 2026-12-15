@@ -9,8 +9,8 @@
 
 Share an X (Twitter) link and Claude reads the post or article: the author's exact words, images and video as links,
 and a status that says plainly what is missing and where the text came from. No X account or token is needed: posts
-are read through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a free open-source reader of X. Add your own
-official X API token and it also reads whole threads, and checks with X itself when FxTwitter can't find a post. It
+and threads are read through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a free open-source reader of X. Add
+your own official X API token and it checks with X itself when FxTwitter can't find a post or return a thread. It
 never calls anything complete when part could be missing, and it never fills a gap with text of its own.
 
 ## What you can ask
@@ -50,8 +50,8 @@ today and gets the same plugin.
 
 ## X token (optional)
 
-Without a token, posts and articles are read through FxTwitter, free, and marked "not verified" because FxTwitter is
-not X. With a token, threads work and a post FxTwitter can't find is checked with X itself.
+Without a token, posts, articles and threads are read through FxTwitter, free, and marked "not verified" because
+FxTwitter is not X. With a token, a post FxTwitter can't find, or a thread it can't return, is checked with X itself.
 
 When you enable the plugin, Claude Code offers an optional **X API bearer token** setting (from an app you create at
 console.x.com, on X's pay-per-use plan). It is masked as you type, kept in your system's credential store, and passed
@@ -71,10 +71,10 @@ Configure. Never paste it into the chat.
 
 The server runs on your machine and calls two hosts, nothing else:
 
-- `api.fxtwitter.com`, FxTwitter's public API, with the post's ID and no token or personal data: one request per post.
-  Free. FxTwitter is run by its open-source maintainers, not by X or by threadreceipt.
-- `api.x.com`, only when you've set a token: when FxTwitter can't find or read a post (one request), and for threads
-  (at most eight: two lookups, two lookups of a missing parent, four search pages). X bills your account per request
+- `api.fxtwitter.com`, FxTwitter's public API, with the post's ID and no token or personal data: one request per post,
+  and one more for a thread. Free. FxTwitter is run by its open-source maintainers, not by X or by threadreceipt.
+- `api.x.com`, only when you've set a token: when FxTwitter can't find or read a post (one request), and for a thread
+  FxTwitter can't return (at most eight: two lookups, two lookups of a missing parent, four search pages). X bills your account per request
   on its pay-per-use plan.
 
 Images and video are given to Claude as links to X's own media hosts (`pbs.twimg.com`, `video.twimg.com`); the server
@@ -85,7 +85,7 @@ written inside posts.
 
 | What you see | Fix |
 |---|---|
-| `thread_needs_x_token` | Threads need the official API: `/plugin`, threadreceipt, Configure, and enter a token |
+| `thread_needs_x_token` | FxTwitter didn't return the thread. To read it through the official API: `/plugin`, threadreceipt, Configure, and enter a token |
 | `not_found_unconfirmed` | FxTwitter couldn't find the post (deleted, protected or age-restricted); a token lets X confirm |
 | `auth_failed` | The token is wrong or revoked; make a new one at console.x.com |
 | `quota_exhausted` or `rate_limited` | Your X credits or rate limit ran out; wait, or add credits |

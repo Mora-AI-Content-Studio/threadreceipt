@@ -25,8 +25,8 @@ Usage
   threadreceipt --text [<x-post-url>] < pasted.txt      wrap pasted text, marked as not checked against X
 
 Options
-  --thread        include the author's thread (needs X_BEARER_TOKEN; up to ${MAX_THREAD_REQUESTS} requests; never
-                  "complete", since X search can miss posts; default is the single post)
+  --thread        include the author's thread (through FxTwitter; with X_BEARER_TOKEN, X search when FxTwitter has
+                  none, up to ${MAX_THREAD_REQUESTS} requests; never "complete"; default is the single post)
   --json          print JSON instead of Markdown
   -o, --output    write to a file instead of stdout
   --source MODE   auto (default): FxTwitter, a free reader of X, then the official X API when a token is set

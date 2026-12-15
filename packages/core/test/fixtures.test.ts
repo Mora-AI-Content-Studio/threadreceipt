@@ -14,7 +14,7 @@ const searchSchema = ajv.getSchema('x#/$defs/SearchPostsAllResponse')
 
 type Rec = {
   lookups: Record<string, { status: number; body: unknown; shape?: string }>
-  conversation?: { status: number; body: unknown }
+  conversation?: { status: number; body: unknown; shape?: string }
 }
 
 describe('fixture recordings match X OpenAPI', () => {
@@ -32,7 +32,7 @@ describe('fixture recordings match X OpenAPI', () => {
         const valid = lookupSchema?.(res.body)
         expect(valid, `${c.id} lookup ${id}: ${JSON.stringify(lookupSchema?.errors?.slice(0, 3))}`).toBe(true)
       }
-      if (rec.conversation?.status === 200) {
+      if (rec.conversation?.status === 200 && rec.conversation.shape !== 'fxtwitter') {
         const valid = searchSchema?.(rec.conversation.body)
         expect(valid, `${c.id} conversation: ${JSON.stringify(searchSchema?.errors?.slice(0, 3))}`).toBe(true)
       }

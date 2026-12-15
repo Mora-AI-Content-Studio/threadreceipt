@@ -91,7 +91,7 @@ Revised after a fresh design review (2026-12-13, approve with changes).
   responses at two levels, raw fields and the whole pipeline: 13 of 13 match. Two notes it records: X's article
   `plain_text` moves code blocks out of place where FxTwitter keeps them in order, and older saved official responses
   lack the quoted author.
-- Not done: FxTwitter's thread endpoint (threads still need a token), and the 50-post exact-parity bar that would let
+- Not done: FxTwitter's thread endpoint (done by ADR 0011, 2026-12-14: threads need no token), and the 50-post exact-parity bar that would let
   FxTwitter results reach `complete` (point 3).
 
 ## Open risk

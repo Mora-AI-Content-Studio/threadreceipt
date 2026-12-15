@@ -51,8 +51,15 @@ describe('link swap', () => {
   })
 
   it('HEAD and embedded loads never reach the live gate', async () => {
-    // A live env whose only budget is zero: reaching the gate would answer budget-used, not live-off.
-    const env = { LIVE_LINK_SWAP: 'on', LIVE_CONVERSION: 'on', X_BEARER_TOKEN: 'x', LIVE_BUDGET_USD: '0' }
+    // A live env whose only budget is zero: reaching the gate reads through FxTwitter alone (ADR 0011), here a closed
+    // local port, so the post can't be read or confirmed and the answer is budget-used, not live-off. No network.
+    const env = {
+      LIVE_LINK_SWAP: 'on',
+      LIVE_CONVERSION: 'on',
+      X_BEARER_TOKEN: 'x',
+      LIVE_BUDGET_USD: '0',
+      FXTWITTER_BASE_URL: 'http://127.0.0.1:9',
+    }
     const path = '/someone/status/1234567890'
     const head = new Request(`https://threadreceipt.test${path}`, { method: 'HEAD' })
     expect(await (await respondToSwap(head, path, env)).text()).toContain('only the sample posts')

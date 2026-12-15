@@ -15,7 +15,7 @@
     "x_bearer_token": {
       "type": "string",
       "title": "X API bearer token (optional)",
-      "description": "Optional. An official X API bearer token (console.x.com, pay-per-use) for threads, and to check with X when FxTwitter can't find a post. Stored in your system credential store, passed only to the local threadreceipt server, and sent only to api.x.com. Never paste it into the chat.",
+      "description": "Optional. An official X API bearer token (console.x.com, pay-per-use), to check with X when FxTwitter can't find a post or return a thread. Stored in your system credential store, passed only to the local threadreceipt server, and sent only to api.x.com. Never paste it into the chat.",
       "sensitive": true,
       "required": false
     }

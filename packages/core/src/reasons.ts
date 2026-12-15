@@ -127,7 +127,7 @@ export const REASONS = [
   {
     code: 'thread_post_unplaced',
     status: 'unknown',
-    text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post X search didn't return, or its reply reference is missing), so it may belong to this thread.",
+    text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post that wasn't returned, or its reply reference is missing), so it may belong to this thread.",
   },
   {
     code: 'thread_branched',
@@ -147,7 +147,12 @@ export const REASONS = [
   {
     code: 'thread_needs_x_token',
     status: 'unknown',
-    text: "Only the linked post was read. The author's thread is searched through the official X API, which needs an X API token.",
+    text: "Only the linked post was read. FxTwitter didn't return the thread; reading it through the official X API needs an X API token.",
+  },
+  {
+    code: 'thread_unrolled_by_third_party',
+    status: 'unknown',
+    text: "The thread was put together by FxTwitter from X's conversation view. It follows one branch and can stop early or leave posts out without saying so, so posts may be missing.",
   },
   {
     code: 'import_unverified',

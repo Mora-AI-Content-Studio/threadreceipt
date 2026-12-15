@@ -25,7 +25,7 @@ const SHORT: Record<string, string> = {
   third_party_unverified: 'Read through FxTwitter, not X',
   not_found_unconfirmed: 'FxTwitter could not find the post',
   third_party_failed: 'FxTwitter did not answer',
-  thread_needs_x_token: 'Threads need an X API token',
+  thread_needs_x_token: 'Thread not returned; only the linked post',
   poll_not_included: 'Poll not included',
   repost_not_expanded: 'Repost not expanded',
   article_structure_unavailable: 'Article layout as plain text',
@@ -44,6 +44,7 @@ const SHORT: Record<string, string> = {
   thread_replies_unverified: 'Thread may have more replies',
   thread_post_unplaced: 'A reply could not be placed',
   thread_branched: 'Thread branches',
+  thread_unrolled_by_third_party: 'Thread put together by FxTwitter',
   import_unverified: 'Imported file, not checked against X',
 }
 

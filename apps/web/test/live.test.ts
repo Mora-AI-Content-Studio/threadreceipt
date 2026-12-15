@@ -96,9 +96,30 @@ describe('live gate', () => {
     expect(liveGate('2.2.2.2', e, t + 61_000).ok).toBe(true)
   })
 
-  it('is closed with no budget set', () => {
+  it('with no budget set, reads only through FxTwitter (no metered fallback)', () => {
     const { LIVE_BUDGET_USD: _b, ...e } = env()
-    expect(liveGate('6.6.6.6', e)).toEqual({ ok: false, reason: 'budget' })
+    const g = liveGate('6.6.6.6', e)
+    if (!g.ok) throw new Error(g.reason)
+    expect(g.fallback).toBeUndefined()
+    expect(g.budgetSpent).toBe(true)
+    expect(g.source.label).toBe('fxtwitter')
+  })
+
+  it('with the budget spent, a post FxTwitter can read is still shown, and X is never called', async () => {
+    fxPost = {
+      type: 'status',
+      id: '2060000000000000001',
+      text: 'Read for free.',
+      raw_text: { text: 'Read for free.', facets: [] },
+      author: { id: '2400000000000000001', name: 'Ada Example', screen_name: 'ada_example' },
+      created_timestamp: 1763632800,
+      replying_to: null,
+      media: {},
+    }
+    const r = await convertUrl(LINK, false, NOW, () => liveGate('9.9.9.9', env({ LIVE_BUDGET_USD: '0' })))
+    if (r.kind !== 'result') throw new Error(r.kind)
+    expect(r.result.provenance.retrievedFrom).toBe('fxtwitter')
+    expect(calls).toBe(0)
   })
 
   it('charges an unreadable response at its worst case and refuses a conversion that could cross the total', async () => {
@@ -165,7 +186,7 @@ describe('live gate, budget refused part-way', () => {
     if (!gate.ok) throw new Error(gate.reason)
     mode = 'unreadable'
     const other = liveGate('11.0.0.2', e)
-    if (!other.ok) throw new Error(other.reason)
+    if (!other.ok || !other.fallback) throw new Error('no metered fallback')
     for (let i = 0; i < 8; i++) await other.fallback.lookup('2060000000000000001')
     const r = await convertUrl(LINK, false, NOW, () => gate)
     expect(r).toEqual({ kind: 'budget-used', url: LINK })
@@ -183,7 +204,7 @@ describe('live gate, search pages', () => {
     }) as unknown as typeof fetch
     try {
       const gate = liveGate('12.0.0.1', e)
-      if (!gate.ok) throw new Error(gate.reason)
+      if (!gate.ok || !gate.fallback) throw new Error('no metered fallback')
       await gate.fallback.conversation('2060000000000000010', 'ada_example', 'page-two')
     } finally {
       globalThis.fetch = original
@@ -227,15 +248,14 @@ describe('live gate, shared budget', () => {
   it('reads LIVE_MONTHLY_BUDGET_USD, not the in-memory total, when the store is set', () => {
     const { store } = fakeStore()
     const e = shared({ LIVE_MONTHLY_BUDGET_USD: '0', LIVE_BUDGET_USD: '50' })
-    expect(liveGate('20.0.0.2', e, DEC, store)).toEqual({ ok: false, reason: 'budget' })
+    const g = liveGate('20.0.0.2', e, DEC, store)
+    expect(g.ok && g.budgetSpent && !g.fallback).toBe(true)
   })
 
-  it('takes a cap over $50 for a typo and refuses', () => {
+  it('takes a cap over $50 for a typo and gives no metered fallback', () => {
     const { store } = fakeStore()
-    expect(liveGate('20.0.0.9', shared({ LIVE_MONTHLY_BUDGET_USD: '5e3' }), DEC, store)).toEqual({
-      ok: false,
-      reason: 'budget',
-    })
+    const g = liveGate('20.0.0.9', shared({ LIVE_MONTHLY_BUDGET_USD: '5e3' }), DEC, store)
+    expect(g.ok && g.budgetSpent && !g.fallback).toBe(true)
   })
 
   it('reserves the worst case on the month and the day, then settles both at the billed cost', async () => {

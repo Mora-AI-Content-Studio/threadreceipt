@@ -89,7 +89,8 @@ const FX_BASE = 'https://api.fxtwitter.com'
 /**
  * FxTwitter (FxEmbed, MIT, https://github.com/FxEmbed/FxEmbed): a free, keyless reader of public X posts (ADR 0010).
  * It takes no token, so the X token can never reach it. Raw responses are tagged `fxtwitter`; the core maps them
- * (fx.ts). It can't search a conversation, so threads need the official API. One request per lookup; no retries.
+ * (fx.ts). A thread is its unrolled thread for the post the core shows (`/2/thread/{id}`, ADR 0011), one request with
+ * no pages. One request per call; no retries.
  */
 export function fxTwitterSource(options: { baseUrl?: string; fetch?: typeof fetch } = {}): XSource {
   let parsed: URL
@@ -105,22 +106,23 @@ export function fxTwitterSource(options: { baseUrl?: string; fetch?: typeof fetc
     throw new InputError('The FxTwitter base URL must be https://api.fxtwitter.com (or a local test server).')
   }
   const doFetch = options.fetch ?? fetch
+  async function get(path: string): Promise<RawResponse> {
+    try {
+      const res = await doFetch(new URL(path, base), {
+        headers: { 'User-Agent': 'threadreceipt (+https://github.com/Mora-AI-Content-Studio/threadreceipt)' },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        redirect: 'error',
+      })
+      return { status: res.status, body: await res.json().catch(() => null), shape: 'fxtwitter' }
+    } catch {
+      return { status: 599, body: null, shape: 'fxtwitter' }
+    }
+  }
   return {
     label: 'fxtwitter',
     trust: 'live',
-    lookup: async (id) => {
-      try {
-        const res = await doFetch(new URL(`/2/status/${encodeURIComponent(id)}`, base), {
-          headers: { 'User-Agent': 'threadreceipt (+https://github.com/Mora-AI-Content-Studio/threadreceipt)' },
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-          redirect: 'error',
-        })
-        return { status: res.status, body: await res.json().catch(() => null), shape: 'fxtwitter' }
-      } catch {
-        return { status: 599, body: null, shape: 'fxtwitter' }
-      }
-    },
-    conversation: async () => ({ status: 0, body: null, shape: 'fxtwitter' }),
+    lookup: (id) => get(`/2/status/${encodeURIComponent(id)}`),
+    conversation: (id) => get(`/2/thread/${encodeURIComponent(id)}`),
   }
 }
 
@@ -178,8 +180,8 @@ export type SourceMode = 'auto' | 'x' | 'fxtwitter'
 export const SOURCE_MODES: readonly SourceMode[] = ['auto', 'x', 'fxtwitter']
 
 /**
- * The one place a transport picks its sources (ADR 0010). `auto` (the default) reads through FxTwitter first and,
- * when an X token is set, falls back to the official API for posts FxTwitter can't confirm and for threads. `x` is
+ * The one place a transport picks its sources (ADR 0010, 0011). `auto` (the default) reads through FxTwitter first
+ * and, when an X token is set, falls back to the official API for posts and threads FxTwitter can't read. `x` is
  * the official API only (needs a token); `fxtwitter` never calls X. The token is only ever handed to `xApiSource`.
  */
 export function pickSources(options: {

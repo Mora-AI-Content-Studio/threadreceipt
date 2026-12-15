@@ -4,7 +4,7 @@ Turns an X (Twitter) post or thread into Markdown or JSON for an agent, and says
 
 ```bash
 npx threadreceipt https://x.com/user/status/123            # no account: read through FxTwitter
-export X_BEARER_TOKEN=...   # optional: an official X API bearer token, for threads and as the fallback
+export X_BEARER_TOKEN=...   # optional: an official X API bearer token, as the fallback
 npx threadreceipt https://x.com/user/status/123 --thread --json -o thread.json
 ```
 
@@ -21,8 +21,8 @@ Every result has a status:
 `threadreceipt --reasons` lists every reason. Post text is quoted word for word as a blockquote, so it can't add
 headings or fake a status line. Images and video come as links to X's own media hosts, with alt text. Without a token
 it reads public posts through [FxTwitter](https://github.com/FxEmbed/FxEmbed), a free open-source reader of X, and
-says so; with `X_BEARER_TOKEN` set, X itself is asked when FxTwitter can't find a post, and for threads (at most
-eight requests). `--source x` uses only the official API; `--source fxtwitter` never calls X. Never cookies or logins.
+says so, threads included; with `X_BEARER_TOKEN` set, X itself is asked when FxTwitter can't find a post or return a
+thread (at most eight requests). `--source x` uses only the official API; `--source fxtwitter` never calls X. Never cookies or logins.
 
 MCP server: `threadreceipt-mcp`, in this package, serves one tool, `read_post`, over stdio:
 
@@ -30,7 +30,7 @@ MCP server: `threadreceipt-mcp`, in this package, serves one tool, `read_post`, 
 claude mcp add threadreceipt -- npx -y -p threadreceipt threadreceipt-mcp
 ```
 
-Add `-e X_BEARER_TOKEN=...` for threads. Or use the hosted server at `https://threadreceipt.com/api/mcp`, or see
+Add `-e X_BEARER_TOKEN=...` for the official API as the fallback. Or use the hosted server at `https://threadreceipt.com/api/mcp`, or see
 [threadreceipt.com/llms.txt](https://threadreceipt.com/llms.txt) for the link swap.
 
 As a library:
@@ -38,7 +38,7 @@ As a library:
 ```ts
 import { ingest, pickSources, render } from 'threadreceipt'
 
-// FxTwitter first; with a token, the official X API as the fallback and for threads.
+// FxTwitter first, threads included; with a token, the official X API as the fallback.
 const { source, fallback } = pickSources({ token: process.env.X_BEARER_TOKEN })
 const result = await ingest({ url }, { source, fallback, scope: 'post' })
 console.log(result.status, result.reasons)

@@ -3,6 +3,15 @@
 The npm package `threadreceipt` (command line, library and MCP server). The Claude Code plugin has its own
 changelog: [`plugins/threadreceipt/CHANGELOG.md`](./plugins/threadreceipt/CHANGELOG.md).
 
+## Unreleased
+
+- **Threads with no X token** (ADR 0011). `--thread` reads the author's thread through FxTwitter's unrolled thread
+  (`api.fxtwitter.com/2/thread/{id}`), free, for everyone; with `X_BEARER_TOKEN` set, X search is the fallback when
+  FxTwitter returns no thread (before, a token sent every thread to X). Such a thread carries the new reason
+  `thread_unrolled_by_third_party` and is never better than `unknown`. A post FxTwitter dropped or that was deleted
+  shows as a gap, and a later post whose reply reference is missing is shown with `thread_start_unknown`.
+- `thread_needs_x_token` now means FxTwitter returned no thread; `thread_post_unplaced` no longer mentions X search.
+
 ## 0.4.0 (2026-12-13)
 
 - **Changed default (breaking for token users):** with `X_BEARER_TOKEN` set, a single post is now read through
