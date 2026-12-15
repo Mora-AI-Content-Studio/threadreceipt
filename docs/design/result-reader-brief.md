@@ -6,11 +6,12 @@ founder's notes are in the session that wrote this; the findings below were meas
 
 ## What is wrong now
 
-1. **The jump on Convert lands on an empty screen.** `submit()` scrolls the result region into view before the result
-   exists. The skeleton is short and sits at the foot of the page, so the viewport shows about 700 px of blank page
-   with the skeleton at the bottom. When the result arrives the page is already scrolled elsewhere.
-2. **The hierarchy is upside down.** "What your agent gets" is 13 px muted text; the four receipt rows under it have
-   17 px titles. The rows read as the main content and the heading as a footnote, which is why the block looks "big".
+1. **Convert doesn't reliably bring the result into view.** `submit()` scrolls the result region into view before the
+   result exists. In the founder's run (Chrome, dark theme) the page stayed at the hero with the result header just
+   below the fold. In a headless run the frame 400 ms after Convert showed a blank viewport with the loading skeleton at
+   the bottom, and the result did land in view once it arrived (scrollY 692). Cause not established: diagnose it first.
+2. **The hierarchy is upside down.** "What your agent gets" is 13 px muted text (measured); the four receipt row
+   titles under it render at body size, visibly larger. The rows read as the main content and the heading as a footnote, which is why the block looks "big".
 3. **Two rows contradict each other.** "9 images or videos" has a green check, and "Images and video as links, not
    described" has an info mark below it. They describe the same images. They should be one row.
 4. **The status pill lowercases names.** `pill()` in `lib/receipt.ts` lowercases the whole row title:
@@ -23,8 +24,10 @@ founder's notes are in the session that wrote this; the findings below were meas
    height.
 7. **The actions do one thing each and say little.** Copy changes to "Copied" for a moment; the downloads give no
    sign. There is no way to hand an agent a link instead of a paste.
-8. **The cookie banner covers the actions** on both widths on first visit (this is the consent design from ADR 0008;
-   leave the choice alone, but don't place primary actions under it).
+8. **The cookie banner covers the actions at 390 px** on first visit (at 1440 it covers the cover image). Keep the
+   consent design from ADR 0008; just don't let it sit on the primary actions.
+9. **The thread offer is out of date.** "Part of a thread? ... It uses one more X request." Since 0.5.0 a thread is read
+   through FxTwitter for free. It is also offered on an article, where it makes little sense.
 
 ## Direction
 
@@ -39,7 +42,8 @@ Treat an article, or a thread of more than a few posts, as a document. A single 
 - **The document:** a column of about 68ch. Article headings become real `h2`/`h3` with ids. Figures get a max height
   and keep their alt text caption. No clamp for articles; the page is the reader.
 - **Navigation:** on wide screens, Arc Pro `toc-progress` in a sticky aside, built from the article's headings, only
-  when there are four or more (its own guidance). On phones, put it above the document or in a sheet. Threads can use
+  when there are four or more (its own guidance). This article has about 25 (its Markdown has 25 `#`/`##` lines), so
+  it qualifies; keep to two levels. On phones, put it above the document or in a sheet. Threads can use
   the same aside with one entry per post or per chunk.
 - **Markdown and JSON stay as tabs** (or a segmented control) beside the reader view, not ahead of it.
 - **Scroll:** don't move the page on submit. Show the loading state directly under the field, then scroll to the
@@ -48,9 +52,12 @@ Treat an article, or a thread of more than a few posts, as a document. A single 
 ## Arc components
 
 - **Pro `toc-progress`: use it.** It fits: long article, real headings, scroll position, time left.
-- **Pro `rich-text-editor`: don't use it.** The source text must stay exactly as the author wrote it and read-only;
-  an editor invites edits and would blur the rule that nothing is filled in or changed. If its typography is the
-  appeal, copy the reading styles into the document column instead.
+- **`rich-text-editor` (free, not Pro): don't use it, even read-only.** It takes Markdown or HTML and renders it, so
+  author text that looks like Markdown would become headings and links, which breaks the rule that post text is never
+  rendered as Markdown. It also has no images. If its typography is the appeal, copy the reading styles into the
+  document column.
+- **Pro `card-to-article`: worth a prototype.** A compact result card that opens into the full article with one morph
+  and drags back down is close to "pull it up as a reader". Weigh it against a plain full-page document.
 - Search Arc for a reader, prose or article block before writing one by hand (the Arc MCP `search_components`).
 - Free components already in `components/arc` cover the rest (tabs, segmented control, copy button, code block, JSON
   viewer, badge, alert).
