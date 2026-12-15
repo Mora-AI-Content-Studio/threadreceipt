@@ -7,7 +7,6 @@ import { type ReactNode, type RefObject, startTransition, useActionState, useEff
 import type { Block, IngestResult, Item, Media } from 'threadreceipt'
 import { convert } from '@/app/actions'
 import { Alert } from '@/components/arc/alert/alert'
-import { Avatar } from '@/components/arc/avatar/avatar'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
@@ -19,6 +18,7 @@ import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { TextShimmer } from '@/components/arc/text-shimmer/text-shimmer'
 import { TocProgress, type TocProgressItem } from '@/components/arc/toc-progress/toc-progress'
 import { XMark } from '@/components/brand-marks'
+import { PrintMark } from '@/components/print-mark'
 import type { ConvertState } from '@/lib/convert'
 import { pill, type Row, receipt } from '@/lib/receipt'
 import { fileBase } from '@/lib/status'
@@ -476,15 +476,18 @@ function Document({
             </ResultHeading>
           )}
           <div className={styles.byline} role="status">
-            <Avatar name={first.author.name ?? first.author.handle ?? 'X'} size="md" />
+            <PrintMark className={styles.mark} seed={first.author.handle ?? first.author.name ?? first.id} />
             <div className={styles.who}>
-              <p className={styles.name}>
-                {first.author.name ?? 'Unknown author'}{' '}
-                {first.author.handle ? <span className={styles.muted}>@{first.author.handle}</span> : null}
+              <p className={styles.name}>{first.author.name ?? first.author.handle ?? 'Unknown author'}</p>
+              <p className={styles.handle}>
+                {first.author.handle ? `@${first.author.handle} · ` : null}
+                {/* The date links to the post on X, as X's display rules ask. */}
+                <a className={styles.permalink} href={first.url} target="_blank" rel="noopener noreferrer">
+                  {date ?? 'View on X'}
+                </a>
               </p>
               <p className={styles.meta}>
-                {[multi ? `Thread of ${result.items.length} posts` : kind, date].filter(Boolean).join(' · ')} ·{' '}
-                <span>{origin}</span>
+                {multi ? `Thread of ${result.items.length} posts` : kind} · <span>{origin}</span>
               </p>
             </div>
             <div className={styles.status}>
@@ -849,7 +852,12 @@ function Reader({ result, headingIds }: { result: IngestResult; headingIds: Map<
 function Quote({ quoted }: { quoted: NonNullable<Item['quoted']> }) {
   return (
     <figure className={styles.quote}>
-      <figcaption className={styles.name}>
+      <figcaption className={`${styles.name} ${styles.quoteBy}`}>
+        <PrintMark
+          className={styles.quoteMark}
+          size={24}
+          seed={quoted.author.handle ?? quoted.author.name ?? quoted.id}
+        />
         {quoted.author.name ?? 'Unknown author'}{' '}
         {quoted.author.handle ? <span className={styles.muted}>@{quoted.author.handle}</span> : null}
       </figcaption>

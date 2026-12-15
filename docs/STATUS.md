@@ -2,7 +2,7 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
-**Result page redesign, 2026-12-15 (committed, not pushed; waiting for the founder's approval of the screenshots).**
+**Result page redesign, 2026-12-15 (pushed to main with the founder's full approval, which covers Arc Pro too).**
 Plan, decisions and scroll traces in `docs/design/result-reader-plan.md`; brief in
 `docs/design/result-reader-brief.md`.
 - **Founder's decisions:** after screenshots of two prototypes (`artifacts/review-2026-12-15/prototypes/`), one
@@ -57,15 +57,21 @@ Plan, decisions and scroll traces in `docs/design/result-reader-plan.md`; brief 
   - "Read the thread" on posts with no thread sign (the founder's choice: a thread's first post carries no sign);
   - merging the two FxTwitter rows (they are separate reasons, and each keeps its row);
   - the code block header (Arc `code-block`'s own).
+- **Author header (founder's request, 2026-12-15):** the initials avatar is replaced by the author's print, a
+  mirrored pattern of ink cells drawn from the handle (`components/print-mark.tsx`). The same handle always gets the
+  same print; the real profile photo isn't in the result data, and adding it would change the JSON. The byline is
+  the name, then "@handle · date" with the date linked to the post on X, then the kind and origin. The status sits
+  apart on the right (its own row on a phone). Quoted authors get a small print. Arc has no illustrated-avatar
+  component.
 - **For the founder:**
   - **Arc Pro:** `toc-progress` is committed from the source the Arc Pro connection returned. That includes a notice
     I wrote at the top of each file (Arc's licence asks for "the Arc Pro notice" but gives no wording), a
-    `@ts-nocheck` line, and the exclusion in `LICENSE`, the README and `THIRD_PARTY_NOTICES.md`. It needs a clear
-    yes, or a registry install with `ARC_PRO_TOKEN`, before any push.
+    `@ts-nocheck` line, and the exclusion in `LICENSE`, the README and `THIRD_PARTY_NOTICES.md`. The founder gave
+    full approval to push on 2026-12-15.
   - **Badge wording:** the reviewer noted that an FxTwitter article with images shows "Partial" (from
     `media_linked`), while the status key says FxTwitter reads are "Not verified". It is consistent with ADR 0002,
     but the key's wording may be worth a look.
-- **Not done:** live pages were walked against a local replay of FxTwitter captures, not production. Not pushed.
+- **Not done before the push:** live pages were walked against a local replay of FxTwitter captures, not production.
 
 **Keyless threads, 2026-12-14 (ADR 0011; released in 0.5.0, see below).** Threads read through
 FxTwitter's unrolled thread with no X token; X search is the fallback. Design reviewed by a fresh Opus reviewer
