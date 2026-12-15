@@ -8,7 +8,12 @@ FxTwitter's unrolled thread with no X token; X search is the fallback. Design re
 bundle current). Live, free, no token, built plugin command: the live-audit threads T1, T2, M1 and M2 come back with
 the same posts in thread order as the saved official responses (12, 5, 5, 5; two FxTwitter requests each), `partial`
 (`third_party_unverified`, `media_linked`, `thread_unrolled_by_third_party`). The site reads through FxTwitter alone
-when the budget is spent. Next: a fresh review of the diff, then the founder's go to push (production) and release
+when the budget is spent. A fresh review of the diff asked for changes; fixed with fixtures F30 to F35 (de190df).
+
+**Reach eval, 2026-12-15 (docs/reach-eval.md, $8.03 Claude usage, no X spend).** Bare x.com links, 12 real posts,
+3 runs per arm: with the plugin, every valid exact-words check passed (54 of 54); without, 18 of 54 (x.com answers
+HTTP 402). Pre-registered metric 0.86 against 0.29 meets the "publish" decision; the three article cases carry a
+grader flaw (a mid-article phrase the prompt didn't ask for), reported beside the number. Next: the founder's go to push (production) and release
 (npm 0.5.0, plugin 0.4.0).
 
 **Released 2026-12-14.** Pushed to main (CI `check` green, production took the build); npm `threadreceipt` 0.4.0
