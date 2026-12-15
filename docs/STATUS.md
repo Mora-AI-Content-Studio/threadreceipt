@@ -15,7 +15,9 @@ when the budget is spent. A fresh review of the diff asked for changes; fixed wi
 HTTP 402); paired difference 0.64 (95% interval 0.41 to 0.85). On valid checks the without rate is 0.33, the
 pre-registered "in between" case: publish both rates with the caveat, no headline (the all-checks 0.29 depends on a
 flawed article grader). A follow-up ($1.32): the link swap doesn't get Claude Code's fetch tool exact words (2 of 12);
-the plugin does (12 of 12). Live recheck on de190df's bundle: T1, T2, M1, M2 unchanged. Next: the founder's go to push (production) and release
+the plugin does (12 of 12). A second fresh review (de190df) approved with one medium finding, fixed in ce61936
+(F36 to F38). On ce61936: pnpm check exits 0 (737 tests), pnpm e2e 122 of 122, and the live recheck of T1, T2, M1, M2
+is unchanged. The reach numbers stay uncleared until 40 hand labels check the secondary Claude judge. Next: the founder's go to push (production) and release
 (npm 0.5.0, plugin 0.4.0).
 
 **Released 2026-12-14.** Pushed to main (CI `check` green, production took the build); npm `threadreceipt` 0.4.0
