@@ -73,6 +73,14 @@ describe('receipt', () => {
     ])
   })
 
+  it('one status has one badge colour, whatever its rows', async () => {
+    // A01 is partial with only limit rows, A05 partial with a lost row: both are the partial tone.
+    for (const id of ['A01', 'A05', 'T31']) {
+      const r = await run(id)
+      expect(pill(r, receipt(r, text)).tone).toBe('warning')
+    }
+  })
+
   it('a status label keeps its capitals and names no row', async () => {
     const r = await run('T31')
     expect(pill(r, receipt(r, text)).text).toBe('Partial')

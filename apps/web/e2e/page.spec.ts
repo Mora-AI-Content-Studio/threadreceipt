@@ -32,6 +32,8 @@ test('Try an example converts the example post and shows the receipt', async ({ 
   await page.getByRole('button', { name: 'Try an example' }).click()
   await expect(status(page)).toContainText('Partial')
   await expect(page.getByText('Quoted article text', { exact: true })).toBeVisible()
+  // The page text (what an agent or crawler reads) keeps a space between a row's title and its detail.
+  await expect(page.getByRole('region', { name: 'Result' })).toContainText('Quoted article text "What we learned')
   await expect(page.getByText('What we learned shipping search').first()).toBeVisible()
   await shot(page, 'example')
 })

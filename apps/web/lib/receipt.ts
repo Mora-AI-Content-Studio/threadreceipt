@@ -123,11 +123,13 @@ export function receipt(r: IngestResult, reasonText: Record<string, string>): Ro
 }
 
 /**
- * The status badge: the status label only ("Partial", "Not verified"), with the tone of the most serious row. The rows
- * right under it say why, so the badge doesn't repeat one of them.
+ * The status badge: the status label only ("Partial", "Not verified"), in the status's own tone (STATUS_VIEW), so
+ * one status always has one colour. The rows right under it say why, each with its own mark.
  */
-export function pill(r: IngestResult, rows: Row[]): { tone: 'success' | 'warning' | 'neutral'; text: string } {
-  const label = STATUS_VIEW[r.status].label
-  if (rows.some((x) => x.level === 'lost')) return { tone: 'warning', text: label }
-  return { tone: r.status === 'complete' ? 'success' : 'neutral', text: label }
+export function pill(
+  r: IngestResult,
+  _rows: Row[],
+): { tone: 'success' | 'warning' | 'danger' | 'neutral'; text: string } {
+  const view = STATUS_VIEW[r.status]
+  return { tone: view.badge, text: view.label }
 }

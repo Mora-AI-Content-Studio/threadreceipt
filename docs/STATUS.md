@@ -2,6 +2,44 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**Result page redesign, 2026-12-15 (committed, not pushed; waiting for the founder's approval of the screenshots).**
+Plan and decisions in `docs/design/result-reader-plan.md`; brief in `docs/design/result-reader-brief.md`.
+- **Founder's decisions:** after screenshots of two prototypes (`artifacts/review-2026-12-15/prototypes/`), one
+  document layout (not a card that opens with `card-to-article`), and one post by default with a "Read the thread"
+  offer.
+- **The page:** every result reads as a document. Title and byline, a quiet receipt, one sticky action bar (Copy for
+  your agent, Copy agent link, .md, .json), the views as a segmented control, then the text in a 68-character
+  column with no clamp. Articles get real `h2`/`h3` with ids and an Arc Pro `toc-progress` contents list; threads
+  get one heading per post.
+- **Arc Pro:** `toc-progress` was added from the Arc Pro connection's source, with the licence steps done
+  (notices, `THIRD_PARTY_NOTICES.md`, `LICENSE` and README exclusion).
+- **Defects fixed from the brief:** the lowercased status badge (now the label alone, coloured by status); the
+  duplicate image rows; the stale "one more X request" line; inverted heading sizes; full-width text; raw code
+  fences; unbounded images; the clamp that cut images. On a phone the action bar is one row at the top of the
+  window, so the bottom cookie banner can't cover it.
+- **Convert and scroll:** the page no longer moves when Convert is pressed. When the result arrives it is scrolled
+  into view (`nearest`) and its heading is focused, and the region keeps its height while loading. The founder's
+  "stayed at the hero" case did not reproduce in three variants (traces in the plan).
+- **Checks:** `pnpm check` exits 0. `pnpm e2e` (`E2E_PORT=4517`): 130 passed, 6 skipped (desktop-only clipboard and
+  download checks on the phone project). New tests cover the agent link, the contents jump, the code block copy, the
+  receipt's page text and badge tone, and axe on a long article in light and dark at both sizes. Screenshots:
+  `artifacts/screens/web/result-*.png` (9 scenarios at 1440 and 390, light and dark, plus viewport frames of the
+  live article and thread).
+- **Fresh design review** (Opus subagent, no builder context). Fixed:
+  - receipt title and detail ran together in the page text;
+  - the contents came after the whole article in keyboard order;
+  - the Partial badge changed colour with the rows;
+  - the Markdown view cut lines;
+  - the contents column was too narrow;
+  - the image link name hid the alt text;
+  - a short result pushed the field off screen.
+
+  Answered without change:
+  - "Read the thread" on posts with no thread sign (the founder's choice: a thread's first post carries no sign);
+  - merging the two FxTwitter rows (they are separate reasons, and each keeps its row);
+  - the code block header (Arc `code-block`'s own).
+- **Not done:** live pages were walked against a local replay of FxTwitter captures, not production. Not pushed.
+
 **Keyless threads, 2026-12-14 (ADR 0011; released in 0.5.0, see below).** Threads read through
 FxTwitter's unrolled thread with no X token; X search is the fallback. Design reviewed by a fresh Opus reviewer
 (approve with changes, all taken). Fixtures F11 to F29 written first; `pnpm check` exits 0 (692 tests, eval:offline,

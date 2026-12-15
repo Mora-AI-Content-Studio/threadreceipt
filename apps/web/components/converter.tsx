@@ -119,7 +119,9 @@ export function Converter({
     if (region) {
       const top = region.getBoundingClientRect().top
       if (top < 0 || top > window.innerHeight * 0.6)
-        region.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+        // 'nearest': a short result scrolls only until it is all in view (the field often stays visible); a long one
+        // lands with its header at the top.
+        region.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
     }
     headingRef.current?.focus({ preventScroll: true })
   }, [settled, inputError, reduced])
@@ -438,6 +440,13 @@ function Document({
   const date = first.createdAt ? formatDate(first.createdAt) : null
   return (
     <div className={styles.layout} data-toc={toc || undefined}>
+      {/* Before the article in page order, so keyboard users reach it without tabbing through the whole text; the grid
+          places it in the right margin. */}
+      {toc ? (
+        <aside className={styles.tocAside} aria-label="Contents">
+          <TocProgress items={contents} title="Contents" offset={88} />
+        </aside>
+      ) : null}
       <motion.article
         className={`${styles.column} ${styles.sheet}`}
         aria-labelledby="result-heading"
@@ -502,7 +511,7 @@ function Document({
         {view === 'read' ? (
           <Reader result={result} headingIds={headingIds} />
         ) : view === 'md' ? (
-          <div className={styles.output}>
+          <div className={`${styles.output} ${styles.wrap}`}>
             <CodeBlock code={markdown} filename={`${base}.md`} language="markdown" maxLines={24} />
           </div>
         ) : (
@@ -523,11 +532,6 @@ function Document({
           </div>
         ) : null}
       </motion.article>
-      {toc ? (
-        <aside className={styles.tocAside} aria-label="Contents">
-          <TocProgress items={contents} title="Contents" offset={88} />
-        </aside>
-      ) : null}
     </div>
   )
 }
@@ -572,7 +576,12 @@ function ReceiptRow({ row }: { row: Row }) {
       </span>
       <span>
         <span className={styles.rowTitle}>{row.title}</span>
-        {row.detail ? <span className={styles.rowDetail}>{row.detail}</span> : null}
+        {row.detail ? (
+          <>
+            {' '}
+            <span className={styles.rowDetail}>{row.detail}</span>
+          </>
+        ) : null}
       </span>
     </li>
   )
@@ -692,7 +701,7 @@ function MediaView({ m }: { m: Media }) {
           href={m.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Open the image full size"
+          aria-label={m.alt ? undefined : 'Open the image full size'}
         >
           {/* biome-ignore lint/performance/noImgElement: a remote X image shown as is; next/image would proxy it */}
           <img
