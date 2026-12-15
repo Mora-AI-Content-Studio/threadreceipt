@@ -98,6 +98,32 @@ test('a long article gets a contents list that jumps to its sections', async ({ 
   await shot(page, 'live-long-article')
 })
 
+test('a long article lines up with the hero panel and never scrolls sideways', async ({ page }) => {
+  test.skip(test.info().project.name === 'phone', 'wide layouts checked on desktop')
+  await page.route('https://pbs.twimg.com/**', (route) => route.fulfill({ status: 404, body: '' }))
+  // 1280 folds the contents above the text; 1440 puts them in the margin, past the page's usual 1180px column.
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(LIVE)
+    await page.getByLabel('X post link').fill('https://x.com/ada_example/status/2060000000000000960')
+    await page.getByRole('button', { name: 'Convert' }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'A long synthetic guide with sections' })).toBeVisible()
+    const edges = await page.evaluate(() => {
+      const r = (el: Element | null | undefined) => el?.getBoundingClientRect()
+      const panel = r(document.querySelector('form')?.closest('[class*="panel"]'))
+      const card = r(document.querySelector('#result article'))
+      return {
+        panel: [panel?.left, panel?.right],
+        card: [card?.left, card?.right],
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      }
+    })
+    expect(edges.card).toEqual(edges.panel)
+    expect(edges.overflow).toBeLessThanOrEqual(0)
+    await expect(page.getByRole('complementary', { name: 'Contents' })).toBeVisible({ visible: width >= 1312 })
+  }
+})
+
 test("an author's code block shows as code, and its copy button copies the code without the fence lines", async ({
   page,
   context,

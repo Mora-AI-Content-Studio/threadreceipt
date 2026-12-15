@@ -2,6 +2,34 @@
 
 ## Current goal: launch-ready (`docs/GOAL.md`)
 
+**Result page on the page, 2026-12-15 (round 2; the founder asked for it, and to push).** The founder liked the
+result card but asked whether it looks wrong next to the wider page. Measured on production, the card sat 20 px inside
+the hero panel on each side, and the note under it started at the page's left edge. Plan and measurements:
+`docs/design/result-reader-plan.md`, "Round 2".
+- **Advisor review of the plan:** it caught that a symmetric contents grid can't fit inside the page's 1,180 px
+  column. So the column limit lifts only for an article with a contents list, at 1,312 px and up. It also kept a
+  corner-radius change out (the founder hadn't asked for it).
+- **Changes:**
+  - the result card is the hero panel's width (720 px);
+  - the note under it sits in the same column, with its text on the card's content edge;
+  - with a contents list, the side columns are equal, so the card stays centred; below 1,312 px the list folds
+    above the text.
+- **Measured locally at 1440, 1312, 1280, 1024, 768, 600 and 390:** the card's edges equal the panel's at every
+  width, the note's text sits on the card's content edge, and there is no sideways overflow.
+- **Seam:** handled with spacing only, as the plan intended; no rule was added.
+- **Box Office print:** it loads (lazy, 1140 px); the founder's blank band came from the full-page capture.
+- **Checks:**
+  - `pnpm check` exits 0 (740 tests).
+  - `pnpm e2e` (`E2E_PORT=4517`): 131 passed, 7 skipped (desktop-only checks on the phone project).
+  - New e2e test: the long article's card matches the panel's edges at 1280 and 1440, with no overflow, and the
+    margin contents appear only at 1,312 px and up.
+- **Screenshots:** full-page captures, taken after scrolling so the prints load, are in
+  `artifacts/screens/web/result-page-*.png`. The article captures are cut at 4,000 px, because Chrome repeats the
+  page past about 16,000 px.
+- **Found, not fixed:** with reduced motion on, Arc's copy button in "Use it from your agent" hydrates with a
+  different `tabindex` and `opacity` from the server render. It is pre-existing, one attribute only, with nothing
+  visible.
+
 **Result page redesign, 2026-12-15 (pushed to main with the founder's full approval, which covers Arc Pro too).**
 Plan, decisions and scroll traces in `docs/design/result-reader-plan.md`; brief in
 `docs/design/result-reader-brief.md`.

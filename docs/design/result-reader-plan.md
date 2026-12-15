@@ -159,3 +159,38 @@ reading column, so every state shares one width.
   - `split-button`: it hides the downloads.
   - `tabs` for the views: Arc names `segmented-control` for views of the same content.
   - `rich-text-editor`: it parses Markdown.
+
+## Round 2: the result on the page (founder's critique, 2026-12-15)
+
+The founder liked the result but asked whether it looks wrong next to the wider page. Measured on production, light,
+after "Try an example":
+
+| Width | Hero panel | Result card | Note under it | Section headings |
+| --- | --- | --- | --- | --- |
+| 1440 | 360 to 1080 | 380 to 1060 | starts at 150 | start at 150 |
+| 1280 | 280 to 1000 | 300 to 980 | starts at 70 | start at 70 |
+| 1024 | 152 to 872 | 172 to 852 | starts at 20 | start at 20 |
+| 390 | 16 to 374 | 16 to 374 | 16 to 374 | 16 to 374 |
+
+- **Near miss:** the card is 40 px narrower than the panel, so its edges sit 20 px inside the panel's.
+- **Corners:** the card has 20 px corners and the panel 8 px (the page's woodcut radius). The page's other sheets all
+  use 8 px.
+- **Orphaned note:** "Free on this site…" starts at the page's left edge, 230 px left of the card it describes.
+- **Off-centre with contents:** with the contents list, the grid's side columns are unequal (1fr and 1.6fr), which
+  pulls the card off the panel's centre line.
+- **Box Office print:** not a defect. It lazy-loads and arrives when scrolled to (checked: loaded, 1140 px wide);
+  the full-page screenshot captured it before it loaded.
+
+Plan:
+
+1. **One tool column.** The result card takes the panel's width (720 px), so the panel and the card share both
+   edges. The reading measure stays at 33 em inside it.
+2. **One corner.** The result sheet uses the page's woodcut radius (8 px). The quote box and the contents
+   disclosure inside it drop to a radius no larger than the card's.
+3. **Centred with contents.** The grid becomes `minmax(240px, 1fr) 720px minmax(240px, 1fr)`, so the card stays on
+   the centre line and the contents sit in the right margin. The margin list needs at least 720 + 2 × 240 plus gaps
+   and page padding, about 1,320 px; below that it folds above the text, as on phones.
+4. **The note joins the tool.** The note is centred to the same 720 px column, with its text inset to the card's
+   content edge, so it reads as the tool's footnote.
+5. **The seam.** A hairline across the content column at the top of "What the status means" marks where the tool
+   ends and the page about it begins, with the existing 96 px of space above it.

@@ -186,10 +186,19 @@
 }
 
 .note {
-  margin: var(--space-4) 0 0;
-  max-width: 72ch;
+  /* The tool's footnote: in the hero panel's 720px column, its text on the result card's content edge. */
+  max-width: 720px;
+  margin: var(--space-4) auto 0;
+  padding-inline: var(--space-8);
   color: var(--text-muted);
   font-size: var(--text-sm);
+}
+
+/* An article with a contents list needs the full width for its margin column (converter.module.css, same width). */
+@media (min-width: 1312px) {
+  .result:has([data-toc]) {
+    max-width: none;
+  }
 }
 
 .section {
@@ -497,6 +506,9 @@
   .result,
   .column {
     padding: 0 var(--space-4);
+  }
+  .note {
+    padding-inline: var(--space-4);
   }
   .result {
     margin-top: var(--space-6);

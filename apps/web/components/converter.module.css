@@ -144,7 +144,7 @@
 }
 
 .column {
-  --reading-column: 680px;
+  --reading-column: 720px;
   width: 100%;
   max-width: var(--reading-column);
   margin-inline: auto;
@@ -152,7 +152,7 @@
 }
 
 .layout {
-  --reading-column: 680px;
+  --reading-column: 720px;
 }
 
 .sheet {
@@ -398,10 +398,12 @@
   margin-bottom: var(--space-3);
 }
 
-@media (min-width: 1200px) {
+/* Contents in the margin only where three columns fit: 240 + 32 + 720 + 32 + 240, plus the page's 24px padding on
+   each side, is 1312px. Equal side columns keep the card on the hero panel's centre line. Below this the contents
+   fold above the text. page.module.css lifts the page column's 1180px limit for this layout at the same width. */
+@media (min-width: 1312px) {
   .layout[data-toc] {
-    /* The right margin takes more of the spare width, so the contents list isn't squeezed. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, var(--reading-column)) minmax(240px, 1.6fr);
+    grid-template-columns: minmax(240px, 1fr) var(--reading-column) minmax(240px, 1fr);
   }
   .layout[data-toc] > .column {
     grid-column: 2;
@@ -413,7 +415,7 @@
     grid-row: 1;
     position: sticky;
     top: var(--space-6);
-    max-width: 260px;
+    max-width: 280px;
     max-height: calc(100dvh - 2 * var(--space-6));
     overflow-y: auto;
     overscroll-behavior: contain;
