@@ -55,8 +55,10 @@ Implements the "phase 2" that ADR 0010 point 2 left open, and changes one part o
      the walk from the start, each author chain not yet shown is shown after it, in time order, marked
      `missingParentId` when its parent is missing (reason `thread_gap`) or with `thread_start_unknown` when its edge
      can't be read. A chain that starts at a head (the author's own root, or a reply to someone else) is shown when
-     the linked post's chain broke (it may be the thread's start); when that chain reached a head, the other chain is
-     a separate one (ADR 0002), left out with `thread_post_unplaced`.
+     the linked post's chain broke, or reached a head that isn't proven (a reply only to a screen name FxTwitter
+     returned no post of), with `thread_start_unknown`; when that chain reached a proven head (the author's own root,
+     or a reply to an account FxTwitter returned a post of), the other chain is a separate one (ADR 0002), left out
+     with `thread_post_unplaced`. Second diff review (de190df, approve): this proof rule and fixtures F36 to F38.
    - no `thread_conversation_unknown`, no end-marker rule and no `thread_tail_unverified`: those describe X search.
      Instead every such result carries `thread_unrolled_by_third_party` (unknown): "The thread was put together by
      FxTwitter from X's conversation view. It follows one branch and can stop early or leave posts out without

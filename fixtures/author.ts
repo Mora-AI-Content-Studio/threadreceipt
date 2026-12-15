@@ -2099,10 +2099,11 @@ const cases: Case[] = [
   ),
   fxCase(
     'F33',
-    "a second root by the author (a reply to another account) isn't joined to the thread, and the result says so",
+    "a second root by the author beside a thread under Ben's returned post isn't joined to it, and the result says so",
     222,
     [
       fxStatus({ id: tid(221), author: ada, text: 'A post of its own.' }),
+      fxStatus({ id: tid(220), author: ben, text: 'A question from Ben.' }),
       fxStatus({ id: tid(222), author: ada, text: 'A reply to Ben.', replyingTo: fxReply(ben, tid(220)) }),
       fxStatus({ id: tid(223), author: ada, text: 'And more.', replyingTo: fxReply(ada, tid(222)) }),
     ],
@@ -2140,6 +2141,56 @@ const cases: Case[] = [
         fxStatus({ id: tid(232), author: ben, text: 'Thread post 232.' }),
       ]),
     },
+  },
+  fxCase(
+    'F36',
+    "a reply to a screen name with no returned post isn't proof of the start: the author's other root is shown",
+    242,
+    [
+      fxStatus({ id: tid(241), author: ada, text: 'A post of its own.' }),
+      fxStatus({ id: tid(242), author: ada, text: 'A reply to Ben.', replyingTo: fxReply(ben, tid(240)) }),
+      fxStatus({ id: tid(243), author: ada, text: 'And more.', replyingTo: fxReply(ada, tid(242)) }),
+    ],
+    {
+      status: 'unknown',
+      reasons: [...FX_THREAD, 'thread_start_unknown'],
+      items: [tid(241), tid(242), tid(243)],
+    },
+  ),
+  fxCase(
+    'F37',
+    'a deleted parent named under an old handle hides nothing: the root is shown and the start is unknown',
+    254,
+    [
+      ...fxChain([251]),
+      fxTomb(tid(252)),
+      fxStatus({
+        id: tid(253),
+        author: ada,
+        text: 'After the deleted one.',
+        replyingTo: { screen_name: 'ada_old', status: tid(252) },
+      }),
+      fxStatus({ id: tid(254), author: ada, text: 'The last one.', replyingTo: fxReply(ada, tid(253)) }),
+    ],
+    {
+      status: 'unknown',
+      reasons: [...FX_THREAD, 'thread_start_unknown'],
+      items: [tid(251), tid(253), tid(254)],
+    },
+  ),
+  {
+    ...fxCase(
+      'F38',
+      'a deleted entry before the first post: the start is reported unknown (cautious)',
+      262,
+      [
+        fxTomb(tid(260)),
+        fxStatus({ id: tid(261), author: ada, text: 'Part one.' }),
+        fxStatus({ id: tid(262), author: ada, text: 'Part two.', replyingTo: fxReply(ada, tid(261)) }),
+      ],
+      { status: 'unknown', reasons: [...FX_THREAD, 'thread_start_unknown'], items: [tid(261), tid(262)] },
+    ),
+    split: 'heldout',
   },
 ]
 

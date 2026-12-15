@@ -5590,7 +5590,7 @@ function toPost(s, media, tombstoneId) {
 	}) };
 	const quote = tombstoneId ? { id: tombstoneId } : obj(s.quote);
 	const reply = obj(s.replying_to);
-	const replyId = str(reply.post) ?? str(reply.status);
+	const replyId = str(reply.status) ?? str(reply.post);
 	const refs = [...str(quote.id) && ID$2.test(str(quote.id)) ? [{
 		type: "quoted",
 		id: quote.id
@@ -5636,8 +5636,6 @@ function toUser(a) {
 		username: str(a.screen_name)
 	}] : [];
 }
-/** A reply to an account FxTwitter gave no post of: never an author id, so the walk reads it as another account. */
-const OTHER_ACCOUNT = "0";
 /**
 * FxTwitter's unrolled thread (`/2/thread/{id}`, ADR 0011) for the post `id` by `authorId`. Untrusted: anything that
 * doesn't check out is "no thread", never a shorter one. Returns the author's posts in FxTwitter's order with reply
@@ -5714,7 +5712,7 @@ function fromFxThread(status, body, id, authorId, max) {
 			return {
 				...base,
 				...edge,
-				in_reply_to_user_id: other && other !== authorId ? other : OTHER_ACCOUNT
+				in_reply_to_user_id: other && other !== authorId ? other : "0"
 			};
 		}),
 		users,
@@ -6301,7 +6299,7 @@ const REASONS = [
 	{
 		code: "thread_post_unplaced",
 		status: "unknown",
-		text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post that wasn't returned, or its reply reference is missing), so it may belong to this thread."
+		text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post that wasn't returned, its reply reference is missing, or it starts a separate chain in this conversation), so it may belong to this thread."
 	},
 	{
 		code: "thread_branched",
@@ -6739,6 +6737,7 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now, hasFallba
 			top: start,
 			e: startEdge
 		}]]);
+		const provenHead = startEdge.kind === "head" && start.in_reply_to_user_id !== "0";
 		for (const p of nodes.values()) {
 			if (inThread.has(p.id)) continue;
 			let top = p;
@@ -6751,12 +6750,13 @@ async function fetchAndAssemble(id, urlHandle, scope, xs, source, now, hasFallba
 			}
 			if (e.kind === "resolved") e = { kind: "unknown" };
 			if (tops.has(top.id)) continue;
-			if (e.kind === "head" && startEdge.kind === "head") reasons.push("thread_post_unplaced");
+			if (e.kind === "head" && provenHead) reasons.push("thread_post_unplaced");
 			else tops.set(top.id, {
 				top,
 				e
 			});
 		}
+		if (startEdge.kind === "head" && !provenHead && tops.size > 1) reasons.push("thread_start_unknown");
 		for (const { top, e } of [...tops.values()].sort((a, b) => byTime(a.top, b.top))) if (!placed.has(top.id)) visitTop(top, e);
 	}
 	for (const p of viaFx ? [] : nodes.values()) {

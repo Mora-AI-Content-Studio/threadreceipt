@@ -95,7 +95,7 @@ function toPost(s: Obj, media: ApiMedia[], tombstoneId?: string): unknown {
   const entities = { urls }
   const quote = tombstoneId ? { id: tombstoneId } : obj(s.quote)
   const reply = obj(s.replying_to)
-  const replyId = str(reply.post) ?? str(reply.status)
+  const replyId = str(reply.status) ?? str(reply.post)
   const refs = [
     ...(str(quote.id) && ID.test(str(quote.id) as string) ? [{ type: 'quoted', id: quote.id }] : []),
     ...(replyId && ID.test(replyId) ? [{ type: 'replied_to', id: replyId }] : []),
@@ -149,7 +149,7 @@ export type FxThread =
   | { ok: false }
 
 /** A reply to an account FxTwitter gave no post of: never an author id, so the walk reads it as another account. */
-const OTHER_ACCOUNT = '0'
+export const OTHER_ACCOUNT = '0'
 
 /**
  * FxTwitter's unrolled thread (`/2/thread/{id}`, ADR 0011) for the post `id` by `authorId`. Untrusted: anything that

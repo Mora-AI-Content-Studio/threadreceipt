@@ -6,7 +6,7 @@
 //   reasons ─▶ statusFor() ─▶ IngestResult
 import { type ApiMedia, type ApiPost, type ApiUser, LookupBody, problemKind, SearchBody } from './api.ts'
 import { InputError } from './errors.ts'
-import { fromFx, fromFxThread } from './fx.ts'
+import { fromFx, fromFxThread, OTHER_ACCOUNT } from './fx.ts'
 import { parseXUrl } from './identity.ts'
 import { MAX_FX_THREAD_ENTRIES, MAX_PARENT_LOOKUPS, MAX_SEARCH_PAGES } from './limits.ts'
 import { isArticle, paragraphs, repliedTo, toItem } from './posts.ts'
@@ -426,6 +426,9 @@ async function fetchAndAssemble(
     // A head chain beside a start that reached a head is a separate chain (ADR 0002): left out, and said.
     const inThread = reachable(children)
     const tops = new Map<string, { top: ApiPost; e: Edge }>([[start.id, { top: start, e: startEdge }]])
+    // The start's head is proven when it is the author's own root, or a reply to an account FxTwitter returned a post
+    // of; a reply only to a screen name we can't check (a stale handle, a deleted parent) is not proof.
+    const provenHead = startEdge.kind === 'head' && start.in_reply_to_user_id !== OTHER_ACCOUNT
     for (const p of nodes.values()) {
       if (inThread.has(p.id)) continue
       let top = p
@@ -440,9 +443,11 @@ async function fetchAndAssemble(
       if (tops.has(top.id)) continue
       // A chain that starts at a head is another chain only when the linked post's own chain reached a head; when that
       // chain broke (a gap or an unknown start), this head may be the thread's start, so it is shown.
-      if (e.kind === 'head' && startEdge.kind === 'head') reasons.push('thread_post_unplaced')
+      if (e.kind === 'head' && provenHead) reasons.push('thread_post_unplaced')
       else tops.set(top.id, { top, e })
     }
+    // A start whose head isn't proven, beside other chains shown with it: say the start can't be read.
+    if (startEdge.kind === 'head' && !provenHead && tops.size > 1) reasons.push('thread_start_unknown')
     for (const { top, e } of [...tops.values()].sort((a, b) => byTime(a.top, b.top))) {
       if (!placed.has(top.id)) visitTop(top, e)
     }

@@ -1,0 +1,214 @@
+{
+  "lookups": {
+    "2061000000000000254": {
+      "status": 200,
+      "body": {
+        "code": 200,
+        "message": "OK",
+        "status": {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000254",
+          "id": "2061000000000000254",
+          "text": "The last one.",
+          "raw_text": {
+            "text": "The last one.",
+            "display_text_range": [
+              0,
+              13
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": {
+            "screen_name": "ada_example",
+            "status": "2061000000000000253"
+          },
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        }
+      },
+      "shape": "fxtwitter"
+    }
+  },
+  "conversation": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "status": {
+        "type": "status",
+        "url": "https://x.com/ada_example/status/2061000000000000254",
+        "id": "2061000000000000254",
+        "text": "The last one.",
+        "raw_text": {
+          "text": "The last one.",
+          "display_text_range": [
+            0,
+            13
+          ],
+          "facets": []
+        },
+        "author": {
+          "id": "2400000000000000001",
+          "name": "Ada Example",
+          "screen_name": "ada_example",
+          "url": "https://x.com/ada_example",
+          "type": "profile"
+        },
+        "replies": 0,
+        "reposts": 0,
+        "likes": 0,
+        "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+        "created_timestamp": 1795168800,
+        "possibly_sensitive": false,
+        "is_note_tweet": false,
+        "community_note": null,
+        "lang": "en",
+        "replying_to": {
+          "screen_name": "ada_example",
+          "status": "2061000000000000253"
+        },
+        "media": {},
+        "provider": "twitter",
+        "reposted_by": null
+      },
+      "thread": [
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000251",
+          "id": "2061000000000000251",
+          "text": "Thread post 251.",
+          "raw_text": {
+            "text": "Thread post 251.",
+            "display_text_range": [
+              0,
+              16
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": null,
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        },
+        {
+          "type": "tombstone",
+          "id": "2061000000000000252"
+        },
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000253",
+          "id": "2061000000000000253",
+          "text": "After the deleted one.",
+          "raw_text": {
+            "text": "After the deleted one.",
+            "display_text_range": [
+              0,
+              22
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": {
+            "screen_name": "ada_old",
+            "status": "2061000000000000252"
+          },
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        },
+        {
+          "type": "status",
+          "url": "https://x.com/ada_example/status/2061000000000000254",
+          "id": "2061000000000000254",
+          "text": "The last one.",
+          "raw_text": {
+            "text": "The last one.",
+            "display_text_range": [
+              0,
+              13
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000001",
+            "name": "Ada Example",
+            "screen_name": "ada_example",
+            "url": "https://x.com/ada_example",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": {
+            "screen_name": "ada_example",
+            "status": "2061000000000000253"
+          },
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        }
+      ],
+      "author": {
+        "id": "2400000000000000001",
+        "name": "Ada Example",
+        "screen_name": "ada_example",
+        "url": "https://x.com/ada_example",
+        "type": "profile"
+      }
+    },
+    "shape": "fxtwitter"
+  }
+}

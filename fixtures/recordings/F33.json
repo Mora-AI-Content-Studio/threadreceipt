@@ -124,6 +124,40 @@
         },
         {
           "type": "status",
+          "url": "https://x.com/ben_sample/status/2061000000000000220",
+          "id": "2061000000000000220",
+          "text": "A question from Ben.",
+          "raw_text": {
+            "text": "A question from Ben.",
+            "display_text_range": [
+              0,
+              20
+            ],
+            "facets": []
+          },
+          "author": {
+            "id": "2400000000000000002",
+            "name": "Ben Sample",
+            "screen_name": "ben_sample",
+            "url": "https://x.com/ben_sample",
+            "type": "profile"
+          },
+          "replies": 0,
+          "reposts": 0,
+          "likes": 0,
+          "created_at": "Fri, 20 Nov 2026 10:00:00 GMT",
+          "created_timestamp": 1795168800,
+          "possibly_sensitive": false,
+          "is_note_tweet": false,
+          "community_note": null,
+          "lang": "en",
+          "replying_to": null,
+          "media": {},
+          "provider": "twitter",
+          "reposted_by": null
+        },
+        {
+          "type": "status",
           "url": "https://x.com/ada_example/status/2061000000000000222",
           "id": "2061000000000000222",
           "text": "A reply to Ben.",

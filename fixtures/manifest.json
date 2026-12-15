@@ -1962,7 +1962,7 @@
       "id": "F33",
       "scope": "thread",
       "split": "dev",
-      "covers": "FxTwitter thread: a second root by the author (a reply to another account) isn't joined to the thread, and the result says so",
+      "covers": "FxTwitter thread: a second root by the author beside a thread under Ben's returned post isn't joined to it, and the result says so",
       "url": "https://x.com/ada_example/status/2061000000000000222",
       "shapeVerified": false,
       "expect": {
@@ -2025,6 +2025,80 @@
         ]
       },
       "recording": "recordings/F35.json"
+    },
+    {
+      "id": "F36",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a reply to a screen name with no returned post isn't proof of the start: the author's other root is shown",
+      "url": "https://x.com/ada_example/status/2061000000000000242",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000241",
+          "2061000000000000242",
+          "2061000000000000243"
+        ]
+      },
+      "recording": "recordings/F36.json"
+    },
+    {
+      "id": "F37",
+      "scope": "thread",
+      "split": "dev",
+      "covers": "FxTwitter thread: a deleted parent named under an old handle hides nothing: the root is shown and the start is unknown",
+      "url": "https://x.com/ada_example/status/2061000000000000254",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000251",
+          "2061000000000000253",
+          "2061000000000000254"
+        ]
+      },
+      "recording": "recordings/F37.json"
+    },
+    {
+      "id": "F38",
+      "scope": "thread",
+      "split": "heldout",
+      "covers": "FxTwitter thread: a deleted entry before the first post: the start is reported unknown (cautious)",
+      "url": "https://x.com/ada_example/status/2061000000000000262",
+      "shapeVerified": false,
+      "expect": {
+        "hints": [
+          "edits_not_checked"
+        ],
+        "status": "unknown",
+        "reasons": [
+          "third_party_unverified",
+          "thread_unrolled_by_third_party",
+          "thread_start_unknown"
+        ],
+        "items": [
+          "2061000000000000261",
+          "2061000000000000262"
+        ]
+      },
+      "recording": "recordings/F38.json"
     }
   ]
 }

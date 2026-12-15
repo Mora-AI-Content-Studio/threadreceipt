@@ -127,7 +127,7 @@ export const REASONS = [
   {
     code: 'thread_post_unplaced',
     status: 'unknown',
-    text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post that wasn't returned, or its reply reference is missing), so it may belong to this thread.",
+    text: "The author has a post in this conversation whose place in the thread can't be proven (it replies to a post that wasn't returned, its reply reference is missing, or it starts a separate chain in this conversation), so it may belong to this thread.",
   },
   {
     code: 'thread_branched',
