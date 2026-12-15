@@ -28,4 +28,4 @@ with threadreceipt.com in any post link. MIT.
 | Show HN | post leading with docs/eval-report.md | Not submitted |
 
 awesome-mcp-servers line (match the list's format when opening the PR):
-`- [Mora-AI-Content-Studio/threadreceipt](https://github.com/Mora-AI-Content-Studio/threadreceipt) 📇 ☁️ 🏠 - Read an X (Twitter) post or thread as Markdown, with a status that says what is missing. Free through FxTwitter; official X API for threads.`
+`- [Mora-AI-Content-Studio/threadreceipt](https://github.com/Mora-AI-Content-Studio/threadreceipt) 📇 ☁️ 🏠 - Read an X (Twitter) post or thread as Markdown, with a status that says what is missing. Free through FxTwitter, threads included.`

@@ -12,8 +12,10 @@ when the budget is spent. A fresh review of the diff asked for changes; fixed wi
 
 **Reach eval, 2026-12-15 (docs/reach-eval.md, $8.03 Claude usage, no X spend).** Bare x.com links, 12 real posts,
 3 runs per arm: with the plugin, every valid exact-words check passed (54 of 54); without, 18 of 54 (x.com answers
-HTTP 402). Pre-registered metric 0.86 against 0.29 meets the "publish" decision; the three article cases carry a
-grader flaw (a mid-article phrase the prompt didn't ask for), reported beside the number. Next: the founder's go to push (production) and release
+HTTP 402); paired difference 0.64 (95% interval 0.41 to 0.85). On valid checks the without rate is 0.33, the
+pre-registered "in between" case: publish both rates with the caveat, no headline (the all-checks 0.29 depends on a
+flawed article grader). A follow-up ($1.32): the link swap doesn't get Claude Code's fetch tool exact words (2 of 12);
+the plugin does (12 of 12). Live recheck on de190df's bundle: T1, T2, M1, M2 unchanged. Next: the founder's go to push (production) and release
 (npm 0.5.0, plugin 0.4.0).
 
 **Released 2026-12-14.** Pushed to main (CI `check` green, production took the build); npm `threadreceipt` 0.4.0

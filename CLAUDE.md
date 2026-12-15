@@ -72,7 +72,8 @@ No transport holds conversion logic.
 
 - **Sources** (`packages/core/src/sources.ts`): an `XSource` returns raw responses and never normalises them.
   `fxTwitterSource` (free, keyless, tagged `shape: 'fxtwitter'`, mapped only in `fx.ts`) answers first; `xApiSource`
-  calls X live, as the fallback and for threads. `pickSources` is the one place a transport chooses (ADR 0010).
+  calls X live, as the fallback when FxTwitter can't read a post or return a thread. `pickSources` is the one place a
+  transport chooses (ADR 0010, 0011).
   `recordedSource` replays a recording, with `trust: 'fixture'` for tests or `'import'` for a user's file. The core
   caps imports at `unknown`. A request the recording doesn't hold comes back as status 0, which the core reports as
   `not_in_recording`.
