@@ -20,7 +20,7 @@ const NOT_CONVERTED: Record<Exclude<ConvertState['kind'], 'result' | 'input-erro
 // The core's tool definition as the zod shape mcp-handler wants. Every limit and description is read from it.
 const FIELDS = READ_POST_TOOL.inputSchema.properties
 /** threadreceipt's version, as the stdio server reports it. test/mcp.test.ts fails if it drifts from packages/core. */
-const SERVER_VERSION = '0.5.0'
+const SERVER_VERSION = '0.5.1'
 
 const INPUT = {
   url: z.string().max(FIELDS.url.maxLength).describe(FIELDS.url.description),
