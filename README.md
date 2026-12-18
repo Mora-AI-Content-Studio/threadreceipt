@@ -154,7 +154,7 @@ A local MCP server with one tool, `read_post`, and a skill that tells Claude how
 runs from files bundled in the plugin, and the optional X token is a masked plugin setting.
 
 ```
-/plugin marketplace add Mora-AI-Content-Studio/threadreceipt
+/plugin marketplace add mora-marketer/threadreceipt
 /plugin install threadreceipt@threadreceipt
 ```
 

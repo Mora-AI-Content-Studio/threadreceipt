@@ -30,7 +30,7 @@ plugin changelog entry, in the same or a following pull request.
 ## One-time setup (maintainer with npm owner rights)
 
 1. On npmjs.com, open the `threadreceipt` package, **Settings**, **Trusted publishing**, and add a GitHub Actions
-   publisher: organisation `Mora-AI-Content-Studio`, repository `threadreceipt`, workflow `release.yml`,
+   publisher: organisation `mora-marketer`, repository `threadreceipt`, workflow `release.yml`,
    environment `npm`. Allow `npm publish`.
 2. Optional, recommended: in the GitHub repository, **Settings**, **Environments**, `npm`, add yourself as a required
    reviewer, so each publish waits for one click of approval.

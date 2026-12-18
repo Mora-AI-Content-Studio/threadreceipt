@@ -31,7 +31,7 @@ Done when all of this is shown in this conversation:
 2. Spend ledger (ticket 03): every script that calls X appends to one ledger, and `pnpm spend` prints the running total, at or under $10 for this goal's X calls.
 3. Honesty eval (ticket 04): recorded failure cases replayed through threadreceipt and every alternative that can run offline at a pinned SHA; a table of false-complete rates with both denominators is printed and written to docs/eval-report.md; a fresh reviewer checks the method.
 4. Package (ticket 05): version 0.1.0 packed, the tarball installed in a temp folder converts a real link, the skill and README use `npx threadreceipt`; after the founder publishes, `npx threadreceipt@0.1.0 <link>` works from a clean folder.
-5. Plugin (ticket 06): a fresh agent in a clean folder installs the plugin from the Mora-AI-Content-Studio marketplace with no clone or build, reads a real thread and acts on its status.
+5. Plugin (ticket 06): a fresh agent in a clean folder installs the plugin from the mora-marketer marketplace with no clone or build, reads a real thread and acts on its status.
 6. Keys: after rotation, the old token returns 401 and the preview converts with the new one.
 7. Floor: typecheck, lint, test, eval:offline, build and e2e exit 0; latest CI green; docs/STATUS.md and README current.
 

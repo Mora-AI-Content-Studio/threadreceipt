@@ -109,7 +109,7 @@ export function fxTwitterSource(options: { baseUrl?: string; fetch?: typeof fetc
   async function get(path: string): Promise<RawResponse> {
     try {
       const res = await doFetch(new URL(path, base), {
-        headers: { 'User-Agent': 'threadreceipt (+https://github.com/Mora-AI-Content-Studio/threadreceipt)' },
+        headers: { 'User-Agent': 'threadreceipt (+https://github.com/mora-marketer/threadreceipt)' },
         signal: AbortSignal.timeout(TIMEOUT_MS),
         redirect: 'error',
       })

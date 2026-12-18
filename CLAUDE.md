@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## threadreceipt
 
 An open-source tool that turns an X post, thread or article into agent-readable Markdown and JSON, live on
-production and as a CLI, npm package and Claude Code plugin. It ships as a public repo in the `Mora-AI-Content-Studio`
+production and as a CLI, npm package and Claude Code plugin. It ships as a public repo in the `mora-marketer`
 org (public since 2026-12-11) but stays independent of Mora's product: no Mora code, keys, data or design system.
 Current goal: `docs/GOAL.md`.
 

@@ -4,7 +4,7 @@
   "title": "threadreceipt",
   "description": "Read an X (Twitter) post or thread as Markdown, with a status that says what is missing.",
   "repository": {
-    "url": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
+    "url": "https://github.com/mora-marketer/threadreceipt",
     "source": "github"
   },
   "websiteUrl": "https://threadreceipt.com",

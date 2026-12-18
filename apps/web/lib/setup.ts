@@ -9,7 +9,7 @@ export const MCP_URL = `${SITE_URL}/api/mcp`
 /** The one line a person pastes into a coding agent. */
 export const SETUP_PROMPT = `Set up threadreceipt by following ${SETUP_URL}`
 
-const MARKETPLACE = 'Mora-AI-Content-Studio/threadreceipt'
+const MARKETPLACE = 'mora-marketer/threadreceipt'
 const PLUGIN = 'threadreceipt@threadreceipt'
 
 export const PLUGIN_COMMANDS = {

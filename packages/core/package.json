@@ -19,14 +19,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mora-AI-Content-Studio/threadreceipt.git",
+    "url": "git+https://github.com/mora-marketer/threadreceipt.git",
     "directory": "packages/core"
   },
   "homepage": "https://threadreceipt.com",
   "bugs": {
-    "url": "https://github.com/Mora-AI-Content-Studio/threadreceipt/issues"
+    "url": "https://github.com/mora-marketer/threadreceipt/issues"
   },
-  "mcpName": "io.github.Mora-AI-Content-Studio/threadreceipt",
+  "mcpName": "com.threadreceipt/threadreceipt",
   "engines": {
     "node": ">=22.12.0"
   },

@@ -45,4 +45,4 @@ console.log(result.status, result.reasons)
 console.log(render(result, 'markdown'))
 ```
 
-Node 22.12 or later. MIT. Source, the agent skill and the evals: https://github.com/Mora-AI-Content-Studio/threadreceipt
+Node 22.12 or later. MIT. Source, the agent skill and the evals: https://github.com/mora-marketer/threadreceipt

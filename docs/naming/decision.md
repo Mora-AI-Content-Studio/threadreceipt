@@ -22,4 +22,4 @@ Both are for the founder before the repo goes public.
 Availability on 2026-12-10: npm free, no same-name GitHub repos, threadreceipt.com and threadreceipt.dev unregistered.
 
 Applied as: npm package and CLI `threadreceipt`, MCP server title `threadreceipt` with one tool `read_post`, the
-skill and plugin `threadreceipt`, the repo `Mora-AI-Content-Studio/threadreceipt` (private).
+skill and plugin `threadreceipt`, the repo `mora-marketer/threadreceipt` (private).

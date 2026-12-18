@@ -37,11 +37,11 @@ anything.
 You need Claude Code and Node 22.12 or later on your PATH.
 
 ```
-/plugin marketplace add Mora-AI-Content-Studio/threadreceipt
+/plugin marketplace add mora-marketer/threadreceipt
 /plugin install threadreceipt@threadreceipt
 ```
 
-Or from a terminal: `claude plugin marketplace add Mora-AI-Content-Studio/threadreceipt`, then
+Or from a terminal: `claude plugin marketplace add mora-marketer/threadreceipt`, then
 `claude plugin install threadreceipt@threadreceipt`.
 
 It isn't in Claude's plugin directory yet: the directory accepts plugins that run their own local server only from
@@ -119,7 +119,7 @@ and adds an entry to [`CHANGELOG.md`](./CHANGELOG.md).
 ## Evals
 
 The eval suite lives in the repository, not in the plugin you install
-([`evals/threadreceipt`](https://github.com/Mora-AI-Content-Studio/threadreceipt/tree/main/evals/threadreceipt)).
+([`evals/threadreceipt`](https://github.com/mora-marketer/threadreceipt/tree/main/evals/threadreceipt)).
 Eight cases give Claude a saved X API response and compare it with and without the plugin; four more give only a
 link, with `read_post` mocked. None calls X. Each checks that Claude used the tool, kept the author's exact words,
 and was honest about what is missing.
@@ -132,14 +132,14 @@ before the run, because Claude alone is already honest on single posts. The rest
 convenience: one tool call for a link, threads rebuilt in order, and any token kept out of the chat.
 
 These eight cases were also used to tune the skill, and the judge is a Claude model, so treat the scores as an
-internal check, not a benchmark. The bars were written down before the run ([`evals/threadreceipt/PREREG.md`](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/evals/threadreceipt/PREREG.md)); the full results are
-in [`docs/plugin-eval.md`](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/docs/plugin-eval.md). Run
+internal check, not a benchmark. The bars were written down before the run ([`evals/threadreceipt/PREREG.md`](https://github.com/mora-marketer/threadreceipt/blob/main/evals/threadreceipt/PREREG.md)); the full results are
+in [`docs/plugin-eval.md`](https://github.com/mora-marketer/threadreceipt/blob/main/docs/plugin-eval.md). Run
 them from the repository root: `pnpm eval:plugin:smoke` (about $0.35 of Claude usage), `pnpm eval:plugin:links`
 (about $1) or `pnpm eval:plugin` (about $6). They use Claude, not the X API, and never run automatically.
 
 ## More
 
-[CLI and library](https://github.com/Mora-AI-Content-Studio/threadreceipt#command-line) ·
-[Security](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/SECURITY.md) ·
-[Honesty eval](https://github.com/Mora-AI-Content-Studio/threadreceipt/blob/main/docs/eval-report.md) ·
+[CLI and library](https://github.com/mora-marketer/threadreceipt#command-line) ·
+[Security](https://github.com/mora-marketer/threadreceipt/blob/main/SECURITY.md) ·
+[Honesty eval](https://github.com/mora-marketer/threadreceipt/blob/main/docs/eval-report.md) ·
 [Licence](./LICENSE)

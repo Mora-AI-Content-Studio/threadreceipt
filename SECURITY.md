@@ -3,7 +3,7 @@
 ## Reporting
 
 Report a vulnerability privately through GitHub: open the repository's **Security** tab and choose **Report a
-vulnerability** ([link](https://github.com/Mora-AI-Content-Studio/threadreceipt/security/advisories/new)). Please
+vulnerability** ([link](https://github.com/mora-marketer/threadreceipt/security/advisories/new)). Please
 don't open a public issue. You'll get a reply in the advisory thread; fixes ship as a new npm release and plugin
 version.
 

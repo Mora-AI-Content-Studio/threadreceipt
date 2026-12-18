@@ -250,7 +250,7 @@ mora-marketer.com) is still open, waiting on Anthropic; nothing is missing from 
 the changelog, unknown `network` field, skill frontmatter quoting): validation went from 3 blocking, 8 refused and 1
 warning to 2 blocking and 4 refused, all from the Verified rule plus zod's bundled IPv6 check (`http://[${value}]`,
 never fetched; explain in an appeal if it is still refused once Verified). Plugin installs from our own marketplace
-today: `/plugin marketplace add Mora-AI-Content-Studio/threadreceipt`. Smoke eval after 0.2.3: 4 of 4 link cases
+today: `/plugin marketplace add mora-marketer/threadreceipt`. Smoke eval after 0.2.3: 4 of 4 link cases
 1.00 ($0.36). Why the local checks missed it: `claude plugin validate --strict --profile directory` runs "a subset"
 of the portal's checks and doesn't know the organization's tier, so it passes the refused version too; only the
 portal's Validate step shows Verified-only rules. Run it before any directory change. Checked after the eval move: a saved-file case runs the bundled CLI through the eval root (1.00).
@@ -518,7 +518,7 @@ Goal: `docs/GOAL.md`. Done without a token:
   fixed test first (T19, third and last repair round on thread assembly); cost model, NaN guard and lows fixed.
   Open: the budget lives in each instance's memory, so the real ceiling is the X prepaid balance.
 - gitleaks over full history: clean (one synthetic fixture token allowlisted).
-- Private repo `Mora-AI-Content-Studio/threadreceipt` created and pushed; CI (typecheck, lint, test, eval, e2e) green.
+- Private repo `mora-marketer/threadreceipt` created and pushed; CI (typecheck, lint, test, eval, e2e) green.
 - Vercel project `threadreceipt` (root `apps/web`), preview deployed with live off and deployment protection on.
   Mistake, corrected: the first CLI deploy of a new project went to production and `threadreceipt.vercel.app`
   answered publicly (synthetic samples only, no token). The alias was removed within minutes (now 404); the

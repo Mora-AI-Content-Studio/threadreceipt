@@ -7,8 +7,8 @@
     "name": "Mora AI Content Studio",
     "url": "https://www.mora-marketer.com"
   },
-  "homepage": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
-  "repository": "https://github.com/Mora-AI-Content-Studio/threadreceipt",
+  "homepage": "https://github.com/mora-marketer/threadreceipt",
+  "repository": "https://github.com/mora-marketer/threadreceipt",
   "keywords": ["x", "twitter", "tweets", "threads", "thread-reader", "x-api", "markdown", "quotes", "citations", "mcp"],
   "license": "MIT",
   "userConfig": {

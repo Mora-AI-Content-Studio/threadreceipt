@@ -358,7 +358,7 @@ sensitive `userConfig` key `x_bearer_token` passed to the server as `CLAUDE_PLUG
 minified, or it is held); the README must state that the plugin sends requests to the X API with the user's token and stores
 nothing; the token goes through `userConfig` with `sensitive: true` and is not read from the user's environment; the repository
 must be public before listing (it has been since 2026-12-11); and the plugin installs today from the project's own marketplace
-(`/plugin marketplace add Mora-AI-Content-Studio/threadreceipt`), which needs no directory approval
+(`/plugin marketplace add mora-marketer/threadreceipt`), which needs no directory approval
 (https://code.claude.com/docs/en/plugins/publish.md#publish-through-your-own-marketplace).
 
 **Seen in the portal (2026-12-11):** Help and appeals offers domain proof by DNS TXT, and Mora's Verified request

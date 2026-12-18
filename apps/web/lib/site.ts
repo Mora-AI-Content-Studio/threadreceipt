@@ -4,7 +4,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://threadrece
 export const SITE_HOST = new URL(SITE_URL).host
 
 export const SITE_NAME = 'threadreceipt'
-export const REPO = 'https://github.com/Mora-AI-Content-Studio/threadreceipt'
+export const REPO = 'https://github.com/mora-marketer/threadreceipt'
 export const NPM = 'https://www.npmjs.com/package/threadreceipt'
 
 /** Who made it: named on the page, in the JSON-LD and in the Markdown for agents. */

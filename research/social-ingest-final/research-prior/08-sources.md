@@ -52,5 +52,5 @@ Desk research date: 2026-12-09. URLs below are clickable durable references, not
 ## User-provided references / failed retrieval
 - [Original X Article/post](https://x.com/maxxmalist/status/2130456123563991148): attempted direct open, unavailable in research browser. Jina-prefixed variant also unavailable; browser normalized URL so not an actual provider API benchmark.
 - [Tweet.md guide](https://tweet.md/i/guides/convert-x-post-to-markdown): user-provided, overlapping documentation covered by S02; individual guide not reopened in this pass.
-- Mora GitHub organization URL: https://github.com/orgs/Mora-AI-Content-Studio/repositories ; earlier connector had no org repositories returned; no ownership decision taken.
+- Mora GitHub organization URL: https://github.com/orgs/mora-marketer/repositories ; earlier connector had no org repositories returned; no ownership decision taken.
 - Screenshot of AI SDK recipes: user-provided; guide cards and framework selection visible; use live catalog for current links.

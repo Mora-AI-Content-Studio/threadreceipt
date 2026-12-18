@@ -94,7 +94,7 @@ tile("posters", f"""<div style="position:absolute;inset:0;display:flex;justify-c
 
 # ---- README on GitHub, light, on the dark plate
 tile("readme", f"""<div class="float" style="position:absolute;left:170px;top:50%;transform:translateY(-50%);width:1260px;background:#fff;border-radius:14px;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;color:#1f2328">
-<div style="padding:18px 28px;border-bottom:1px solid #d1d9e0;font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center"><img src="../logo/favicon.svg" width="22"> Mora-AI-Content-Studio / threadreceipt · README.md</div>
+<div style="padding:18px 28px;border-bottom:1px solid #d1d9e0;font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center"><img src="../logo/favicon.svg" width="22"> mora-marketer / threadreceipt · README.md</div>
 <div style="padding:34px 40px"><div style="height:250px;position:relative;display:flex;overflow:hidden;border-radius:8px;background:{Y}">
 <div style="position:relative;z-index:1;width:44%;display:flex;align-items:center;padding:0 36px"><div style="width:100%">{lockup('d', K).replace('<svg ','<svg style="width:100%;height:auto;display:block" ',1)}</div></div>
 <img src="{P('kanbara-green-yellow')}" style="position:absolute;right:0;top:0;width:50%;height:100%;object-fit:cover;object-position:60% 55%"></div>
