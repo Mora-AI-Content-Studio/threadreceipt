@@ -10,8 +10,8 @@ export const NPM = 'https://www.npmjs.com/package/threadreceipt'
 /** Who made it: named on the page, in the JSON-LD and in the Markdown for agents. */
 export const AUTHOR = {
   name: 'Justin Tomlinson',
-  url: 'https://justin-tomlinson.vercel.app/',
-  id: 'https://justin-tomlinson.vercel.app/#person',
+  url: 'https://lumostudios.co/about/',
+  id: 'https://lumostudios.co/#person',
   github: 'https://github.com/jut147',
 } as const
 
