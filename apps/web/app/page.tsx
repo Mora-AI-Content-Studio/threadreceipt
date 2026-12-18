@@ -164,7 +164,7 @@ export default async function Page() {
             <h2 id="use-title">Use it from your agent</h2>
             <p className={styles.sub}>
               The same result as this site, from Claude Code, your terminal or an MCP client. threadreceipt is open
-              source, maintained by Mora AI Content Studio.
+              source, maintained by Mora AI.
             </p>
             <Install mcpUrl={MCP} />
           </section>

@@ -4,7 +4,7 @@
   "version": "0.4.0",
   "description": "Read X (Twitter) posts, threads and articles in Claude as Markdown: the author's exact words, images as links, and a status that says plainly what is missing. Free through FxTwitter with no account; an optional X API token is the fallback. Nothing stored.",
   "author": {
-    "name": "Mora AI Content Studio",
+    "name": "Mora AI",
     "url": "https://www.mora-marketer.com"
   },
   "homepage": "https://github.com/mora-marketer/threadreceipt",
