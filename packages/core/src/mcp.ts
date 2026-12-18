@@ -16,7 +16,7 @@ import { READ_POST_TOOL } from './tool.ts'
 
 export { READ_POST_TOOL }
 
-export const MCP_SERVER_VERSION = '0.5.0'
+export const MCP_SERVER_VERSION = '0.5.1'
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }

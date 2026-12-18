@@ -3,6 +3,12 @@
 The npm package `threadreceipt` (command line, library and MCP server). The Claude Code plugin has its own
 changelog: [`plugins/threadreceipt/CHANGELOG.md`](./plugins/threadreceipt/CHANGELOG.md).
 
+## 0.5.1 (2026-12-18)
+
+- The package's repository link points to `github.com/mora-marketer/threadreceipt`; the GitHub organization was
+  renamed from `Mora-AI-Content-Studio`, and old links redirect. `mcpName` now matches the MCP Registry entry
+  (`com.threadreceipt/threadreceipt`). No change to the command line, library or MCP server.
+
 ## 0.5.0 (2026-12-14)
 
 - **Threads with no X token** (ADR 0011). `--thread` reads the author's thread through FxTwitter's unrolled thread

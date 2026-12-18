@@ -1,4 +1,4 @@
-// threadreceipt 0.5.0, bundled from packages/core/src/mcp.ts by packages/core/scripts/bundle-plugin.mjs. MIT.
+// threadreceipt 0.5.1, bundled from packages/core/src/mcp.ts by packages/core/scripts/bundle-plugin.mjs. MIT.
 // Source: packages/core/src in the threadreceipt repository.
 import { createInterface } from "node:readline";
 // packages/core/src/errors.ts
@@ -7096,7 +7096,7 @@ const READ_POST_TOOL = {
 	}
 };
 // packages/core/src/mcp.ts
-const MCP_SERVER_VERSION = "0.5.0";
+const MCP_SERVER_VERSION = "0.5.1";
 const PROTOCOLS = [
 	"2025-11-25",
 	"2025-06-18",

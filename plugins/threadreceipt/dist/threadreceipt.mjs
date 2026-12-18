@@ -1,4 +1,4 @@
-// threadreceipt 0.5.0, bundled from packages/core/src/cli.ts by packages/core/scripts/bundle-plugin.mjs. MIT.
+// threadreceipt 0.5.1, bundled from packages/core/src/cli.ts by packages/core/scripts/bundle-plugin.mjs. MIT.
 // Source: packages/core/src in the threadreceipt repository.
 import { constants, realpathSync } from "node:fs";
 import { lstat, open as open$1, readFile, stat } from "node:fs/promises";
